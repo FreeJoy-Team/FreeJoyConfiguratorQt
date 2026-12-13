@@ -1,0 +1,98 @@
+name: Build FreeJoy
+
+on:
+  push:
+    branches: [dev, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.os }} / Qt ${{ matrix.qt }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-2022, qt: '6.6.0',  arch: win64_msvc2019_64 }
+          - { os: windows-2022, qt: '6.12.1', arch: win64_msvc2022_64 }
+          - { os: ubuntu-24.04, qt: '6.6.0',  arch: gcc_64 }
+          - { os: ubuntu-24.04, qt: '6.12.1', arch: linux_gcc_64 }
+          - { os: macos-15,     qt: '6.9.0',  arch: clang_64 }
+          - { os: macos-15,     qt: '6.12.1', arch: clang_64 }
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libudev-dev libgl1-mesa-dev libxcb-cursor0 libxkbcommon-x11-0
+
+      - name: Install Qt ${{ matrix.qt }}
+        uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4
+        with:
+          version: ${{ matrix.qt }}
+          arch: ${{ matrix.arch }}
+          archives: qtbase qtsvg qttranslations qttools ${{ runner.os == 'Linux' && 'icu' || '' }}
+          # aqt 3.3.0 cannot find the separate MSVC repository for Qt 6.12.
+          aqtsource: git+https://github.com/miurahr/aqtinstall.git@8e4ea786f8a4f9dc578516738a137dec80a0362c
+          py7zrversion: '==1.1.4'
+
+      - name: Check Qt version
+        shell: bash
+        run: |
+          qmake -v
+          test "$(qmake -query QT_VERSION | tr -d '\r')" = "${{ matrix.qt }}"
+          mkdir build dist
+
+      - name: Build and package Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSROOT=%%i"
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cd build
+          qmake ..\FreeJoyQt.pro "CONFIG+=release" || exit /b 1
+          nmake release || exit /b 1
+          copy src\release\FreeJoyQt.exe ..\dist\ || exit /b 1
+          windeployqt --release --no-translations --no-compiler-runtime ..\dist\FreeJoyQt.exe || exit /b 1
+          copy "%VCToolsRedistDir%x64\Microsoft.VC143.CRT\*.dll" ..\dist\ || exit /b 1
+          if not exist ..\dist\platforms\qwindows.dll exit /b 1
+
+      - name: Build Linux and macOS
+        if: runner.os != 'Windows'
+        working-directory: build
+        run: |
+          qmake ../FreeJoyQt.pro "CONFIG+=release"
+          make -j3
+
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        run: bash .github/package-linux.sh
+
+      - name: Package macOS
+        if: runner.os == 'macOS'
+        run: |
+          macdeployqt build/src/FreeJoyQt.app -codesign=-
+          test -f build/src/FreeJoyQt.app/Contents/PlugIns/platforms/libqcocoa.dylib
+          tar -czf dist/FreeJoyQt.app.tar.gz -C build/src FreeJoyQt.app
+
+      - name: Save test build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: FreeJoy-${{ runner.os }}-${{ runner.arch }}-Qt-${{ matrix.qt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7

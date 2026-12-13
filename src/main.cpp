@@ -35,11 +35,6 @@ void CustomMessageHandler(QtMsgType type, const QMessageLogContext &context, con
 
 int main(int argc, char *argv[])
 {
-    #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    QGuiApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-    QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
-    #endif
-    //qputenv("QT_SCALE_FACTOR", "0.8");
     qRegisterMetaType<QList<QPair<bool, QString>> >();
     qRegisterMetaType<dev_config_t>();
 

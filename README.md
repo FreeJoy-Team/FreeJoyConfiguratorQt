@@ -40,17 +40,29 @@ sudo udevadm control --reload-rules
 
 **macOS** — Follow the [build instructions](#build-from-source) below.
 
+## Automated test builds
+
+[Build FreeJoy](.github/workflows/build.yml) builds the app on Windows, Linux and macOS with each platform's minimum Qt version and Qt 6.12.1. It runs on pushes to `dev` and `master`, on pull requests and on manual runs.
+
+Open [GitHub Actions](https://github.com/FreeJoy-Team/FreeJoyConfiguratorQt/actions), select **Build FreeJoy**, then open a run. Under **Artifacts**, download the ZIP for your OS and Qt version. Each successful job keeps its build for seven days.
+
+- **Windows x64** — Extract the ZIP and run `FreeJoyQt.exe` from the extracted folder.
+- **Linux x64** — Extract the ZIP and the enclosed `.tar.gz` archive. Follow the [udev instructions](#installation), then run `./run.sh` in the extracted folder. The build targets Ubuntu 24.04 with X11 or XWayland.
+- **macOS Apple silicon** — Extract the ZIP and the enclosed `.tar.gz` archive. The app has an ad hoc signature and is not notarized.
+
+The workflow checks compilation and packaging. It does not test a physical controller or publish a release.
+
 ## Build from source
 
-Use a [Qt 6 desktop kit](https://www.qt.io/download) with **qmake**, **Qt Core**, **Qt GUI**, **Qt Widgets** and **Qt SVG**, plus a C++17 compiler. **Qt 6.12 is recommended.** Builds have been tested with Qt 6.12.1 on Windows and Qt 6.10.2 on Linux.
+Use a [Qt 6 desktop kit](https://www.qt.io/download) with **qmake**, **Qt Core**, **Qt GUI**, **Qt Widgets** and **Qt SVG**, plus a C++17 compiler. **Qt 6.12 is recommended.**
 
-The interface uses [`QPalette::Accent`](https://doc.qt.io/qt-6/qpalette.html#ColorRole-enum), introduced in Qt 6.6. The macOS title bar also uses [safe area margins](https://doc.qt.io/qt-6/qwindow.html#safeAreaMargins), introduced in Qt 6.9.
+| Platform | Minimum Qt version | Build tools |
+| --- | --- | --- |
+| Windows | 6.6.0 | Visual Studio 2022 with Desktop development with C++ and the matching MSVC 2022 Qt kit |
+| Linux | 6.6.0 | GCC or Clang, Make and the libudev development headers (`libudev-dev` on Debian and Ubuntu) |
+| macOS | 6.9.0 | Xcode command line tools and the Qt macOS kit |
 
-| Platform | Build tools |
-| --- | --- |
-| Windows | Visual Studio 2022 with Desktop development with C++ and the matching MSVC 2022 Qt kit |
-| Linux | GCC or Clang, Make and the libudev development headers (`libudev-dev` on Debian and Ubuntu) |
-| macOS | Xcode command line tools and the Qt macOS kit |
+qmake checks the [minimum Qt version](qtversion.pri) before generating the build files.
 
 ### Qt Creator
 
