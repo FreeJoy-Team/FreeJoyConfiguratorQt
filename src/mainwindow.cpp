@@ -199,7 +199,9 @@ MainWindow::MainWindow(QWidget *parent)
 
     // HID worker
     m_hidDeviceWorker->moveToThread(m_thread);
+#ifndef FREEJOY_SCREENSHOTS
     connect(m_thread, &QThread::started, m_hidDeviceWorker, &HidDevice::processData);
+#endif
 
     connect(m_hidDeviceWorker, &HidDevice::paramsPacketReceived, this, &MainWindow::getParamsPacket);
     connect(m_hidDeviceWorker, &HidDevice::deviceConnected, this, &MainWindow::showConnectDeviceInfo);

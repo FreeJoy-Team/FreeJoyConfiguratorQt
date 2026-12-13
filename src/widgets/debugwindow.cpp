@@ -11,7 +11,6 @@
 
 #include "global.h"
 #include <QDebug>
-#include <QStandardPaths>
 DebugWindow::DebugWindow(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::DebugWindow)
@@ -28,15 +27,7 @@ DebugWindow::DebugWindow(QWidget *parent)
     m_packetsCount = 0;
     m_writeToFile = false;
 
-    QString docLoc = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-    if (docLoc.isEmpty() == false) {
-        docLoc+= "/FreeJoy/";
-    }
-    QSettings s(docLoc + "FreeJoySettings.conf", QSettings::IniFormat);
-
-    s.beginGroup("OtherSettings");
-    ui->checkBox_WriteLog->setChecked(s.value("LogEnabled", "false").toBool());
-    s.endGroup();
+    ui->checkBox_WriteLog->setChecked(gEnv.pAppSettings->value("OtherSettings/LogEnabled", false).toBool());
 }
 
 DebugWindow::~DebugWindow()

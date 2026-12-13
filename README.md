@@ -2,7 +2,7 @@
 
 FreeJoy Configurator is a desktop app for setting up [FreeJoy](https://github.com/FreeJoy-Team/FreeJoy) USB game controllers. Map pins, tune axis response and save a separate profile for each game.
 
-[Download a release](https://github.com/FreeJoy-Team/FreeJoyConfiguratorQt/releases) · [FreeJoy Wiki](https://github.com/FreeJoy-Team/FreeJoyWiki/wiki) · [Build from source](#build-from-source)
+[Download a release](https://github.com/FreeJoy-Team/FreeJoyConfiguratorQt/releases) · [FreeJoy Wiki](https://github.com/FreeJoy-Team/FreeJoyWiki) · [Build from source](#build-from-source)
 
 ![Pin Config showing a Blue Pill flight stick profile with four analog axes, a button matrix, a rotary encoder and LEDs](src/Images/main.png)
 
@@ -91,3 +91,29 @@ make
 ```
 
 The build produces `build/src/release/FreeJoyQt.exe` on Windows, `build/src/FreeJoyQt` on Linux or `build/src/FreeJoyQt.app` on macOS.
+
+## Regenerate the wiki screenshots
+
+The [screenshot generator](tools/screenshots.cpp) renders the actual widgets with sample configurations, temporary settings and simulated controller states. It runs without a controller. All three guides share the English images. For consistent results, use the same OS, fonts and Qt kit as the previous capture (Windows, Qt 6.12.1, 100% scaling).
+
+Use a separate build directory and a desktop kit with Qt Test. From the repository root on Windows, run the following in the developer command prompt.
+
+```bat
+mkdir build\screenshots
+cd build\screenshots
+qmake ..\..\src\src.pro "CONFIG+=release wiki_screenshots"
+nmake release
+release\FreeJoyScreenshots.exe images\ui
+```
+
+On Linux or macOS, run these commands from the repository root.
+
+```sh
+mkdir -p build/screenshots
+cd build/screenshots
+qmake ../../src/src.pro "CONFIG+=release wiki_screenshots"
+make
+./FreeJoyScreenshots images/ui
+```
+
+The last command creates the output directory and replaces matching PNGs. Review the images, then copy them to `images/ui/` in your FreeJoyWiki checkout. Keep the example pin numbers and settings in sync with the guides. Hardware diagrams and photographs live outside that folder.

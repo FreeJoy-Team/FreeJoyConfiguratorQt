@@ -189,6 +189,16 @@ TRANSLATIONS += \
     FreeJoyQt_zh_CN.ts \
     FreeJoyQt_de_DE.ts
 
+wiki_screenshots {
+    TARGET = FreeJoyScreenshots
+    CONFIG += console
+    CONFIG -= app_bundle
+    QT += testlib
+    DEFINES += FREEJOY_SCREENSHOTS
+    SOURCES -= main.cpp
+    SOURCES += ../tools/screenshots.cpp
+}
+
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

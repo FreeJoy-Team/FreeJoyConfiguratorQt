@@ -87,6 +87,9 @@ protected:
     void keyReleaseEvent(QKeyEvent *event) override;
 
 private:
+#ifdef FREEJOY_SCREENSHOTS
+    friend class WikiScreenshots;
+#endif
     Ui::MainWindow *ui;
     WindowBar *m_windowBar = nullptr;
     QTranslator m_qtTranslator;
