@@ -6,8 +6,8 @@ const QString ButtonPhysical::m_whiteStyleOff = QStringLiteral(R"(
         border-radius: 13px;
         min-height: 26px;
         min-width: 26px;
-        background-color: rgb(170, 60, 60);
-        color: rgb(220, 221, 222);
+        background-color: rgb(213, 225, 240);
+        color: rgb(24, 36, 56);
     }
 )");
 
@@ -18,7 +18,7 @@ const QString ButtonPhysical::m_darkStyleOff = QStringLiteral(R"(
         border-radius: 13px;
         min-height: 26px;
         min-width: 26px;
-        background-color: rgb(90, 90, 90);
+        background-color: rgb(45, 58, 79);
         color: rgb(220, 221, 222);
     }
 )");
@@ -28,8 +28,8 @@ const QString ButtonPhysical::m_styleOn = QStringLiteral(R"(
         border-radius: 13px;
         min-height: 26px;
         min-width: 26px;
-        background-color: rgb(0, 128, 0);
-        color: rgb(220, 221, 222);
+        background-color: rgb(67, 239, 209);
+        color: rgb(8, 34, 34);
     }
 )");
 

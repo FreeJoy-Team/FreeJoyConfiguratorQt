@@ -1,5 +1,6 @@
 #include "pincombobox.h"
 #include "ui_pincombobox.h"
+#include <QStyle>
 
 //! pinNumber cannot be less 1 and more than PINS_COUNT
 PinComboBox::PinComboBox(uint pinNumber, QWidget *parent) : // пины - первое, что я начал кодить в конфигураторе и спустя время
@@ -15,6 +16,11 @@ PinComboBox::PinComboBox(uint pinNumber, QWidget *parent) : // пины - пер
     // set object name for for placement in PinConfig layout
     setObjectName(m_pinList[m_pinNumber-1].objectName);
 
+    ui->comboBox_PinsType->setAccessibleName(objectName());
+    ui->comboBox_PinsType->setMinimumContentsLength(8);
+    ui->comboBox_PinsType->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    connect(ui->comboBox_PinsType, &QComboBox::currentTextChanged,
+            ui->comboBox_PinsType, &QWidget::setToolTip);
     m_previousIndex = 0;
     m_interactCount = 0;
     m_currentDevEnum = 0;
@@ -40,6 +46,8 @@ PinComboBox::~PinComboBox()
 void PinComboBox::retranslateUi()
 {
     ui->retranslateUi(this);
+    for (int i = 0; i < m_pinTypesIndex.size(); ++i)
+        ui->comboBox_PinsType->setItemText(i, tr(m_pinTypes[m_pinTypesIndex[i]].guiName));
 }
 
 const pins *PinComboBox::pinList() const
@@ -97,7 +105,7 @@ void PinComboBox::resetPin()
     }
 }
 
-void PinComboBox::setIndex_iteraction(int index, int senderIndex)
+void PinComboBox::setIndex_iteraction(int index)
 {
     if(m_isInteracts == false && m_isCall_Interaction == false)     // ui->comboBox_PinsType->isEnabled()
     {
@@ -105,11 +113,6 @@ void PinComboBox::setIndex_iteraction(int index, int senderIndex)
         {
             ui->comboBox_PinsType->setEnabled(false);
         }
-        // change text color
-        QPalette pal = ui->comboBox_PinsType->palette();
-        pal.setColor(QPalette::ButtonText, m_pinTypes[senderIndex].color);
-        ui->comboBox_PinsType->setPalette(pal);
-
         m_isInteracts = true;
         ui->comboBox_PinsType->setCurrentIndex(index);
     }
@@ -117,8 +120,6 @@ void PinComboBox::setIndex_iteraction(int index, int senderIndex)
     {
         ui->comboBox_PinsType->setEnabled(true);
         m_isInteracts = false;
-        // reset color
-        ui->comboBox_PinsType->setPalette(palette());
 
         ui->comboBox_PinsType->setCurrentIndex(index);
     }
@@ -168,13 +169,13 @@ void PinComboBox::initializationPins(uint pin)      // pin_number_ - 1 так с
                 break;
             }
             if (m_pinTypes[i].pinType[j] == ALL){
-                ui->comboBox_PinsType->addItem(m_pinTypes[i].guiName);
+                ui->comboBox_PinsType->addItem(tr(m_pinTypes[i].guiName));
                 m_pinTypesIndex.push_back(i);
                 m_enumIndex.push_back(m_pinTypes[i].deviceEnumIndex);
                 continue;
             }
             if (m_pinTypes[i].pinType[j] == m_pinNumber){
-                ui->comboBox_PinsType->addItem(m_pinTypes[i].guiName);
+                ui->comboBox_PinsType->addItem(tr(m_pinTypes[i].guiName));
                 m_pinTypesIndex.push_back(i);
                 m_enumIndex.push_back(m_pinTypes[i].deviceEnumIndex);
                 continue;
@@ -185,32 +186,57 @@ void PinComboBox::initializationPins(uint pin)      // pin_number_ - 1 так с
                     break;
                 }
                 if (m_pinTypes[i].pinType[j] == m_pinList[m_pinNumber-1].pinType[k]){
-                    ui->comboBox_PinsType->addItem(m_pinTypes[i].guiName);
+                    ui->comboBox_PinsType->addItem(tr(m_pinTypes[i].guiName));
                     m_pinTypesIndex.push_back(i);
                     m_enumIndex.push_back(m_pinTypes[i].deviceEnumIndex);
                 }
             }
         }
     }
-    // change items text color // i = 1 -skip "NOT_USED"
+}
+
+// Keep the same hue for a function in the menu and on the board.
+// Adapt lightness to maintain contrast against both theme backgrounds.
+void PinComboBox::updateColors(bool dark)
+{
+    auto *combo = ui->comboBox_PinsType;
     for (int i = 1; i < m_pinTypesIndex.size(); ++i) {
-        ui->comboBox_PinsType->setItemData(i, QBrush(m_pinTypes[m_pinTypesIndex[i]].color), Qt::ForegroundRole);
+        const int hue = m_pinTypes[m_pinTypesIndex[i]].hue;
+        const auto ink = QColor::fromHsl(hue, 200, dark ? 190 : 68);
+        combo->setItemData(i, QBrush(ink), Qt::ForegroundRole);
     }
+    updatePinStyle();
+}
+
+void PinComboBox::updatePinStyle()
+{
+    auto *combo = ui->comboBox_PinsType;
+    if (combo->currentIndex() <= 0) {
+        combo->setStyleSheet({});
+        return;
+    }
+    const auto ink = combo->currentData(Qt::ForegroundRole).value<QBrush>().color();
+    combo->setStyleSheet(QStringLiteral(
+        "QComboBox#comboBox_PinsType { color: %1; background: rgba(%2,%3,%4,26);"
+        " border-color: rgba(%2,%3,%4,85); font-weight: 600; }"
+        "QComboBox#comboBox_PinsType:hover, QComboBox#comboBox_PinsType:focus,"
+        "QComboBox#comboBox_PinsType[compatiblePin=true] { border-color: %1; }")
+        .arg(ink.name()).arg(ink.red()).arg(ink.green()).arg(ink.blue()));
+}
+
+void PinComboBox::setHighlighted(bool enabled)
+{
+    auto *combo = ui->comboBox_PinsType;
+    combo->setProperty("compatiblePin", enabled);
+    combo->style()->polish(combo);
+    combo->update();
 }
 
 void PinComboBox::indexChanged(int index)
 {
+    updatePinStyle();
     if(m_pinTypesIndex.empty() == false && m_isInteracts == false)
     {
-        // change text color
-        if (index == 0) {
-            ui->comboBox_PinsType->setPalette(palette());
-        } else {
-            QPalette pal = ui->comboBox_PinsType->palette();
-            pal.setColor(QPalette::ButtonText, m_pinTypes[m_pinTypesIndex[index]].color);
-            ui->comboBox_PinsType->setPalette(pal);
-        }
-
         int iteractionSize = sizeof(m_pinTypes->interaction) / sizeof(m_pinTypes->interaction[0]);
         int tmp = 0;
         for (int i = 0; i < iteractionSize; ++i) {
@@ -288,9 +314,4 @@ void PinComboBox::readFromConfig(uint pin)
             break;
         }
     }
-}
-
-void PinComboBox::writeToConfig(uint pin)
-{   
-    gEnv.pDeviceConfig->config.pins[pin] = m_currentDevEnum;
 }

@@ -119,6 +119,10 @@
         <source>About FreeJoyQt</source>
         <translation>Über FreeJoyQt</translation>
     </message>
+    <message>
+        <source>Theme</source>
+        <translation>Design</translation>
+    </message>
 </context>
 <context>
     <name>Axes</name>
@@ -301,9 +305,8 @@
     </message>
     <message>
         <location filename="widgets/axes-curves/axescurvesconfig.ui" line="79"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Curve profiles are saves in the application configuration.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600;&quot;&gt;Set &lt;/span&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;-&lt;/span&gt; sets profile to the current value of the curve.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; - resets profile value.&lt;/p&gt;&lt;p&gt;Use &lt;span style=&quot; font-weight:600;&quot;&gt;CTRL&lt;/span&gt; for multiple selection.&lt;/p&gt;&lt;p&gt;You can &lt;span style=&quot; font-weight:600;&quot;&gt;drag&lt;/span&gt; curves with the &lt;span style=&quot; font-weight:600;&quot;&gt;mouse.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <oldsource>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Curve profiles are saved in the application configuration.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600;&quot;&gt;Set &lt;/span&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;-&lt;/span&gt; sets the profile to the current value of the curve.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; - resets the profile value.&lt;/p&gt;&lt;p&gt;Use &lt;span style=&quot; font-weight:600;&quot;&gt;CTRL&lt;/span&gt; for multiple selection.&lt;/p&gt;&lt;p&gt;You can &lt;span style=&quot; font-weight:600;&quot;&gt;drag&lt;/span&gt; curves with the &lt;span style=&quot; font-weight:600;&quot;&gt;mouse.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</oldsource>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Kurvenprofile werden in der Anwendungskonfiguration gespeichert.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600;&quot;&gt;Set &lt;/span&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;-&lt;/span&gt;Setzt das Profil auf den aktuellen Wert der Kurve.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; - Setzt den Profilwert zurück.&lt;/p&gt;&lt;p&gt;Nutze &lt;span style=&quot; font-weight:600;&quot;&gt;CTRL&lt;/span&gt; für Mehrfachauswahl.&lt;/p&gt;&lt;p&gt;Sie können &lt;span style=&quot; font-weight:600;&quot;&gt;ziehen&lt;/span&gt; Kurven mit der &lt;span style=&quot; font-weight:600;&quot;&gt;Maus.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;body&gt;&lt;p&gt;Click a profile to apply it to the selected axes.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Set&lt;/b&gt; saves the current curve in this profile.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; Restores the default curve for this profile.&lt;/p&gt;&lt;p&gt;Use &lt;b&gt;Ctrl&lt;/b&gt; to select multiple axes. You can also drag curves between slots.&lt;br/&gt;Profiles are stored in the application settings.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;body&gt;&lt;p&gt;Klicken Sie auf ein Profil, um es auf die ausgewählten Achsen anzuwenden.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Setzen&lt;/b&gt; speichert die aktuelle Kurve in diesem Profil.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; Stellt die Standardkurve dieses Profils wieder her.&lt;/p&gt;&lt;p&gt;Mit &lt;b&gt;Strg&lt;/b&gt; können Sie mehrere Achsen auswählen. Kurven lassen sich mit der Maus ziehen.&lt;br/&gt;Profile werden in den Anwendungseinstellungen gespeichert.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
 </context>
 <context>
@@ -625,17 +628,17 @@
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="266"/>
         <source>Delay timer</source>
-        <translation>Verzögerungstimer</translation>
+        <translation>Verzug</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="276"/>
         <source>Press timer</source>
-        <translation>Timer drücken</translation>
+        <translation>Dauer</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="286"/>
         <source>Physical</source>
-        <translation>Physisch</translation>
+        <translation>Phys.</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="309"/>
@@ -645,12 +648,12 @@
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="319"/>
         <source>Invert</source>
-        <translation>Invertieren</translation>
+        <translation>Invert.</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="346"/>
         <source>Disable</source>
-        <translation>Deaktivieren</translation>
+        <translation>Aus</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="380"/>
@@ -661,7 +664,7 @@
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="383"/>
         <source>Automatically set physical button when pressed</source>
-        <translation>Physische Taste automatisch einstellen, wenn sie gedrückt wird</translation>
+        <translation>Physische Taste bei Druck automatisch zuweisen</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="461"/>
@@ -1241,6 +1244,14 @@
         <source>Encoder 4x</source>
         <translation>Drehgeber 4x</translation>
     </message>
+    <message>
+        <source>Input A</source>
+        <translation>Eingang A</translation>
+    </message>
+    <message>
+        <source>Input B</source>
+        <translation>Eingang B</translation>
+    </message>
 </context>
 <context>
     <name>Flasher</name>
@@ -1550,6 +1561,46 @@
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>Configuration files</source>
+        <translation>Konfigurationsdateien</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Lesen</translation>
+    </message>
+    <message>
+        <source>Write</source>
+        <translation>Schreiben</translation>
+    </message>
+    <message>
+        <source>Reset all settings? Unsaved changes will be lost.</source>
+        <translation>Alle Einstellungen zurücksetzen? Ungespeicherte Änderungen gehen verloren.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Öffnen</translation>
+    </message>
+    <message>
+        <source>Configuration folder</source>
+        <translation>Konfigurationsordner</translation>
+    </message>
+    <message>
+        <source>Configuration</source>
+        <translation>Konfiguration</translation>
+    </message>
+    <message>
+        <source>Write to device</source>
+        <translation>Auf Gerät schreiben</translation>
+    </message>
+    <message>
+        <source>Read from device</source>
+        <translation>Vom Gerät lesen</translation>
+    </message>
     <message>
         <location filename="mainwindow.ui" line="56"/>
         <source> Pin Config </source>
@@ -2261,6 +2312,25 @@
         <location filename="widgets/shift-reg/shiftregistersconfig.ui" line="14"/>
         <source>Form</source>
         <translation>Form</translation>
+    </message>
+</context>
+<context>
+    <name>WindowBar</name>
+    <message>
+        <source>Minimize</source>
+        <translation>Minimieren</translation>
+    </message>
+    <message>
+        <source>Maximize</source>
+        <translation>Maximieren</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Wiederherstellen</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
     </message>
 </context>
 </TS>

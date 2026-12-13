@@ -31,6 +31,11 @@ PinTypeHelper::PinTypeHelper(QWidget *parent) :
     ui->label_uart->setProperty("pinType", UART_TX);
 }
 
+void PinTypeHelper::retranslateUi()
+{
+    ui->retranslateUi(this);
+}
+
 PinTypeHelper::~PinTypeHelper()
 {
     delete ui;

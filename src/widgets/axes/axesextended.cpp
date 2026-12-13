@@ -117,21 +117,21 @@ void AxesExtended::readFromConfig()
     ui->sliderH_Filter->setValue(axisCfg->filter);
 }
 
-void AxesExtended::writeToConfig()
+void AxesExtended::writeToConfig(dev_config_t &config) const
 {
-    axis_config_t *axisCfg = &gEnv.pDeviceConfig->config.axis_config[m_axisNumber];
+    axis_config_t *axisCfg = &config.axis_config[m_axisNumber];
     // I2C, sources, function
-    axisCfg->i2c_address = m_i2cPtrList[ui->comboBox_I2cAddress->currentIndex()].deviceEnumIndex;
-    axisCfg->source_secondary = axesList()[ui->comboBox_AxisSource2->currentIndex()].deviceEnumIndex;
-    axisCfg->function = m_functionList[ui->comboBox_Function->currentIndex()].deviceEnumIndex;
+    axisCfg->i2c_address = m_i2cPtrList.value(ui->comboBox_I2cAddress->currentIndex()).deviceEnumIndex;
+    axisCfg->source_secondary = axesList().value(ui->comboBox_AxisSource2->currentIndex()).deviceEnumIndex;
+    axisCfg->function = m_functionList.value(ui->comboBox_Function->currentIndex()).deviceEnumIndex;
     // chanel
     axisCfg->channel = ui->spinBox_ChanelEncoder->value();
     // buttons
-    axisCfg->button1_type = m_button_1_3_list[ui->comboBox_Button1->currentIndex()].deviceEnumIndex;
+    axisCfg->button1_type = m_button_1_3_list.value(ui->comboBox_Button1->currentIndex()).deviceEnumIndex;
     axisCfg->button1 = ui->spinBox_Button1->value() - 1;
-    axisCfg->button2_type = m_button_2_list[ui->comboBox_Button2->currentIndex()].deviceEnumIndex;
+    axisCfg->button2_type = m_button_2_list.value(ui->comboBox_Button2->currentIndex()).deviceEnumIndex;
     axisCfg->button2 = ui->spinBox_Button2->value() - 1;
-    axisCfg->button3_type = m_button_1_3_list[ui->comboBox_Button3->currentIndex()].deviceEnumIndex;
+    axisCfg->button3_type = m_button_1_3_list.value(ui->comboBox_Button3->currentIndex()).deviceEnumIndex;
     axisCfg->button3 = ui->spinBox_Button3->value() - 1;
     // divider, prescaler
     axisCfg->divider = ui->spinBox_StepDiv->value();

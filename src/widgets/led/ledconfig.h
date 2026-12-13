@@ -1,6 +1,7 @@
 #ifndef LEDCONFIG_H
 #define LEDCONFIG_H
 
+#include "common_types.h"
 #include <QWidget>
 #include "global.h"
 
@@ -22,7 +23,7 @@ public:
     void setLedsState();
 
     void readFromConfig();
-    void writeToConfig();
+    void writeToConfig(dev_config_t &config) const;
 
     void retranslateUi();
 

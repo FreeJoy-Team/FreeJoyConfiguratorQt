@@ -1,259 +1,299 @@
-#include <QCheckBox>
-
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
-#include "common_types.h"
+#include "version.h"
 #include "global.h"
-#include "deviceconfig.h"
+#include "widgets/pins/pincombobox.h"
+#include <QFile>
+#include <QPainter>
+#include <QScrollArea>
+#include <QSvgRenderer>
+#include <QTabBar>
+
 
 #include <QDebug>
 #include <QToolTip>
 
-#if defined Q_OS_WIN && _MSC_VER
-    #include <dwmapi.h>
-    #pragma comment (lib,"Dwmapi.lib") // fixes error LNK2019: unresolved external symbol __imp__DwmExtendFrameIntoClientArea
+#include "windowbar.h"
+#include "infolabel.h"
 
-    enum : WORD {
-        DwmwaUseImmersiveDarkMode = 20,
-        DwmwaUseImmersiveDarkModeBefore20h1 = 19
-    };
+namespace {
+// The icons share a 24 x 24 grid. Render both states explicitly so that
+// Fusion doesn't desaturate the active navigation item or disabled actions.
+QPixmap symbol(const QByteArray &path, const QColor &color, int size = 20)
+{
+    QSvgRenderer svg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>"
+                     "<path fill='none' stroke='" + color.name().toLatin1() +
+                     "' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round' d='"
+                     + path + "'/></svg>");
+    QPixmap pix(size * 3, size * 3);
+    pix.fill(Qt::transparent);
+    pix.setDevicePixelRatio(3);
+    QPainter painter(&pix);
+    svg.render(&painter, QRectF(0, 0, size, size));
+    return pix;
+}
 
-    bool setDarkBorderToWindow(HWND hwnd, bool dark)
-    {
-        const BOOL darkBorder = dark ? TRUE : FALSE;
-        const bool ok =
-                SUCCEEDED(DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, &darkBorder, sizeof(darkBorder)))
-                || SUCCEEDED(DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkModeBefore20h1, &darkBorder, sizeof(darkBorder)));
-        if (!ok) {
-            qDebug()<<QString("%1: Unable to set %2 window border.").arg(__FUNCTION__, dark ? "dark" : "light");
-        }
-        return ok;
+const char *const sectionIcons[] = {
+    "M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3",
+    "M12 2a3 3 0 1 1 0 6a3 3 0 1 1 0-6M12 16a3 3 0 1 1 0 6a3 3 0 1 1 0-6M5 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6M19 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6",
+    "M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M9 19l3 3 3-3M19 9l3 3-3 3",
+    "M3 3v18h18M6 17C15 17 10 5 21 5",
+    "M3 5h18v6H3z M3 15h18v4H3z M9 5v6m6-6v6M7 15v4m6-4v4",
+    "M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18M12 12l4-4M7 12h.2M12 7v.2M12 17v.2M17 12h.2",
+    "M9 17h6c0-4 4-4 4-9a7 7 0 1 0-14 0c0 5 4 5 4 9zM10 21h4M10 9l2 2 2-2m-2 2v6",
+    "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10M7 4h4v4H7zM13 10h4v4h-4zM7 16h4v4H7z",
+    "M3 5h18v14H3zM7 9l3 3-3 3m6 0h4"
+};
+}
+
+QIcon InfoProxyStyle::standardIcon(StandardPixmap icon, const QStyleOption *option,
+                                    const QWidget *widget) const
+{
+    const auto palette = qApp->palette();
+    const bool dark = palette.window().color().lightness() < 128;
+    const auto ink = palette.buttonText().color();
+    switch (icon) {
+    case SP_MessageBoxQuestion:
+        return QIcon(symbol("M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20 M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14M12 17h.1",
+                            palette.accent().color(), 36));
+    case SP_MessageBoxWarning:
+        return QIcon(symbol("M10.4 4a1.8 1.8 0 0 1 3.2 0L22 18a1.8 1.8 0 0 1-1.6 2.7H3.6A1.8 1.8 0 0 1 2 18zM12 9v5m0 3h.1",
+                            QColor(dark ? "#ffc278" : "#954b04"), 36));
+    case SP_ArrowBack: return QIcon(symbol("M19 12H5m7-7-7 7 7 7", ink));
+    case SP_ArrowForward: return QIcon(symbol("M5 12h14m-7-7 7 7-7 7", ink));
+    case SP_FileDialogToParent: return QIcon(symbol("M12 20V4m-7 7 7-7 7 7", ink));
+    case SP_FileDialogNewFolder: return QIcon(symbol("M3 5h7l2 2h9v12H3z M9 13h6m-3-3v6", ink));
+    case SP_FileDialogListView: return QIcon(symbol("M4 6h.2M8 6h12M4 12h.2M8 12h12M4 18h.2M8 18h12", ink));
+    case SP_FileDialogDetailedView: return QIcon(symbol("M3 4h18v16H3zM3 9h18M3 14h18M14 4v16", ink));
+    default: return QProxyStyle::standardIcon(icon, option, widget);
     }
-#endif
+}
 
-////////////////////////////////////////////////// style //////////////////////////////////////////////////
-// i cannot use qApp->setStyleSheet() because it takes a long time. groupBox_LogicalButtons contains a lot of elements
-// this trick skips groupBox_LogicalButtons. If anyone has any ideas on how to do this better, please tell me
+void MainWindow::setupNavigation()
+{
+    ui->sidebarLayout->setStretchFactor(ui->navigation, 1);
+    auto *tabs = ui->tabWidget;
+    tabs->setDocumentMode(true);
+    tabs->tabBar()->hide();
+    ui->version->setText("v" APP_VERSION);
+    setDeviceStatus(DeviceState::Offline);
+    ui->comboBox_Configs->setMinimumContentsLength(8);
+    ui->comboBox_HidDeviceList->setMinimumContentsLength(14);
+    for (auto *combo : {ui->comboBox_Configs, ui->comboBox_HidDeviceList}) {
+        combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        combo->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+        connect(combo, &QComboBox::currentTextChanged, combo, &QWidget::setToolTip);
+    }
+    for (int i = 0; i < tabs->count(); ++i) {
+        auto *button = new QPushButton(ui->sidebar);
+        button->setProperty("section", true);
+        button->setCheckable(true);
+        button->setAutoExclusive(true);
+        button->setIconSize(QSize(20, 20));
+        button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+        button->setCursor(Qt::PointingHandCursor);
+        ui->navigation->addWidget(button, 1);
+        connect(button, &QPushButton::clicked, this, [tabs, i] { tabs->setCurrentIndex(i); });
+
+        auto *layout = tabs->widget(i)->layout();
+        if (!layout)
+            continue;
+        layout->setContentsMargins(18, 0, 18, 16);
+        // The plot and its presets scale together to fit the available space.
+        if (tabs->widget(i) == ui->tab_AxesCurves)
+            continue;
+        auto *area = new QScrollArea(tabs->widget(i));
+        area->setFrameShape(QFrame::NoFrame);
+        area->setWidgetResizable(true);
+        auto *content = layout->itemAt(0)->widget();
+        layout->removeWidget(content);
+        area->setWidget(content);
+        area->viewport()->setAutoFillBackground(false);
+        content->setAutoFillBackground(false);
+        layout->addWidget(area);
+    }
+    connect(tabs, &QTabWidget::currentChanged, this, &MainWindow::updateNavigation);
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    updateActions();
+}
+
+void MainWindow::updateSectionTitles()
+{
+    const int size = qMax(11, QApplication::font().pointSize() + 1);
+    m_encoderConfig->setStyleSheet(QStringLiteral("QGroupBox { font-size: %1pt; }").arg(size));
+    m_buttonConfig->setStyleSheet(QStringLiteral("#groupBox_PhysicalButtons, #logicalTitle { font-size: %1pt; }").arg(size));
+}
+
+void MainWindow::updateActions()
+{
+    const auto read = tr("Read from device");
+    const auto write = tr("Write to device");
+    const int labels = ui->pushButton_ReadConfig->fontMetrics().horizontalAdvance(read + write);
+    // Keep the device buttons in the same position when switching sections.
+    int titleWidth = 0;
+    const auto metrics = ui->pageTitle->fontMetrics();
+    for (int i = 0; i < ui->tabWidget->count(); ++i)
+        titleWidth = qMax(titleWidth, metrics.horizontalAdvance(ui->tabWidget->tabText(i).trimmed()));
+    const int required = ui->sidebar->sizeHint().width() + titleWidth
+                         + ui->label_DeviceStatus->sizeHint().width() + labels + 330;
+    const bool compact = width() < required;
+    auto updateAction = [compact](QPushButton *button, const QString &label, const QString &shortLabel) {
+        button->setToolTip(label);
+        button->setAccessibleName(label);
+        if (button->styleSheet().isEmpty())
+            button->setText(compact ? shortLabel : label);
+    };
+    updateAction(ui->pushButton_ReadConfig, read, tr("Read"));
+    updateAction(ui->pushButton_WriteConfig, write, tr("Write"));
+    for (auto *button : {ui->pushButton_ShowDebug, ui->pushButton_Wiki})
+        button->setAccessibleName(button->toolTip());
+    ui->toolButton_ConfigsDir->setAccessibleName(ui->toolButton_ConfigsDir->toolTip());
+    ui->pushButton_LoadFromFile->setShortcut(QKeySequence::Open);
+    ui->pushButton_SaveToFile->setShortcut(QKeySequence::Save);
+}
+
+void MainWindow::updateNavigation()
+{
+    for (int i = 0; i < ui->navigation->count(); ++i) {
+        auto *button = qobject_cast<QPushButton *>(ui->navigation->itemAt(i)->widget());
+        const auto label = ui->tabWidget->tabText(i).trimmed();
+        button->setText("  " + label);
+        button->setMinimumWidth(button->fontMetrics().horizontalAdvance(label) + 60);
+        button->setShortcut(QKeySequence(QString("Alt+%1").arg(i + 1)));
+        button->setToolTip(label + "  ·  " + button->shortcut().toString(QKeySequence::NativeText));
+        if (i == ui->tabWidget->currentIndex()) {
+            ui->pageTitle->setText(label);
+            button->setChecked(true);
+        }
+    }
+    updateActions();
+}
+
+void MainWindow::setDeviceStatus(DeviceState state, const QString &version)
+{
+    if (state != DeviceState::Ready && m_deviceState == DeviceState::Ready)
+        forgetDeviceSettings();
+    m_deviceState = state;
+    m_firmwareVersion = version;
+    QString message;
+    QString tone;
+    switch (state) {
+    case DeviceState::Offline:
+        message = tr("Disconnected");
+        tone = "offline";
+        break;
+    case DeviceState::Incompatible:
+        message = tr("Incompatible Firmware");
+        tone = "warning";
+        break;
+    case DeviceState::Flasher:
+    case DeviceState::Ready:
+        message = version.isEmpty() ? tr("Connected") : tr("Device firmware") + " " + version;
+        tone = "online";
+        break;
+    }
+    auto *label = ui->label_DeviceStatus;
+    label->setProperty("state", tone);
+    label->setText(QStringLiteral("●\u00a0\u00a0") + message);
+    label->style()->unpolish(label);
+    label->style()->polish(label);
+    label->update();
+    updateActions();
+}
+
+void MainWindow::updateWriteIcon()
+{
+    auto *button = ui->pushButton_WriteConfig;
+    const auto palette = qApp->palette();
+    const bool dark = palette.window().color().lightness() < 128;
+    const QColor ink = button->property("pending").toBool()
+            ? (dark ? QColor("#082222") : QColor(Qt::white)) : palette.buttonText().color();
+    const char *path = "M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5";
+    QIcon icon(symbol(path, ink));
+    icon.addPixmap(symbol(path, palette.color(QPalette::Disabled, QPalette::ButtonText)), QIcon::Disabled);
+    button->setIcon(icon);
+}
+
 void MainWindow::themeChanged(bool dark)
 {
-    // ЕБАНЫЙ БЛЯДЬ groupBox_LogicalButtons СУКА НАХУЙ!! В НЁМ ДОХУИЩЕ ЕБУЧИХ ЭЛЕМЕНТОВ И СТАЙЛЁБАНЫЕШИТЫ ПРИМЕНЯЮТСЯ ХУЙЛИАРД ЛЕТ
-    // Я УЖЕ НЕ ЗНАЮ КАК ИЗЪЕБНУТЬСЯ ЧТОБЫ УСКОРИТЬ ЭТО ДЕРЬМО
-    static QList<QGroupBox *> groupBoxes;
+    const QColor window(dark ? "#0d1017" : "#eef2f8");
+    const QColor surface(dark ? "#151a24" : "#ffffff");
+    const QColor field(dark ? "#202736" : "#f4f7fc");
+    const QColor line(dark ? "#2b3446" : "#d4ddea");
+    const QColor text(dark ? "#edf3fd" : "#17253c");
+    const QColor secondary(dark ? "#a8b5ca" : "#485b73");
+    const QColor muted(dark ? "#7988a2" : "#68788f");
+    const QColor accent(dark ? "#43efd1" : "#007866");
+    const QColor danger(dark ? "#ff8398" : "#b62346");
 
-    QString styleName;
-    ui->tabWidget->setDocumentMode(true);
+    QPalette pal;
+    pal.setColor(QPalette::Window, window);
+    pal.setColor(QPalette::Button, field);
+    pal.setColor(QPalette::Base, surface);
+    pal.setColor(QPalette::AlternateBase, field);
+    pal.setColor(QPalette::ToolTipBase, field);
+    pal.setColor(QPalette::ToolTipText, text);
+    pal.setColor(QPalette::Dark, line);
+    pal.setColor(QPalette::Light, line);
+    pal.setColor(QPalette::Mid, line);
+    pal.setColor(QPalette::Shadow, window);
+    pal.setColor(QPalette::Link, accent);
+    pal.setColor(QPalette::Highlight, dark ? QColor("#216765") : QColor("#007866"));
+    pal.setColor(QPalette::HighlightedText, Qt::white);
+    pal.setColor(QPalette::PlaceholderText, secondary);
+    pal.setColor(QPalette::Accent, accent);
+    for (auto role : {QPalette::Text, QPalette::WindowText, QPalette::ButtonText}) {
+        pal.setColor(role, text);
+        pal.setColor(QPalette::Disabled, role, muted);
+    }
+    pal.setColor(QPalette::Disabled, QPalette::Button, surface);
+    pal.setColor(QPalette::Disabled, QPalette::Base, surface);
+    qApp->setPalette(pal);
+    QToolTip::setPalette(pal);
 
-    if (groupBoxes.isEmpty()) {
-        for (auto &child : window()->findChildren<QGroupBox *>()) {
-            groupBoxes.append(child);
-        }
+    QFile file(":/styles/default.qss");
+    if (file.open(QFile::ReadOnly)) {
+        auto sheet = QString::fromUtf8(file.readAll());
+        sheet.replace("@surface", surface.name()).replace("@field", field.name())
+             .replace("@line", line.name()).replace("@ink", text.name())
+             .replace("@muted", muted.name()).replace("@secondary", secondary.name())
+             .replace("@accent", accent.name()).replace("@danger", danger.name())
+             .replace("@hover", dark ? "#2a3447" : "#e4ecf7")
+             .replace("@tint", dark ? "#143737" : "#d3f6ed")
+             .replace("@inverse", dark ? "#082222" : "#ffffff")
+             .replace("@gold", dark ? "#ffc278" : "#954b04")
+             .replace("@blue", dark ? "#94c3ff" : "#285aa2")
+             .replace("@violet", dark ? "#c4abff" : "#6e4aa4");
+        setStyleSheet(sheet);
     }
 
-    if (dark == false)
-    {
-        //qApp->setPalette(QPalette());
-        QPalette pal(QColor(240, 240, 240));
-        pal.setColor(QPalette::Disabled, QPalette::Button, QColor(210, 210, 210));
-        pal.setColor(QPalette::Dark, QColor(216, 216, 216));     // qframe
-        QToolTip::setPalette(pal);
-        qApp->setPalette(pal);
+    for (auto *pin : m_pinConfig->findChildren<PinComboBox *>())
+        pin->updateColors(dark);
 
-        for (int i = 0; i < groupBoxes.size(); ++i) {
-            if (groupBoxes[i]->objectName() == QStringLiteral("groupBox_LogicalButtons") ||
-                    groupBoxes[i]->objectName() == QStringLiteral("groupBox_PhysicalButtons")) {
-                continue;
-            }
+    updateNavigation();
+    auto icon = [&](const char *path, QColor color) {
+        QIcon result(symbol(path, color));
+        result.addPixmap(symbol(path, muted), QIcon::Disabled);
+        result.addPixmap(symbol(path, accent), QIcon::Normal, QIcon::On);
+        return result;
+    };
+    for (int i = 0; i < ui->navigation->count(); ++i)
+        qobject_cast<QPushButton *>(ui->navigation->itemAt(i)->widget())->setIcon(icon(sectionIcons[i], secondary));
 
-            if (groupBoxes[i]->objectName() == QStringLiteral("groupBox_AxixName")) {
-                groupBoxes[i]->setStyleSheet(QStringLiteral(R"(
-                        QGroupBox {
-                             background: none;
-                             border: 1px solid #d8d8d8;
-                             border-radius: 3px;
-                             margin-top: 2ex;
-                             padding: 6px 0px 0px 0px ;
-                         }
+    m_windowBar->setTheme(dark, symbol("M9 6h6c5-3 6 3 7 10 1 6-4 3-6 0H8c-2 3-7 6-6 0C3 9 4 3 9 6zM6 11h4m-2-2v4m7-1h.3m2-2h.3", accent, 28));
+    ui->pushButton_ReadConfig->setIcon(icon("M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5", text));
+    updateWriteIcon();
+    ui->pushButton_ShowDebug->setIcon(icon(sectionIcons[8], secondary));
+    ui->pushButton_Wiki->setIcon(icon("M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14", secondary));
+    ui->toolButton_ConfigsDir->setIcon(icon("M3 6h6l2 2h10v12H3zM3 11h18", secondary));
+    ui->pushButton_LoadFromFile->setIcon(icon("M13 4h7v16h-7M3 12h12m-5-5 5 5-5 5", text));
+    ui->pushButton_SaveToFile->setIcon(icon("M4 3h12l5 5v13H3V3z M8 3v6h7V3M7 21v-8h10v8", text));
+    ui->pushButton_ResetAllPins->setIcon(icon("M3 4v6h6M3 10a9 9 0 1 1 2 8", danger));
 
-                        QGroupBox::title
-                        {
-                            color:#000000;
-                            subcontrol-position: top left;
-                            subcontrol-origin: margin;
-                            left: 6px;
-                            padding: -2px 0px 0px 2px;
-                            background: none;
-                         }
-                    )"));
-                continue;
-            }
-            groupBoxes[i]->setStyleSheet(QStringLiteral(R"(
-                    QGroupBox {
-                        background: none;
-                        border: 1px solid #d8d8d8;
-                        border-radius: 3px;
-                        margin-top: 2ex;
-                        padding: 6px 0px 0px 0px ;
-                     }
-
-                    QGroupBox::title
-                    {
-                        color:#000000;
-                        subcontrol-position: top center;
-                        subcontrol-origin: margin;
-                        left:-3px;
-                        padding: -2px 0px 0px 2px;
-                        background: none;
-                     }
-                )"));
-        }
-
-        ui->pushButton_Wiki->setStyleSheet(QStringLiteral(R"(
-                QPushButton#pushButton_Wiki {
-                    border: 1px solid;
-                    border-color: rgb(173, 173, 173);
-                    border-radius:15px;
-                    padding:0px;
-                    margin: 0px;
-                    min-width: 30;
-                    max-width: 30;
-                    max-height: 30;
-                    min-height: 30;
-                    width: 30;
-                    height: 30;
-                }
-
-                QPushButton#pushButton_Wiki:hover {
-                    border: 1px solid;
-                    border-color: rgb(0, 120, 215);
-                    background-color: rgb(229, 241, 251);
-                    border-radius:15px;
-                }
-            )"));
-
-        // stylesheet icon: url(...); does not work in linux?
-        ui->pushButton_Wiki->setIcon(QIcon(":/Images/ST_wiki.png"));
-        styleName = "white";
-#if defined Q_OS_WIN && _MSC_VER
-        setDarkBorderToWindow((HWND)window()->winId(), false);
-#endif
-    }
-    else
-    {
-        //qApp->setPalette(QPalette());
-        QPalette pal;
-        pal.setColor(QPalette::Window, QColor(52,54,58));//QColor(54,57,63));
-        pal.setColor(QPalette::Button, QColor(52,54,58));
-        pal.setColor(QPalette::Disabled, QPalette::Button, QColor(40,41,45));
-        pal.setColor(QPalette::Base, QColor(47,48,52));//47,48,52//72,74,78
-        pal.setColor(QPalette::Disabled, QPalette::Base, QColor(35,36,40));
-        pal.setColor(QPalette::AlternateBase, QColor(66,66,66));
-        pal.setColor(QPalette::ToolTipBase, QColor(75,76,77));
-
-        pal.setColor(QPalette::Dark, QColor(66,66,66));     // qframe
-        pal.setColor(QPalette::Light, QColor(66,66,66));    // qframe
-        pal.setColor(QPalette::Shadow, QColor(20,20,20));
-
-        pal.setColor(QPalette::Text, QColor(230,231,232));
-        pal.setColor(QPalette::Disabled, QPalette::Text, QColor(127,127,127));
-        pal.setColor(QPalette::WindowText, QColor(230,231,232));
-        pal.setColor(QPalette::Disabled, QPalette::WindowText, QColor(127,127,127));
-        pal.setColor(QPalette::ToolTipText, QColor(230,231,232));
-        pal.setColor(QPalette::ButtonText, QColor(230,231,232));
-        pal.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(127,127,127));
-        pal.setColor(QPalette::BrightText, Qt::red);
-        pal.setColor(QPalette::Link, QColor(20,100,170));
-        pal.setColor(QPalette::Highlight, QColor(20,100,170));// QColor(20,150,250));
-        pal.setColor(QPalette::Disabled, QPalette::Highlight, QColor(80,80,80));
-        pal.setColor(QPalette::HighlightedText, QColor(230,231,232));
-        pal.setColor(QPalette::Disabled, QPalette::HighlightedText, QColor(127,127,127));
-        QToolTip::setPalette(pal);
-        qApp->setPalette(pal);
-
-        for (int i = 0; i < groupBoxes.size(); ++i) {
-            if (groupBoxes[i]->objectName() == QStringLiteral("groupBox_LogicalButtons") ||
-                    groupBoxes[i]->objectName() == QStringLiteral("groupBox_PhysicalButtons")) {
-                continue;
-            }
-
-            if (groupBoxes[i]->objectName() == QStringLiteral("groupBox_AxixName")) {
-                groupBoxes[i]->setStyleSheet(QStringLiteral(R"(
-                        QGroupBox {
-                             background: none;
-                             border: 1px solid #414246;
-                             border-radius: 3px;
-                             margin-top: 2ex;
-                             padding: 6px 0px 0px 0px ;
-                         }
-
-                        QGroupBox::title
-                        {
-                            color:#ffffff;
-                            subcontrol-position: top left;
-                            subcontrol-origin: margin;
-                            left: 6px;
-                            padding: -2px 0px 0px 2px;
-                            background: none;
-                         }
-                    )"));
-                continue;
-            }
-            groupBoxes[i]->setStyleSheet(QStringLiteral(R"(
-                    QGroupBox {
-                        font-weight: bold;
-                        background: none;
-                        border: 1px solid #414246;
-                        border-radius: 3px;
-                        margin-top: 2ex;
-                        padding: 6px 0px 0px 0px ;
-                     }
-
-                    QGroupBox::title
-                    {
-                        color:#ffffff;
-                        subcontrol-position: top center;
-                        subcontrol-origin: margin;
-                        left:-3px;
-                        padding: -2px 0px 0px 2px;
-                        background: none;
-                     }
-                )"));
-        }
-
-        ui->pushButton_Wiki->setStyleSheet(QStringLiteral(R"(
-                QPushButton#pushButton_Wiki {
-                    border: 1px solid;
-                    border-color: rgb(173, 173, 173);
-                    border-radius:15px;
-                    padding:0px;
-                    margin: 0px;
-                    min-width: 30;
-                    max-width: 30;
-                    max-height: 30;
-                    min-height: 30;
-                    width: 30;
-                    height: 30;
-                }
-
-                QPushButton#pushButton_Wiki:hover {
-                    border: 1px solid;
-                    border-color: rgb(45,160,250);
-                    background-color: rgb(20,90,150);
-                    border-radius:15px;
-                }
-            )"));
-
-        // stylesheet icon: url(...); does not work in linux?
-        ui->pushButton_Wiki->setIcon(QIcon(":/Images/ST_wiki_dark.png"));
-        styleName = "dark";
-#if defined Q_OS_WIN && _MSC_VER
-        setDarkBorderToWindow((HWND)window()->winId(), true);
-#endif
-    }
-
-    updateColor();
-
-    gEnv.pAppSettings->beginGroup("StyleSettings");
-    gEnv.pAppSettings->setValue("StyleSheet", styleName);
-    gEnv.pAppSettings->endGroup();
+    gEnv.pAppSettings->setValue("StyleSettings/StyleSheet", dark ? "dark" : "white");
 }

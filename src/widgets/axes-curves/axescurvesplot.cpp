@@ -37,13 +37,13 @@ AxesCurvesPlot::AxesCurvesPlot(bool labelEnabled ,QWidget *parent) :
         m_pointPtrList.append(point);
     }
     if (labelEnabled) {
+        // Leave room under the bottom grid line for the point values.
+        setBorderOffset(28);
         for (int i = 0; i < m_kPointsCount; ++i) {
             QLabel* label = new QLabel(this);
-            label->setFont(QFont("MS Shell Dlg 2", 8));
             label->setNum(m_pointPtrList[i]->current_value);
-            label->setMinimumWidth(m_kLabelWidth);
-            label->setAlignment(Qt::AlignHCenter);
-            //label->setStyleSheet("background:transparent;");
+            label->setAlignment(Qt::AlignCenter);
+            label->setAttribute(Qt::WA_TransparentForMouseEvents);
             label->setVisible(true);
             m_labelPtrList.append(label);
         }
@@ -64,12 +64,7 @@ void AxesCurvesPlot::paintEvent(QPaintEvent *event)
 
     // grid
     if (m_gridEnabled) {
-        // dark style
-        if (window()->palette().color(QWidget::backgroundRole()).value() < 80) {
-            painter.setPen(QColor(100,100,100));
-        } else {
-            painter.setPen(Qt::lightGray);
-        }
+        painter.setPen(palette().color(QPalette::Mid));
 
         // columns //330 67 - time of 1000 iteraction
         for (int i = 0; i < m_kColumnsCount + 1; ++i) {
@@ -87,7 +82,7 @@ void AxesCurvesPlot::paintEvent(QPaintEvent *event)
     // line
     QPen pen;
     pen.setWidth(m_lineWidth);
-    pen.setColor(m_kPointInactiveColor);
+    pen.setColor(palette().color(QPalette::Accent));
     painter.setPen(pen);
     for (int i = 0; i < m_pointPtrList.size() -1; ++i) {
         QPointF p1(m_pointPtrList[i]->posX, m_pointPtrList[i]->posY);
@@ -106,12 +101,14 @@ void AxesCurvesPlot::paintEvent(QPaintEvent *event)
     for (int i = 0; i < m_pointPtrList.size(); ++i) {
         // ellipse border
         QPoint center(m_pointPtrList[i]->posX, m_pointPtrList[i]->posY);
-        painter.setPen(m_pointPtrList[i]->color);
-        painter.setBrush(m_pointPtrList[i]->color);
+        const QColor edge = m_pointPtrList[i]->color == m_kPointInactiveColor
+                ? palette().color(QPalette::Accent) : palette().color(QPalette::Text);
+        painter.setPen(edge);
+        painter.setBrush(edge);
         painter.drawEllipse(center, m_radius, m_radius);
         // ellipse center
-        painter.setPen(m_kPointMoveColor);
-        painter.setBrush(m_kPointMoveColor);
+        painter.setPen(palette().color(QPalette::Base));
+        painter.setBrush(palette().color(QPalette::Base));
         painter.drawEllipse(center, halfRadius, halfRadius);
     }
 
@@ -232,7 +229,10 @@ void AxesCurvesPlot::updateLabelPos()
 {
     if (m_labelPtrList.isEmpty() == false) {
         for (int i = 0; i < m_labelPtrList.size(); ++i) {
-            m_labelPtrList[i]->move(m_pointPtrList[i]->posX - m_radius, m_pointPtrList[i]->posY + m_radius);
+            auto *label = m_labelPtrList[i];
+            label->adjustSize();
+            label->move(qRound(m_pointPtrList[i]->posX) - label->width() / 2,
+                        qRound(m_pointPtrList[i]->posY) + m_radius + 1);
         }
     }
 }

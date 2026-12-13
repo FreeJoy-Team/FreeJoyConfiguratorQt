@@ -14,7 +14,7 @@ AxesCurvesProfiles::AxesCurvesProfiles(QWidget *parent) :
 
     ui->widget_Curve->setLineWidth(2);
     ui->widget_Curve->setPointRadius(0);
-    ui->widget_Curve->setBorderOffset(10);
+    ui->widget_Curve->setBorderOffset(7);
     ui->widget_Curve->setGridEnabled(false);
 
     m_pPresetFunc = &AxesCurvesProfiles::setLinear;
@@ -33,6 +33,8 @@ AxesCurvesProfiles::~AxesCurvesProfiles()
 void AxesCurvesProfiles::retranslateUi()
 {
     ui->retranslateUi(this);
+    ui->toolButton_Set->setToolTip(tr("Set current axis curve to this preset"));
+    updateColor();
 }
 
 
@@ -74,6 +76,7 @@ void AxesCurvesProfiles::setLinear()
     for (int i = 0; i < ui->widget_Curve->pointCount(); ++i) {
         vec[i] = c->minimum() + interval * i;
     }
+    c->setPointValues(vec);
     ui->toolButton_Reset->setToolTip(tr("Reset to Linear"));
     m_pPresetFunc = &AxesCurvesProfiles::setLinear;
 }

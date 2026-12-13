@@ -15,7 +15,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout" stretch="1,0">
    <property name="spacing">
-    <number>0</number>
+    <number>3</number>
    </property>
    <property name="leftMargin">
     <number>0</number>
@@ -30,18 +30,20 @@
     <number>0</number>
    </property>
    <item>
-    <widget class="AxesCurvesButton" name="widget_Curve" native="true"/>
+    <widget class="AxesCurvesButton" name="widget_Curve" native="true">
+     <property name="minimumSize"><size><width>0</width><height>44</height></size></property>
+    </widget>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="layoutH">
+    <layout class="QHBoxLayout" name="layoutH" stretch="1,0">
      <property name="spacing">
-      <number>9</number>
+      <number>3</number>
      </property>
      <property name="leftMargin">
-      <number>9</number>
+      <number>0</number>
      </property>
      <property name="rightMargin">
-      <number>9</number>
+      <number>0</number>
      </property>
      <item>
       <widget class="QToolButton" name="toolButton_Set">

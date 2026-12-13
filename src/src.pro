@@ -1,6 +1,6 @@
 TEMPLATE = app
 
-QT       += core gui
+QT       += core gui svg
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -37,6 +37,7 @@ INCLUDEPATH +="widgets" \
 
 SOURCES += \
     mainwindow_style.cpp \
+    widgets/windowbar.cpp \
     widgets/altspinbox.cpp \
     widgets/axes-curves/axescurvesbutton.cpp \
     widgets/axes-curves/axescurvesprofiles.cpp \
@@ -82,12 +83,14 @@ SOURCES += \
     widgets/led/ledconfig.cpp \
     widgets/pins/pincombobox.cpp \
     widgets/pins/pinconfig.cpp \
+    widgets/pins/bluepillboard.cpp \
     widgets/pins/pinsbluepill.cpp \
     widgets/pins/pinscontrlite.cpp \
     widgets/shift-reg/shiftregisters.cpp \
     widgets/shift-reg/shiftregistersconfig.cpp
 
 HEADERS += \
+    widgets/windowbar.h \
     widgets/altspinbox.h \
     widgets/axes-curves/axescurvesbutton.h \
     widgets/axes-curves/axescurvesprofiles.h \
@@ -188,6 +191,15 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 RESOURCES += \
     resources.qrc
 
+# Localize the Qt file picker, standard buttons and nested file warnings.
+qtDialogs.prefix = /translations
+qtDialogs.base = $$[QT_INSTALL_TRANSLATIONS]
+for(lang, $$list(ru de zh_CN)) {
+    catalog = $$[QT_INSTALL_TRANSLATIONS]/qtbase_$${lang}.qm
+    exists($$catalog): qtDialogs.files += $$catalog
+}
+!isEmpty(qtDialogs.files): RESOURCES += qtDialogs
+
 linux {
     QMAKE_LFLAGS += -no-pie
     LIBS += -ludev
@@ -197,13 +209,15 @@ linux {
 
 win32 {
     RC_FILE = winapp.rc
-    LIBS += -lhid -lsetupapi
+    LIBS += -lhid -lsetupapi -ldwmapi -luser32 -lcomctl32
     SOURCES += \
+        windows/windowframe.cpp \
         windows/hidapi.c
 }
 
 macx {
-    LIBS += -framework CoreFoundation -framework IOkit
+    LIBS += -framework CoreFoundation -framework IOKit -framework AppKit
+    OBJECTIVE_SOURCES += mac/windowframe.mm
     SOURCES += \
     mac/hidapi.c
 }

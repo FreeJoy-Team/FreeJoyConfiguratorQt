@@ -159,6 +159,10 @@
         <source>About FreeJoyQt</source>
         <translation>关于 FreeJoyQt</translation>
     </message>
+    <message>
+        <source>Theme</source>
+        <translation>主题</translation>
+    </message>
 </context>
 <context>
     <name>Axes</name>
@@ -361,9 +365,8 @@
     </message>
     <message>
         <location filename="widgets/axes-curves/axescurvesconfig.ui" line="79"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Curve profiles are saves in the application configuration.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600;&quot;&gt;Set &lt;/span&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;-&lt;/span&gt; sets profile to the current value of the curve.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; - resets profile value.&lt;/p&gt;&lt;p&gt;Use &lt;span style=&quot; font-weight:600;&quot;&gt;CTRL&lt;/span&gt; for multiple selection.&lt;/p&gt;&lt;p&gt;You can &lt;span style=&quot; font-weight:600;&quot;&gt;drag&lt;/span&gt; curves with the &lt;span style=&quot; font-weight:600;&quot;&gt;mouse.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <oldsource>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Curve profiles are saved in the application configuration.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600;&quot;&gt;Set &lt;/span&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;-&lt;/span&gt; sets the profile to the current value of the curve.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; - resets the profile value.&lt;/p&gt;&lt;p&gt;Use &lt;span style=&quot; font-weight:600;&quot;&gt;CTRL&lt;/span&gt; for multiple selection.&lt;/p&gt;&lt;p&gt;You can &lt;span style=&quot; font-weight:600;&quot;&gt;drag&lt;/span&gt; curves with the &lt;span style=&quot; font-weight:600;&quot;&gt;mouse.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</oldsource>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;曲线预设保存在本程序中的配置中。&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600;&quot;&gt;设置 &lt;/span&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;-&lt;/span&gt; 将当前轴曲线保存为此预设。&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; - 重置曲线预设。&lt;/p&gt;&lt;p&gt;可以使用 &lt;span style=&quot; font-weight:600;&quot;&gt;CTRL&lt;/span&gt; 键多选。&lt;/p&gt;&lt;p&gt;可以使用 &lt;span style=&quot; font-weight:600;&quot;&gt;鼠标拖动&lt;/span&gt; 曲线上的点设置&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;body&gt;&lt;p&gt;Click a profile to apply it to the selected axes.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Set&lt;/b&gt; saves the current curve in this profile.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; Restores the default curve for this profile.&lt;/p&gt;&lt;p&gt;Use &lt;b&gt;Ctrl&lt;/b&gt; to select multiple axes. You can also drag curves between slots.&lt;br/&gt;Profiles are stored in the application settings.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;body&gt;&lt;p&gt;点击预设即可将其应用到所选轴。&lt;/p&gt;&lt;p&gt;点击&lt;b&gt;设置&lt;/b&gt;将当前曲线保存到此预设。&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; 恢复此预设的默认曲线。&lt;/p&gt;&lt;p&gt;使用 &lt;b&gt;Ctrl&lt;/b&gt; 选择多个轴。也可以用鼠标拖动曲线。&lt;br/&gt;预设保存在应用程序设置中。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Curves profiles</source>
@@ -1381,6 +1384,14 @@
         <source>Encoder 4x</source>
         <translation></translation>
     </message>
+    <message>
+        <source>Input A</source>
+        <translation>输入 A</translation>
+    </message>
+    <message>
+        <source>Input B</source>
+        <translation>输入 B</translation>
+    </message>
 </context>
 <context>
     <name>Flasher</name>
@@ -1686,6 +1697,46 @@
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>Configuration files</source>
+        <translation>配置文件</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>读取</translation>
+    </message>
+    <message>
+        <source>Write</source>
+        <translation>写入</translation>
+    </message>
+    <message>
+        <source>Reset all settings? Unsaved changes will be lost.</source>
+        <translation>重置所有设置？未保存的更改将丢失。</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>打开</translation>
+    </message>
+    <message>
+        <source>Configuration folder</source>
+        <translation>配置文件夹</translation>
+    </message>
+    <message>
+        <source>Configuration</source>
+        <translation>配置</translation>
+    </message>
+    <message>
+        <source>Write to device</source>
+        <translation>写入设备</translation>
+    </message>
+    <message>
+        <source>Read from device</source>
+        <translation>从设备读取</translation>
+    </message>
     <message>
         <location filename="mainwindow.ui" line="521"/>
         <location filename="mainwindow.cpp" line="829"/>
@@ -2436,6 +2487,25 @@
         <location filename="widgets/shift-reg/shiftregistersconfig.ui" line="14"/>
         <source>Form</source>
         <translation>子菜单</translation>
+    </message>
+</context>
+<context>
+    <name>WindowBar</name>
+    <message>
+        <source>Minimize</source>
+        <translation>最小化</translation>
+    </message>
+    <message>
+        <source>Maximize</source>
+        <translation>最大化</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>还原</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>关闭</translation>
     </message>
 </context>
 </TS>

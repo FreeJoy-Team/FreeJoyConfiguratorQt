@@ -265,15 +265,15 @@ void Axes::readFromConfig()
     m_axesExtend->readFromConfig();
 }
 
-void Axes::writeToConfig()
+void Axes::writeToConfig(dev_config_t &config) const
 {
-    axis_config_t *axCfg = &gEnv.pDeviceConfig->config.axis_config[m_axisNumber];
-    axis_to_buttons_t *a2bCfg = &gEnv.pDeviceConfig->config.axes_to_buttons[m_axisNumber];
+    axis_config_t *axCfg = &config.axis_config[m_axisNumber];
+    axis_to_buttons_t *a2bCfg = &config.axes_to_buttons[m_axisNumber];
     // output, inverted
     axCfg->out_enabled = ui->checkBox_Output->isChecked();
     axCfg->inverted = ui->checkBox_Inverted->isChecked();
     // I2C, sources, function
-    axCfg->source_main = m_mainSource_enumIndex[ui->comboBox_AxisSource1->currentIndex()];
+    axCfg->source_main = m_mainSource_enumIndex.value(ui->comboBox_AxisSource1->currentIndex());
     // calibration
     axCfg->calib_min = ui->spinBox_CalibMin->value();
     axCfg->calib_center = ui->spinBox_CalibCenter->value();
@@ -285,5 +285,5 @@ void Axes::writeToConfig()
         a2bCfg->points[i] = ui->widget_A2bSlider->pointValue(i);
     }
     // axes extended settings
-    m_axesExtend->writeToConfig();
+    m_axesExtend->writeToConfig(config);
 }

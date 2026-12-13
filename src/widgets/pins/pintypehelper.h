@@ -15,6 +15,7 @@ class PinTypeHelper : public QWidget
 public:
     explicit PinTypeHelper(QWidget *parent = nullptr);
     ~PinTypeHelper();
+    void retranslateUi();
 
 signals:
     void helpHovered(pin_t pinType, bool hovered);

@@ -1,15 +1,23 @@
 #include <QThread>
 #include <QTimer>
 #include <QSettings>
+#include <QScreen>
 #include <QFileDialog>
 #include <QDesktopServices>
 #include <QSpinBox>
+#include <QLineEdit>
+#include <QSlider>
+#include <cstring>
+#include "axescurvesplot.h"
+#include "axestobuttonsslider.h"
+#include "ledrgbconfig.h"
 #include <QCheckBox>
 #include <QKeyEvent>
-#include <QPainter>
+#include <QMessageBox>
 
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "windowbar.h"
 #include "mousewheelguard.h"
 #include "configtofile.h"
 #include "selectfolder.h"
@@ -42,6 +50,9 @@ MainWindow::MainWindow(QWidget *parent)
     timer.start();
 
     ui->setupUi(this);
+    m_windowBar = new WindowBar(this);
+    setMenuWidget(m_windowBar);
+    translateDialogs();
 
     QMainWindow::setWindowIcon(QIcon(":/Images/icon-32.png"));
 
@@ -80,6 +91,7 @@ MainWindow::MainWindow(QWidget *parent)
     // add encoders widget
     m_encoderConfig = new EncodersConfig(this);
     ui->layoutV_tabEncodersConfig->addWidget(m_encoderConfig);
+    updateSectionTitles();
     qDebug()<<"encoder config load time ="<< timer.restart() << "ms";
     // add led widget
     m_ledConfig = new LedConfig(this);
@@ -93,6 +105,8 @@ MainWindow::MainWindow(QWidget *parent)
     ui->layoutV_tabAdvSettings->addWidget(m_advSettings);
     qDebug()<<"advanced settings load time ="<< timer.restart() << "ms";
 
+
+    setupNavigation();
 
     // strong focus for mouse wheel
     // без протекта можно при прокручивании страницы случайно навести на комбобокс и изменить его колесом мыши
@@ -109,8 +123,6 @@ MainWindow::MainWindow(QWidget *parent)
         child->installEventFilter(new MouseWheelGuard(child));
     }
     // хз так или сверху исключать?
-    ui->comboBox_HidDeviceList->setFocusPolicy(Qt::WheelFocus);
-    ui->comboBox_Configs->setFocusPolicy(Qt::WheelFocus);
     for (auto &&comBox: m_pinConfig->findChildren<QComboBox *>())
     {
             comBox->setFocusPolicy(Qt::WheelFocus);
@@ -184,7 +196,11 @@ MainWindow::MainWindow(QWidget *parent)
 
 
     // read config from device
-    connect(m_hidDeviceWorker, &HidDevice::configReceived, this, &MainWindow::configReceived);
+    connect(m_hidDeviceWorker, &HidDevice::configReceived, this, [this](bool success, const dev_config_t &config) {
+        if (success && m_transfer == Transfer::Reading)
+            gEnv.pDeviceConfig->config = config;
+        configReceived(success);
+    });
     // write config to device
     connect(m_hidDeviceWorker, &HidDevice::configSent, this, &MainWindow::configSent);
 
@@ -231,12 +247,13 @@ MainWindow::~MainWindow()
 // device connected
 void MainWindow::showConnectDeviceInfo()
 {
+    forgetDeviceSettings();
     if (ui->comboBox_HidDeviceList->itemData(ui->comboBox_HidDeviceList->currentIndex()).toInt() != 1) {
         m_deviceChanged = true;
     } else {
         // for old(1.6-) firmware
         blockWRConfigToDevice(true);
-        ui->label_DeviceStatus->setStyleSheet("color: white; background-color: rgb(168, 168, 0);");
+        setDeviceStatus(DeviceState::Incompatible);
     }
     m_advSettings->flasher()->deviceConnected(true);
 }
@@ -244,8 +261,7 @@ void MainWindow::showConnectDeviceInfo()
 // device disconnected
 void MainWindow::hideConnectDeviceInfo()
 {
-    ui->label_DeviceStatus->setText(tr("Disconnected"));
-    ui->label_DeviceStatus->setStyleSheet("color: white; background-color: rgb(160, 0, 0);");
+    setDeviceStatus(DeviceState::Offline);
     blockWRConfigToDevice(true);
     m_advSettings->flasher()->deviceConnected(false);
     // debug window
@@ -263,8 +279,7 @@ void MainWindow::hideConnectDeviceInfo()
 // flasher connected
 void MainWindow::flasherConnected()
 {
-    ui->label_DeviceStatus->setText(tr("Connected"));
-    ui->label_DeviceStatus->setStyleSheet("color: white; background-color: rgb(0, 128, 0);");
+    setDeviceStatus(DeviceState::Flasher);
     blockWRConfigToDevice(true);
     m_advSettings->flasher()->deviceConnected(false);
     if (m_debugWindow) {
@@ -291,6 +306,7 @@ void MainWindow::hidDeviceList(const QList<QPair<bool, QString>> &deviceNames)
                 ui->comboBox_HidDeviceList->addItem(deviceNames[i].second);
             }
         }
+        ui->comboBox_HidDeviceList->setCurrentIndex(0);
     }
 }
 
@@ -300,18 +316,16 @@ void MainWindow::getParamsPacket(bool firmwareCompatible)
     if (m_deviceChanged) {
         if (firmwareCompatible == false) {
             blockWRConfigToDevice(true);
-            ui->label_DeviceStatus->setStyleSheet("color: white; background-color: rgb(168, 168, 0);");
-            ui->label_DeviceStatus->setText(tr("Incompatible Firmware"));
+            setDeviceStatus(DeviceState::Incompatible);
         } else {
-            if (m_pinConfig->limitIsReached() == false) {
-                blockWRConfigToDevice(false);
-            }
-            ui->label_DeviceStatus->setStyleSheet("color: white; background-color: rgb(0, 128, 0);");
             // set firmware version
             QString str = QString::number(gEnv.pDeviceConfig->paramsReport.firmware_version, 16);
             if (str.size() == 4) {
-                ui->label_DeviceStatus->setText(tr("Device firmware") + " v" + str[0] + "." + str[1] + "." + str[2] + "b" + str[3]);
+                setDeviceStatus(DeviceState::Ready, QStringLiteral("v") + str[0] + "." + str[1] + "." + str[2] + "b" + str[3]);
+            } else {
+                setDeviceStatus(DeviceState::Ready);
             }
+            blockWRConfigToDevice(m_pinConfig->limitIsReached());
         }
         m_deviceChanged = false;
     }
@@ -398,26 +412,87 @@ void MainWindow::UiReadFromConfig()
     m_advSettings->readFromConfig();
     // read button config
     m_buttonConfig->readFromConfig();
+    updateWriteHighlight();
+}
+
+// Use the same conversion as a real write, but exclude firmware metadata,
+// unused slots and struct padding from comparisons. Never touch the HID buffer.
+QByteArray MainWindow::settingsSnapshot() const
+{
+    dev_config_t config;
+    std::memset(&config, 0, sizeof config);
+    collectSettings(config);
+    return QByteArray(reinterpret_cast<const char *>(&config), sizeof config);
+}
+
+void MainWindow::watchSettings()
+{
+    // One edit can change several dependent fields. Compare after their slots run.
+    m_compareTimer.setSingleShot(true);
+    m_compareTimer.setInterval(40);
+    connect(&m_compareTimer, &QTimer::timeout, this, &MainWindow::updateWriteHighlight);
+    auto changed = [this] {
+        if (!m_deviceSettings.isEmpty() && !m_compareTimer.isActive())
+            m_compareTimer.start();
+    };
+    auto *tabs = ui->tabWidget;
+    for (auto *spin : tabs->findChildren<QSpinBox *>())
+        connect(spin, &QSpinBox::valueChanged, this, changed);
+    for (auto *combo : tabs->findChildren<QComboBox *>())
+        connect(combo, &QComboBox::currentIndexChanged, this, changed);
+    for (auto *button : tabs->findChildren<QAbstractButton *>()) {
+        if (button->isCheckable())
+            connect(button, &QAbstractButton::toggled, this, changed);
+    }
+    for (auto *edit : m_advSettings->findChildren<QLineEdit *>())
+        connect(edit, &QLineEdit::textChanged, this, changed);
+    for (auto *slider : m_axesConfig->findChildren<QSlider *>())
+        connect(slider, &QSlider::valueChanged, this, changed);
+    for (auto *slider : m_axesConfig->findChildren<AxesToButtonsSlider *>())
+        connect(slider, &AxesToButtonsSlider::pointsChanged, this, changed);
+    for (auto *curve : m_axesCurvesConfig->findChildren<AxesCurvesPlot *>())
+        connect(curve, &AxesCurvesPlot::pointValueChanged, this, changed);
+    for (auto *rgb : m_ledConfig->findChildren<LedRGBConfig *>())
+        connect(rgb, &LedRGBConfig::settingsChanged, this, changed);
+}
+
+void MainWindow::forgetDeviceSettings()
+{
+    m_compareTimer.stop();
+    m_deviceSettings.clear();
+    m_submittedSettings.clear();
+    m_transfer = Transfer::Idle;
+    updateWriteHighlight();
+}
+
+void MainWindow::updateWriteHighlight()
+{
+    const bool pending = !m_deviceSettings.isEmpty() && settingsSnapshot() != m_deviceSettings;
+    auto *button = ui->pushButton_WriteConfig;
+    if (pending == button->property("pending").toBool())
+        return;
+    button->setProperty("pending", pending);
+    button->style()->unpolish(button);
+    button->style()->polish(button);
+    updateWriteIcon();
+    button->update();
+}
+
+void MainWindow::collectSettings(dev_config_t &config) const
+{
+    m_pinConfig->writeToConfig(config);
+    m_axesConfig->writeToConfig(config);
+    m_axesCurvesConfig->writeToConfig(config);
+    m_shiftRegConfig->writeToConfig(config);
+    m_encoderConfig->writeToConfig(config);
+    m_ledConfig->writeToConfig(config);
+    m_advSettings->writeToConfig(config);
+    m_buttonConfig->writeToConfig(config);
 }
 
 void MainWindow::UiWriteToConfig()
 {
-    // write pin config
-    m_pinConfig->writeToConfig();
-    // write axes config
-    m_axesConfig->writeToConfig();
-    // write axes curves config
-    m_axesCurvesConfig->writeToConfig();
-    // write shift registers config
-    m_shiftRegConfig->writeToConfig();
-    // write encoder config
-    m_encoderConfig->writeToConfig();
-    // write LED config
-    m_ledConfig->writeToConfig();
-    // write adv.settings config
-    m_advSettings->writeToConfig();
-    // write button config
-    m_buttonConfig->writeToConfig();
+    collectSettings(gEnv.pDeviceConfig->config);
     // remove device name from registry. sometimes windows does not update the name in gaming devices and has to be deleted in the registry
 #ifdef Q_OS_WIN
         qDebug()<<"Remove device OEMName from registry";
@@ -434,6 +509,7 @@ void MainWindow::UiWriteToConfig()
 // load default config
 void MainWindow::finalInitialization()
 {
+    watchSettings();
     // load config files
     QStringList filesList = cfgFilesList(m_cfgDirPath);
     if (filesList.isEmpty() == false) {
@@ -452,6 +528,7 @@ void MainWindow::finalInitialization()
             }
         }
         if (found == false) {
+            ui->comboBox_Configs->setCurrentIndex(0);
             curCfgFileChanged(ui->comboBox_Configs->currentText());
         }
     }  else {
@@ -486,75 +563,52 @@ QStringList MainWindow::cfgFilesList(const QString &dirPath)
 // slot after receiving the config
 void MainWindow::configReceived(bool success)
 {
-    m_buttonDefaultStyle = ui->pushButton_ReadConfig->styleSheet();
-    static QString button_default_text = ui->pushButton_ReadConfig->text();    //????????????????????????
-
-    if (success == true)
-    {
+    if (m_transfer != Transfer::Reading)
+        return;
+    m_transfer = Transfer::Idle;
+    if (success) {
+        m_deviceSettings.clear();
         UiReadFromConfig();
+        m_deviceSettings = settingsSnapshot();
         // curves pointer activated
         m_axesCurvesConfig->deviceStatus(true);
 
         // set firmware version
         QString str = QString::number(gEnv.pDeviceConfig->config.firmware_version, 16);
         if (str.size() == 4) {
-            ui->label_DeviceStatus->setText(tr("Device firmware") + " v" + str[0] + "." + str[1] + "." + str[2] + "b" + str[3] + " ✔");
+            setDeviceStatus(DeviceState::Ready, QStringLiteral("v") + str[0] + "." + str[1] + "." + str[2] + "b" + str[3] + " ✔");
         }
 
-        ui->pushButton_ReadConfig->setText(tr("Received"));
-        ui->pushButton_ReadConfig->setStyleSheet(m_buttonDefaultStyle + "color: rgb(235, 235, 235); background-color: rgb(0, 128, 0);");
-        QTimer::singleShot(1500, this, [&] {
-            ui->pushButton_ReadConfig->setStyleSheet(m_buttonDefaultStyle);
-            ui->pushButton_ReadConfig->setText(button_default_text);
-            if (ui->comboBox_HidDeviceList->currentIndex() >= 0){
-                blockWRConfigToDevice(false);
-            }
-        });
-    } else {
-        ui->pushButton_ReadConfig->setText(tr("Error"));
-        ui->pushButton_ReadConfig->setStyleSheet(m_buttonDefaultStyle + "color: rgb(235, 235, 235); background-color: rgb(200, 0, 0);");
-        QTimer::singleShot(1500, this, [&] {
-            ui->pushButton_ReadConfig->setStyleSheet(m_buttonDefaultStyle);
-            ui->pushButton_ReadConfig->setText(button_default_text);
-            if (ui->comboBox_HidDeviceList->currentIndex() >= 0) {
-                blockWRConfigToDevice(false);
-            }
-        });
     }
+    showTransferResult(ui->pushButton_ReadConfig, success);
 }
 
-// slot after sending the config
+void MainWindow::showTransferResult(QPushButton *button, bool success)
+{
+    const bool reading = button == ui->pushButton_ReadConfig;
+    button->setText(success ? (reading ? tr("Received") : tr("Sent")) : tr("Error"));
+    button->setStyleSheet(success ? "color: white; background: #097661;" : "color: white; background: #b83250;");
+    QTimer::singleShot(1500, this, [this, button] {
+        button->setStyleSheet({});
+        updateActions();
+        if (ui->comboBox_HidDeviceList->currentIndex() >= 0 && !m_pinConfig->limitIsReached()) {
+            blockWRConfigToDevice(false);
+        }
+    });
+}
+
 void MainWindow::configSent(bool success)
 {
-    m_buttonDefaultStyle = ui->pushButton_ReadConfig->styleSheet();
-    static QString button_default_text = ui->pushButton_WriteConfig->text();    //???
-    // curves pointer activated
+    if (m_transfer != Transfer::Writing)
+        return;
+    m_transfer = Transfer::Idle;
+    // Edits made while the transfer was running have not been sent yet.
+    if (success && !m_submittedSettings.isEmpty())
+        m_deviceSettings = m_submittedSettings;
+    m_submittedSettings.clear();
+    updateWriteHighlight();
     m_axesCurvesConfig->deviceStatus(true);
-
-    if (success == true)
-    {
-        ui->pushButton_WriteConfig->setText(tr("Sent"));
-        ui->pushButton_WriteConfig->setStyleSheet(m_buttonDefaultStyle + "color: white; background-color: rgb(0, 128, 0);");
-
-        QTimer::singleShot(1500, this, [&] {
-            ui->pushButton_WriteConfig->setStyleSheet(m_buttonDefaultStyle);
-            ui->pushButton_WriteConfig->setText(button_default_text);
-            if (ui->comboBox_HidDeviceList->currentIndex() >= 0){
-                blockWRConfigToDevice(false);
-            }
-        });
-    } else {
-        ui->pushButton_WriteConfig->setText(tr("Error"));
-        ui->pushButton_WriteConfig->setStyleSheet(m_buttonDefaultStyle + "color: white; background-color: rgb(200, 0, 0);");
-
-        QTimer::singleShot(1500, this, [&] {
-            ui->pushButton_WriteConfig->setStyleSheet(m_buttonDefaultStyle);
-            ui->pushButton_WriteConfig->setText(button_default_text);
-            if (ui->comboBox_HidDeviceList->currentIndex() >= 0){
-                blockWRConfigToDevice(false);
-            }
-        });
-    }
+    showTransferResult(ui->pushButton_WriteConfig, success);
 
     // remove device name from registry. sometimes windows does not update the name in gaming devices and has to be deleted in the registry
 #ifdef Q_OS_WIN
@@ -570,6 +624,7 @@ void MainWindow::configSent(bool success)
 
 void MainWindow::blockWRConfigToDevice(bool block)
 {
+    block = block || m_deviceState != DeviceState::Ready || m_transfer != Transfer::Idle;
     ui->pushButton_ReadConfig->setDisabled(block);
     ui->pushButton_WriteConfig->setDisabled(block);
 }
@@ -577,6 +632,14 @@ void MainWindow::blockWRConfigToDevice(bool block)
 
 
                                             /////////////////////    APP SETTINGS   /////////////////////
+
+void MainWindow::translateDialogs()
+{
+    qApp->removeTranslator(&m_qtTranslator);
+    const auto language = gEnv.pTranslator->language();
+    if (!language.isEmpty() && m_qtTranslator.load(QLocale(language), "qtbase", "_", ":/translations"))
+        qApp->installTranslator(&m_qtTranslator);
+}
 
 // slot language change
 void MainWindow::languageChanged(const QString &language)
@@ -619,6 +682,7 @@ void MainWindow::languageChanged(const QString &language)
         return;
     }
 
+    translateDialogs();
     m_pinConfig->retranslateUi();
     m_buttonConfig->retranslateUi();
     m_ledConfig->retranslateUi();
@@ -627,9 +691,14 @@ void MainWindow::languageChanged(const QString &language)
     m_axesConfig->retranslateUi();
     m_axesCurvesConfig->retranslateUi();
     m_advSettings->retranslateUi();
-    if(m_debugWindow){
+    m_windowBar->retranslateUi();
+    updateNavigation();
+    setWindowTitle(tr("FreeJoy Configurator") + " v" + APP_VERSION);
+    setDeviceStatus(m_deviceState, m_firmwareVersion);
+    if (m_debugWindow) {
         m_debugWindow->retranslateUi();
-        ui->pushButton_ShowDebug->setText(tr("Hide debug"));
+        if (ui->pushButton_ShowDebug->isChecked())
+            ui->pushButton_ShowDebug->setToolTip(tr("Hide debug"));
     }
     qDebug()<<"done";
 }
@@ -642,6 +711,8 @@ void MainWindow::setFont()
         widget->setFont(QApplication::font());
         widget->update();
     }
+    updateSectionTitles();
+    updateActions();
 }
 
 // load app config
@@ -651,7 +722,9 @@ void MainWindow::loadAppConfig()
     qDebug()<<"Loading application config";
     // load window settings
     appS->beginGroup("WindowSettings");
-    this->restoreGeometry(appS->value("Geometry").toByteArray());
+    if (!restoreGeometry(appS->value("Geometry").toByteArray()))
+        resize(size().boundedTo(screen()->availableGeometry().size()));
+    m_debugSplit = appS->value("DebugSplit").toByteArray();
     appS->endGroup();
     // load tab index
     appS->beginGroup("TabIndexSettings");
@@ -659,13 +732,7 @@ void MainWindow::loadAppConfig()
     appS->endGroup();
     // load debug window
     appS->beginGroup("OtherSettings");
-    m_debugIsEnable = appS->value("DebugEnable", "false").toBool();
-    if (m_debugIsEnable){
-        on_pushButton_ShowDebug_clicked();
-        if (this->isMaximized() == false){
-            resize(width(), height() - 120 - ui->layoutG_MainLayout->verticalSpacing());
-        }
-    }
+    ui->pushButton_ShowDebug->setChecked(appS->value("DebugEnable", false).toBool());
     appS->endGroup();
     // load configs dir path
     appS->beginGroup("Configs");
@@ -691,7 +758,9 @@ void MainWindow::saveAppConfig()
     appS->endGroup();
     // save window settings
     appS->beginGroup("WindowSettings");
-    appS->setValue("Geometry",   this->saveGeometry());
+    appS->setValue("Geometry", saveGeometry());
+    appS->setValue("DebugSplit", ui->pushButton_ShowDebug->isChecked()
+                                   ? ui->debugSplitter->saveState() : m_debugSplit);
     appS->endGroup();
     // save font settings
     appS->beginGroup("FontSettings");
@@ -699,7 +768,7 @@ void MainWindow::saveAppConfig()
     appS->endGroup();
     // save debug
     appS->beginGroup("OtherSettings");
-    appS->setValue("DebugEnable", m_debugIsEnable);
+    appS->setValue("DebugEnable", ui->pushButton_ShowDebug->isChecked());
     appS->endGroup();
     // save configs dir path
     appS->beginGroup("Configs");
@@ -714,12 +783,20 @@ void MainWindow::saveAppConfig()
 // comboBox selected device
 void MainWindow::hidDeviceListChanged(int index)
 {
+    forgetDeviceSettings();
     m_hidDeviceWorker->setSelectedDevice(index);
 }
 
 // reset all pins
 void MainWindow::on_pushButton_ResetAllPins_clicked()
 {
+    QMessageBox confirm(QMessageBox::Question, {}, tr("Reset all settings? Unsaved changes will be lost."),
+                        QMessageBox::Yes | QMessageBox::Cancel, this);
+    confirm.QDialog::setWindowTitle(tr("Reset All"));
+    confirm.setDefaultButton(QMessageBox::Cancel);
+    if (confirm.exec() != QMessageBox::Yes)
+        return;
+
     qDebug()<<"Reset all started";
     gEnv.pDeviceConfig->resetConfig();
 
@@ -733,6 +810,7 @@ void MainWindow::on_pushButton_ResetAllPins_clicked()
 void MainWindow::on_pushButton_ReadConfig_clicked()
 {
     qDebug()<<"Read config started";
+    m_transfer = Transfer::Reading;
     blockWRConfigToDevice(true);
 
     m_hidDeviceWorker->getConfigFromDevice();
@@ -742,6 +820,9 @@ void MainWindow::on_pushButton_ReadConfig_clicked()
 void MainWindow::on_pushButton_WriteConfig_clicked()
 {
     qDebug()<<"Write config started";
+    m_transfer = Transfer::Writing;
+    if (!m_deviceSettings.isEmpty())
+        m_submittedSettings = settingsSnapshot();
     blockWRConfigToDevice(true);  // не успевает блокироваться? таймер
 
     UiWriteToConfig();
@@ -755,8 +836,12 @@ void MainWindow::on_pushButton_LoadFromFile_clicked()
     QString fileName = QFileDialog::getOpenFileName(this,
         tr("Open Config"), m_cfgDirPath + "/", tr("Config Files (*.cfg)"));
 
+    if (fileName.isEmpty())
+        return;
+
     gEnv.pDeviceConfig->resetConfig();
     ConfigToFile::loadDeviceConfigFromFile(this, fileName, gEnv.pDeviceConfig->config);
+    refreshConfigList(QFileInfo(fileName));
     UiReadFromConfig();
     qDebug()<<"done";
 }
@@ -771,22 +856,31 @@ void MainWindow::on_pushButton_SaveToFile_clicked()
         tmpStr = gEnv.pDeviceConfig->config.device_name;
     }
 
-    QFileInfo file(QFileDialog::getSaveFileName(this, tr("Save Config"),
-                                                m_cfgDirPath + "/" + tmpStr, tr("Config Files (*.cfg)")));
+    QFileDialog dialog(this, tr("Save Config"), m_cfgDirPath, tr("Config Files (*.cfg)"));
+    dialog.setAcceptMode(QFileDialog::AcceptSave);
+    dialog.setDefaultSuffix("cfg");
+    dialog.selectFile(tmpStr);
+    if (dialog.exec() != QDialog::Accepted || dialog.selectedFiles().isEmpty())
+        return;
+
+    const QFileInfo file(dialog.selectedFiles().constFirst());
     UiWriteToConfig();
     ConfigToFile::saveDeviceConfigToFile(file.absoluteFilePath(), gEnv.pDeviceConfig->config);
 
-    QTimer::singleShot(200, this, [this, file]{
-        QSignalBlocker bl(ui->comboBox_Configs);
-        ui->comboBox_Configs->clear();
-        ui->comboBox_Configs->addItems(cfgFilesList(m_cfgDirPath));
-        bl.unblock();
-
-        QString fileName(file.fileName());
-        fileName.remove(fileName.size() - 4, 4); // 4 = ".cfg" characters count
-        ui->comboBox_Configs->setCurrentText(fileName);
-    });
+    refreshConfigList(file);
     qDebug()<<"done";
+}
+
+void MainWindow::refreshConfigList(const QFileInfo &selectedFile)
+{
+    // Refresh the selection without reloading the file or replacing the current edits.
+    auto *combo = ui->comboBox_Configs;
+    const QSignalBlocker blocker(combo);
+    combo->clear();
+    combo->addItems(cfgFilesList(m_cfgDirPath));
+    const bool local = selectedFile.absoluteDir() == QDir(m_cfgDirPath);
+    combo->setCurrentIndex(local ? combo->findText(selectedFile.completeBaseName()) : -1);
+    combo->setToolTip(selectedFile.absoluteFilePath());
 }
 
 // select configs dir path
@@ -799,38 +893,38 @@ void MainWindow::on_toolButton_ConfigsDir_clicked()
         ui->comboBox_Configs->clear();
         bl.unblock();
         ui->comboBox_Configs->addItems(cfgFilesList(m_cfgDirPath));
+        ui->comboBox_Configs->setCurrentIndex(0);
     }
 }
 
-// Show debug widget
-void MainWindow::on_pushButton_ShowDebug_clicked()
+void MainWindow::on_pushButton_ShowDebug_toggled(bool visible)
 {
-    if (m_debugWindow == nullptr)
-    {
-        m_debugWindow = new DebugWindow(this);
-        gEnv.pDebugWindow = m_debugWindow;
-        ui->layoutV_DebugWindow->addWidget(m_debugWindow);
+    auto *splitter = ui->debugSplitter;
+    if (visible) {
+        if (!m_debugWindow) {
+            m_debugWindow = new DebugWindow;
+            gEnv.pDebugWindow = m_debugWindow;
+            splitter->addWidget(m_debugWindow);
+            auto *grip = new QFrame;
+            grip->setObjectName("debugGrip");
+            grip->setFixedSize(44, 4);
+            grip->setAttribute(Qt::WA_TransparentForMouseEvents);
+            auto *handle = new QHBoxLayout(splitter->handle(1));
+            handle->setContentsMargins(0, 0, 0, 0);
+            handle->addWidget(grip, 0, Qt::AlignCenter);
+        }
+        m_debugWindow->show();
+        if (!splitter->restoreState(m_debugSplit))
+            splitter->setSizes({4 * height(), height()});
+    } else if (m_debugWindow) {
+        // Hidden splitter children have size zero. Remember the user's split
+        // before hiding so reopening also works after an application restart.
+        m_debugSplit = splitter->saveState();
         m_debugWindow->hide();
     }
-
-    if (m_debugWindow->isVisible() == false)
-    {
-        m_debugWindow->setMinimumHeight(120);
-        if (this->isMaximized() == false){
-            resize(width(), height() + 120 + ui->layoutG_MainLayout->verticalSpacing());
-        }
-        m_debugWindow->setVisible(true);
-        m_debugIsEnable = true;
-        ui->pushButton_ShowDebug->setText(tr("Hide debug"));    // dont forget in MainWindow::languageChanged
-    } else {
-        m_debugWindow->setVisible(false);
-        m_debugWindow->setMinimumHeight(0);
-        if (this->isMaximized() == false){
-            resize(width(), height() - 120 - ui->layoutG_MainLayout->verticalSpacing());    // and in LoadAppConfig()
-        }
-        m_debugIsEnable = false;
-        ui->pushButton_ShowDebug->setText(tr("Show debug"));
-    }
+    const auto text = visible ? tr("Hide debug") : tr("Show debug");
+    ui->pushButton_ShowDebug->setToolTip(text);
+    ui->pushButton_ShowDebug->setAccessibleName(text);
 }
 
 // Wiki
@@ -853,28 +947,6 @@ void MainWindow::keyReleaseEvent(QKeyEvent *event)
     if (event->key() == Qt::Key_Control) {
         m_axesCurvesConfig->setExclusive(true);
     }
-}
-
-
-//! QPixmap gray-scale image (an alpha map) to colored QIcon
-QIcon MainWindow::pixmapToIcon(QPixmap pixmap, const QColor &color)
-{
-    // initialize painter to draw on a pixmap and set composition mode
-    QPainter painter(&pixmap);
-    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
-    // set color
-    painter.setBrush(color);
-    painter.setPen(color);
-    // paint rect
-    painter.drawRect(pixmap.rect());
-    // here is our new colored icon
-    return QIcon(pixmap);
-}
-
-void MainWindow::updateColor()
-{
-    QColor col = QApplication::palette().color(QPalette::Text);
-    ui->toolButton_ConfigsDir->setIcon(pixmapToIcon(QPixmap(":/Images/setings.png"), col));
 }
 
 

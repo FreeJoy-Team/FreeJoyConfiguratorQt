@@ -83,6 +83,8 @@ PinConfig::~PinConfig()
 void PinConfig::retranslateUi()
 {
     ui->retranslateUi(this);
+    ui->widget_currConfig->retranslateUi();
+    ui->widget_PinTypeHelper->retranslateUi();
     for (int i = 0; i < m_pinCBoxPtrList.size(); ++i) {
         m_pinCBoxPtrList[i]->retranslateUi();
     }
@@ -92,18 +94,16 @@ void PinConfig::retranslateUi()
 void PinConfig::boardChanged(int index)
 {
     if (index == 0 && m_lastBoard == 1) {
-        Q_ASSERT(qobject_cast<PinsContrLite *>(ui->layoutV_pins->takeAt(0)->widget()));
+        ui->layoutV_pins->removeWidget(m_contrLite);
         m_contrLite->hide();
-        ui->layoutV_pins->takeAt(0);
 
         m_bluePill->addPinComboBox(m_pinCBoxPtrList);
         ui->layoutV_pins->addWidget(m_bluePill);
         m_bluePill->show();
         m_lastBoard = 0;
     } else if (index == 1 && m_lastBoard == 0) {
-        Q_ASSERT(qobject_cast<PinsBluePill *>(ui->layoutV_pins->takeAt(0)->widget()));
+        ui->layoutV_pins->removeWidget(m_bluePill);
         m_bluePill->hide();
-        ui->layoutV_pins->takeAt(0);
 
         m_contrLite->addPinComboBox(m_pinCBoxPtrList);
         ui->layoutV_pins->addWidget(m_contrLite);
@@ -121,7 +121,7 @@ void PinConfig::pinInteraction(int index, int senderIndex, int pin)
                 {
                     if(m_pinCBoxPtrList[i]->interactCount() == 0){
                         m_pinCBoxPtrList[i]->setInteractCount(m_pinCBoxPtrList[i]->interactCount() + pin);
-                        m_pinCBoxPtrList[i]->setIndex_iteraction(j, senderIndex);
+                        m_pinCBoxPtrList[i]->setIndex_iteraction(j);
                     }
                     else if (m_pinCBoxPtrList[i]->isInteracts() == true){
                         m_pinCBoxPtrList[i]->setInteractCount(m_pinCBoxPtrList[i]->interactCount() + pin);
@@ -140,7 +140,7 @@ void PinConfig::pinInteraction(int index, int senderIndex, int pin)
                             m_pinCBoxPtrList[i]->setInteractCount(m_pinCBoxPtrList[i]->interactCount() - pin);
                         }
                         if (m_pinCBoxPtrList[i]->interactCount() <= 0) {
-                            m_pinCBoxPtrList[i]->setIndex_iteraction(0, senderIndex);
+                            m_pinCBoxPtrList[i]->setIndex_iteraction(0);
                         }
                     }
                 }
@@ -389,24 +389,10 @@ bool PinConfig::limitIsReached()
 
 void PinConfig::highlightPins(pin_t pinType, bool enable)
 {
-    bool i2c = false;
-    if (pinType == I2C_SDA) i2c = true;
-
-    for (int i = 0; i < m_pinCBoxPtrList.size(); ++i) {
-        for (auto &type: m_pinCBoxPtrList[i]->enumIndex()) {
-            if (type == pinType || (i2c && type == I2C_SCL)) {
-                if (enable) {
-                    QPalette pal(m_pinCBoxPtrList[i]->palette());
-                    pal.setColor(QPalette::Button, pal.highlight().color());
-                    m_pinCBoxPtrList[i]->setPalette(pal);
-                } else {
-                    // надо именно так, чтобы при смене темы менялся цвет, а не зависал,
-                    // как, например, при использовании qApp->palette()
-                    PinComboBox tmp(1);
-                    m_pinCBoxPtrList[i]->setPalette(tmp.palette());
-                }
-            }
-        }
+    for (auto *pin : m_pinCBoxPtrList) {
+        const auto &types = pin->enumIndex();
+        if (types.contains(pinType) || (pinType == I2C_SDA && types.contains(I2C_SCL)))
+            pin->setHighlighted(enable);
     }
 }
 
@@ -424,8 +410,9 @@ void PinConfig::readFromConfig(){
     }
 }
 
-void PinConfig::writeToConfig(){
+void PinConfig::writeToConfig(dev_config_t &config) const
+{
     for (int i = 0; i < m_pinCBoxPtrList.size(); ++i) {
-        m_pinCBoxPtrList[i]->writeToConfig(i);
+        config.pins[i] = m_pinCBoxPtrList[i]->currentDevEnum();
     }
 }

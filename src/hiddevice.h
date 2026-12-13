@@ -4,6 +4,7 @@
 #include <QObject>
 #include <mutex>
 #include "hidapi.h"
+#include "common_types.h"
 
 class HidDevice : public QObject
 {
@@ -29,7 +30,7 @@ signals:
     void flasherConnected();
     void paramsPacketReceived(bool firmwareCompatible);
 
-    void configReceived(bool isSuccess);
+    void configReceived(bool isSuccess, const dev_config_t &config);
     void configSent(bool isSuccess);
 
     void hidDeviceList(const QList<QPair<bool, QString>> &deviceNames);
@@ -64,6 +65,7 @@ private:
     hid_device *m_paramsRead;
     hid_device *m_joyRead;
 
+    dev_config_t m_outgoingConfig{};
     uint32_t m_ledState = 0;
 
     int m_selectedDevice = -1;

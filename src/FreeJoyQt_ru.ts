@@ -126,7 +126,7 @@
     <message>
         <location filename="widgets/adv-settings/advancedsettings.ui" line="649"/>
         <source>About</source>
-        <translation></translation>
+        <translation>О программе</translation>
     </message>
     <message>
         <source>Wiki</source>
@@ -210,6 +210,10 @@
         <source>&lt;br&gt;Built with Qt %1 (%2)&lt;br&gt;Source code available under GPLv3 on &lt;a style=&quot;color: #03A9F4; text-decoration:none;&quot;
                                 href=&quot;https://github.com/FreeJoy-Team/FreeJoyConfiguratorQt&quot;&gt;Github&lt;/a&gt;&lt;br&gt;</source>
         <translation></translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Тема</translation>
     </message>
 </context>
 <context>
@@ -521,12 +525,12 @@
     <message>
         <location filename="widgets/axes-curves/axescurvesconfig.ui" line="32"/>
         <source>Curve profiles</source>
-        <translation>Профиль кривых</translation>
+        <translation>Профили кривых</translation>
     </message>
     <message>
         <location filename="widgets/axes-curves/axescurvesconfig.ui" line="79"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Curve profiles are saves in the application configuration.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600;&quot;&gt;Set &lt;/span&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;-&lt;/span&gt; sets profile to the current value of the curve.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; - resets profile value.&lt;/p&gt;&lt;p&gt;Use &lt;span style=&quot; font-weight:600;&quot;&gt;CTRL&lt;/span&gt; for multiple selection.&lt;/p&gt;&lt;p&gt;You can &lt;span style=&quot; font-weight:600;&quot;&gt;drag&lt;/span&gt; curves with the &lt;span style=&quot; font-weight:600;&quot;&gt;mouse.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Профили кривых сорхраняются в настройках приложения.&lt;/p&gt;&lt;p&gt;&lt;span style=&quot; font-size:10pt; font-weight:600;&quot;&gt;Set &lt;/span&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;-&lt;/span&gt; установить текущее значение кривой в профиль.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; - вернуть стандартный профиль.&lt;/p&gt;&lt;p&gt;используйте &lt;span style=&quot; font-weight:600;&quot;&gt;CTRL&lt;/span&gt; для множественного выбора.&lt;/p&gt;&lt;p&gt;Вы можете &lt;span style=&quot; font-weight:600;&quot;&gt;перетаскивать&lt;/span&gt; профили кривых с помощью &lt;span style=&quot; font-weight:600;&quot;&gt;мыши.&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>&lt;html&gt;&lt;body&gt;&lt;p&gt;Click a profile to apply it to the selected axes.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Set&lt;/b&gt; saves the current curve in this profile.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; Restores the default curve for this profile.&lt;/p&gt;&lt;p&gt;Use &lt;b&gt;Ctrl&lt;/b&gt; to select multiple axes. You can also drag curves between slots.&lt;br/&gt;Profiles are stored in the application settings.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <translation>&lt;html&gt;&lt;body&gt;&lt;p&gt;Нажмите на профиль, чтобы применить его к выбранным осям.&lt;/p&gt;&lt;p&gt;Кнопка &lt;b&gt;Задать&lt;/b&gt; сохраняет текущую кривую в этом профиле.&lt;/p&gt;&lt;p&gt;&lt;img src=&quot;:/Images/reset.png&quot; height=&quot;16&quot;/&gt; Восстанавливает исходную кривую профиля.&lt;/p&gt;&lt;p&gt;Используйте &lt;b&gt;Ctrl&lt;/b&gt; для выбора нескольких осей. Кривые можно перетаскивать мышью.&lt;br/&gt;Профили хранятся в настройках приложения.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
 </context>
 <context>
@@ -546,12 +550,12 @@
     <message>
         <location filename="widgets/axes-curves/axescurvesprofiles.ui" line="55"/>
         <source>Set</source>
-        <translation></translation>
+        <translation>Задать</translation>
     </message>
     <message>
         <location filename="widgets/axes-curves/axescurvesprofiles.cpp" line="13"/>
         <source>Set current axis curve to this preset</source>
-        <translation>Установить текущую кривую в этот пресет</translation>
+        <translation>Сохранить текущую кривую в этом профиле</translation>
     </message>
     <message>
         <location filename="widgets/axes-curves/axescurvesprofiles.cpp" line="77"/>
@@ -858,7 +862,7 @@
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="266"/>
         <source>Delay timer</source>
-        <translation>Таймер задержки</translation>
+        <translation>Задержка</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="319"/>
@@ -873,12 +877,12 @@
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="276"/>
         <source>Press timer</source>
-        <translation>Время нажатия</translation>
+        <translation>Нажатие</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="346"/>
         <source>Disable</source>
-        <translation>Выкл</translation>
+        <translation>Выкл.</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="256"/>
@@ -888,7 +892,7 @@
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="286"/>
         <source>Physical</source>
-        <translation>Физич</translation>
+        <translation>Физич.</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="461"/>
@@ -945,7 +949,7 @@
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="383"/>
         <source>Automatically set physical button when pressed</source>
-        <translation>Автоматически устанавливать физическую кнопку при нажатии</translation>
+        <translation>Назначать физическую кнопку при нажатии</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="380"/>
@@ -1484,7 +1488,7 @@
     <message>
         <location filename="widgets/encoders/encodersconfig.ui" line="193"/>
         <source>Slow encoders</source>
-        <translation>Медленный энкодер</translation>
+        <translation>Медленные энкодеры</translation>
     </message>
     <message>
         <location filename="widgets/encoders/encodersconfig.h" line="45"/>
@@ -1510,6 +1514,14 @@
         <location filename="widgets/encoders/encodersconfig.ui" line="118"/>
         <source>Fast encoder input B</source>
         <translation>Быстрый энкодер вход Б</translation>
+    </message>
+    <message>
+        <source>Input A</source>
+        <translation>Вход A</translation>
+    </message>
+    <message>
+        <source>Input B</source>
+        <translation>Вход B</translation>
     </message>
 </context>
 <context>
@@ -1812,6 +1824,46 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <source>Configuration files</source>
+        <translation>Файлы конфигурации</translation>
+    </message>
+    <message>
+        <source>Read</source>
+        <translation>Считать</translation>
+    </message>
+    <message>
+        <source>Write</source>
+        <translation>Записать</translation>
+    </message>
+    <message>
+        <source>Reset all settings? Unsaved changes will be lost.</source>
+        <translation>Сбросить все настройки? Несохранённые изменения будут потеряны.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Сохранить</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Открыть</translation>
+    </message>
+    <message>
+        <source>Configuration folder</source>
+        <translation>Папка конфигураций</translation>
+    </message>
+    <message>
+        <source>Configuration</source>
+        <translation>Конфигурация</translation>
+    </message>
+    <message>
+        <source>Write to device</source>
+        <translation>Записать на устройство</translation>
+    </message>
+    <message>
+        <source>Read from device</source>
+        <translation>Считать с устройства</translation>
+    </message>
+    <message>
         <source>TextLabel</source>
         <translation type="vanished">Текст</translation>
     </message>
@@ -1923,7 +1975,7 @@
     <message>
         <location filename="mainwindow.cpp" line="501"/>
         <source>Received</source>
-        <translation>Полученно</translation>
+        <translation>Получено</translation>
     </message>
     <message>
         <location filename="mainwindow.cpp" line="511"/>
@@ -2212,7 +2264,7 @@ g</source>
     <message>
         <location filename="widgets/pins/pincombobox.h" line="144"/>
         <source>Not Used</source>
-        <translation>Не используется</translation>
+        <translation>Свободен</translation>
     </message>
     <message>
         <source>Button Gnd</source>
@@ -2690,6 +2742,25 @@ g</source>
         <location filename="widgets/shift-reg/shiftregistersconfig.ui" line="14"/>
         <source>Form</source>
         <translation>Форма</translation>
+    </message>
+</context>
+<context>
+    <name>WindowBar</name>
+    <message>
+        <source>Minimize</source>
+        <translation>Свернуть</translation>
+    </message>
+    <message>
+        <source>Maximize</source>
+        <translation>Развернуть</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Восстановить</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
     </message>
 </context>
 </TS>

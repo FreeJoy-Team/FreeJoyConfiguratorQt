@@ -14,6 +14,7 @@ class CurrentConfig : public QWidget
 public:
     explicit CurrentConfig(QWidget *parent = nullptr);
     ~CurrentConfig();
+    void retranslateUi();
 
     void setConfig(int type, int changedHowMuch);
     bool limitIsReached();

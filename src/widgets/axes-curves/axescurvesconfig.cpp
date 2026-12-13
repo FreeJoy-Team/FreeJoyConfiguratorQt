@@ -23,7 +23,7 @@ AxesCurvesConfig::AxesCurvesConfig(QWidget *parent) :
         AxesCurvesProfiles *p = new AxesCurvesProfiles(this);
         m_profiles.append(p);
         p->setProperty("index", i);
-        ui->layoutH_Profiles->addWidget(p);
+        ui->layoutH_Profiles->addWidget(p, 1);
         switch (i) {
         case 0 : p->setLinear();
             break;
@@ -66,7 +66,6 @@ AxesCurvesConfig::AxesCurvesConfig(QWidget *parent) :
     }
     appS->endGroup();
 
-    ui->layoutV_Help->setAlignment(Qt::AlignBottom);
     setFocusPolicy(Qt::StrongFocus);
 
     m_toolTip = ui->info->toolTip();
@@ -96,6 +95,8 @@ AxesCurvesConfig::~AxesCurvesConfig()
 void AxesCurvesConfig::retranslateUi()
 {
     ui->retranslateUi(this);
+    m_toolTip = ui->info->toolTip();
+    updateColor();
     ui->widget_AxesCurves->retranslateUi();
     for (int i = 0; i < m_profiles.size(); ++i) {
         m_profiles[i]->retranslateUi();
@@ -185,7 +186,7 @@ void AxesCurvesConfig::readFromConfig()
     ui->widget_AxesCurves->readFromConfig();
 }
 
-void AxesCurvesConfig::writeToConfig()
+void AxesCurvesConfig::writeToConfig(dev_config_t &config) const
 {
-    ui->widget_AxesCurves->writeToConfig();
+    ui->widget_AxesCurves->writeToConfig(config);
 }

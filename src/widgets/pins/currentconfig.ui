@@ -32,6 +32,7 @@
       <string>Current Config</string>
      </property>
      <layout class="QGridLayout" name="gridLayout_2" columnstretch="1,0">
+      <property name="verticalSpacing"><number>2</number></property>
       <property name="leftMargin">
        <number>9</number>
       </property>
@@ -307,7 +308,7 @@
          </size>
         </property>
         <property name="text">
-         <string>0</string>
+         <string notr="true">0</string>
         </property>
         <property name="alignment">
          <set>Qt::AlignCenter</set>

@@ -25,12 +25,10 @@ AdvancedSettings::AdvancedSettings(QWidget *parent)
     m_flasher = new Flasher(this);
     ui->layoutH_Flasher->addWidget(m_flasher);
 
-    gEnv.pAppSettings->beginGroup("FontSettings");
-    ui->spinBox_FontSize->setValue(gEnv.pAppSettings->value("FontSize", "8").toInt());
-    gEnv.pAppSettings->endGroup();
+    ui->spinBox_FontSize->setValue(QApplication::font().pointSize());
 
     gEnv.pAppSettings->beginGroup("StyleSettings");
-    QString style = gEnv.pAppSettings->value("StyleSheet", "default").toString();
+    QString style = gEnv.pAppSettings->value("StyleSheet", "dark").toString();
     gEnv.pAppSettings->endGroup();
     if (style == "dark") {
         ui->widget_StyleSwitch->setChecked(true);
@@ -45,7 +43,15 @@ AdvancedSettings::AdvancedSettings(QWidget *parent)
     ui->info_removeName->hide();
 #endif
 
-    ui->layoutG_Lang->setAlignment(Qt::AlignCenter);
+    const auto language = gEnv.pAppSettings->value("LanguageSettings/Language", "english").toString();
+    if (language == "russian")
+        ui->pushButton_LangRussian->setChecked(true);
+    else if (language == "schinese")
+        ui->pushButton_LangSChinese->setChecked(true);
+    else if (language == "deutsch")
+        ui->pushButton_LangDeutsch->setChecked(true);
+    else
+        ui->pushButton_LangEnglish->setChecked(true);
 }
 
 AdvancedSettings::~AdvancedSettings()
@@ -128,7 +134,12 @@ void AdvancedSettings::on_pushButton_About_clicked()
     const QString wiki(tr(R"(<br>Check <a style="color: #03A9F4; text-decoration:none;"
                             href="https://github.com/FreeJoy-Team/FreeJoyWiki">our wiki </a>
                             for detailed instructions.)"));
-    QMessageBox::about(this, tr("About FreeJoyQt"), version + source + wiki);
+    QMessageBox about(QMessageBox::NoIcon, {}, version + source + wiki,
+                      QMessageBox::Ok, this);
+    about.QDialog::setWindowTitle(tr("About FreeJoyQt"));
+    about.setTextFormat(Qt::RichText);
+    about.setTextInteractionFlags(Qt::TextBrowserInteraction);
+    about.exec();
 }
 
 // remove name from registry
@@ -159,21 +170,21 @@ void AdvancedSettings::readFromConfig()
     ui->spinBox_USBExchangePeriod->setValue(gEnv.pDeviceConfig->config.exchange_period_ms);
 }
 
-void AdvancedSettings::writeToConfig()
+void AdvancedSettings::writeToConfig(dev_config_t &config) const
 {
     // VID
-    gEnv.pDeviceConfig->config.vid = uint16_t(ui->lineEdit_VID->text().toInt(nullptr, 16));
+    config.vid = uint16_t(ui->lineEdit_VID->text().toInt(nullptr, 16));
     // PID
-    gEnv.pDeviceConfig->config.pid = uint16_t(ui->lineEdit_PID->text().toInt(nullptr, 16));
+    config.pid = uint16_t(ui->lineEdit_PID->text().toInt(nullptr, 16));
     // device name
     std::string tmp_string = ui->lineEdit_DeviceUSBName->text().toStdString();
-    for (uint i = 0; i < sizeof(gEnv.pDeviceConfig->config.device_name); i++) {
+    for (uint i = 0; i < sizeof(config.device_name); i++) {
         if (i < tmp_string.size()) {
-            gEnv.pDeviceConfig->config.device_name[i] = tmp_string[i];
+            config.device_name[i] = tmp_string[i];
         } else {
-            gEnv.pDeviceConfig->config.device_name[i] = '\0';
+            config.device_name[i] = '\0';
         }
     }
     // usb exchange period
-    gEnv.pDeviceConfig->config.exchange_period_ms = uint8_t(ui->spinBox_USBExchangePeriod->value());
+    config.exchange_period_ms = uint8_t(ui->spinBox_USBExchangePeriod->value());
 }

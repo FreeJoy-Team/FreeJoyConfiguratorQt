@@ -12,6 +12,9 @@ ButtonLogical::ButtonLogical(int buttonIndex, QWidget *parent)
     , ui(new Ui::ButtonLogical)
 {
     ui->setupUi(this);
+    for (auto *combo : {ui->comboBox_ButtonFunction, ui->comboBox_ShiftIndex,
+                        ui->comboBox_DelayTimerIndex, ui->comboBox_PressTimerIndex})
+        connect(combo, &QComboBox::currentTextChanged, combo, &QWidget::setToolTip);
     m_buttonIndex = buttonIndex;
     m_functionPrevType = BUTTON_NORMAL;
     m_currentState = false;
@@ -28,6 +31,14 @@ ButtonLogical::~ButtonLogical()
 void ButtonLogical::retranslateUi()
 {
     ui->retranslateUi(this);
+    auto translateOptions = [this](QComboBox *combo, const auto &options) {
+        for (int i = 0; i < combo->count(); ++i)
+            combo->setItemText(i, tr(options[i].guiName));
+    };
+    translateOptions(ui->comboBox_ButtonFunction, m_logicFunctionList);
+    translateOptions(ui->comboBox_ShiftIndex, m_shiftList);
+    translateOptions(ui->comboBox_DelayTimerIndex, m_timerList);
+    translateOptions(ui->comboBox_PressTimerIndex, m_timerList);
 }
 
 void ButtonLogical::initialization()
@@ -41,15 +52,15 @@ void ButtonLogical::initialization()
 //                 m_logicFunctionList[i].deviceEnumIndex == ENCODER_INPUT_B)) {
 //            continue;
 //        }
-        ui->comboBox_ButtonFunction->addItem(m_logicFunctionList[i].guiName);
+        ui->comboBox_ButtonFunction->addItem(tr(m_logicFunctionList[i].guiName));
         m_logicFunc_enumIndex.push_back(m_logicFunctionList[i].deviceEnumIndex);
     }
     for (int i = 0; i < SHIFT_COUNT; i++) {
-        ui->comboBox_ShiftIndex->addItem(m_shiftList[i].guiName);
+        ui->comboBox_ShiftIndex->addItem(tr(m_shiftList[i].guiName));
     }
     for (int i = 0; i < TIMER_COUNT; i++) {
-        ui->comboBox_DelayTimerIndex->addItem(m_timerList[i].guiName);
-        ui->comboBox_PressTimerIndex->addItem(m_timerList[i].guiName);
+        ui->comboBox_DelayTimerIndex->addItem(tr(m_timerList[i].guiName));
+        ui->comboBox_PressTimerIndex->addItem(tr(m_timerList[i].guiName));
     }
 
     connect(ui->comboBox_ButtonFunction, SIGNAL(currentIndexChanged(int)),
@@ -105,7 +116,9 @@ void ButtonLogical::setButtonState(bool state)
 
         if (state) {
             QPalette pal(window()->palette());
-            pal.setColor(QPalette::Window, QColor(0, 128, 0));
+            QColor active = pal.color(QPalette::Accent);
+            active.setAlpha(70);
+            pal.setColor(QPalette::Window, active);
             setPalette(pal);
 
             m_lastAct.start();
@@ -113,6 +126,7 @@ void ButtonLogical::setButtonState(bool state)
         } else {
             // sometimes state dont have time to render. e.g. encoder press time 10ms and monitor refresh time 17ms(60fps)
             if (m_lastAct.hasExpired(30)) {
+                setAutoFillBackground(false);
                 setPalette(window()->palette());
                 m_currentState = state;
             }
@@ -215,15 +229,15 @@ void ButtonLogical::readFromConfig()
     }
 }
 
-void ButtonLogical::writeToConfig()
+void ButtonLogical::writeToConfig(dev_config_t &config) const
 {
-    button_t *button = &gEnv.pDeviceConfig->config.buttons[m_buttonIndex];
+    button_t *button = &config.buttons[m_buttonIndex];
 
     button->physical_num = ui->spinBox_PhysicalButtonNumber->value() - 1; // -1 !!!!
     button->is_disabled = ui->checkBox_IsDisable->isChecked();
     button->is_inverted = ui->checkBox_IsInvert->isChecked();
 
-    button->type = m_logicFunc_enumIndex[ui->comboBox_ButtonFunction->currentIndex()];
+    button->type = m_logicFunc_enumIndex.value(ui->comboBox_ButtonFunction->currentIndex());
     button->shift_modificator = m_shiftList[ui->comboBox_ShiftIndex->currentIndex()].deviceEnumIndex;
     button->delay_timer = m_timerList[ui->comboBox_DelayTimerIndex->currentIndex()].deviceEnumIndex;
     button->press_timer = m_timerList[ui->comboBox_PressTimerIndex->currentIndex()].deviceEnumIndex;

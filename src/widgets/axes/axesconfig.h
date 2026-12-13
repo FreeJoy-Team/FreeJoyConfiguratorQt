@@ -22,7 +22,7 @@ public:
     ~AxesConfig();
 
     void readFromConfig();
-    void writeToConfig();
+    void writeToConfig(dev_config_t &config) const;
 
     void retranslateUi();
 

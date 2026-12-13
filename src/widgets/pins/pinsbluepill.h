@@ -22,6 +22,10 @@ public:
 
     void addPinComboBox (QList<PinComboBox *> pinList);
 
+protected:
+    void paintEvent(QPaintEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
+
 private:
     Ui::PinsBluePill *ui;
 };

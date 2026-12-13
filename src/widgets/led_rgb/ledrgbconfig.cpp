@@ -42,7 +42,7 @@ void LedRGBConfig::contextMenu(const QPoint &pos)
     if (!item) return;
 
     QPoint point = ui->listWidget_leds->mapToGlobal(pos);
-    QMenu menu;
+    QMenu menu(this);
 
     LedRGB *led = nullptr;
     for (int i = 0; i < m_rgbPtrList.size(); ++i) {
@@ -66,6 +66,7 @@ void LedRGBConfig::contextMenu(const QPoint &pos)
     if (led) {
         led->setButtonInverted(ledFunc->Inverted());
         led->setButtonNumber(ledFunc->logButtonNum());
+        emit settingsChanged();
     }
 }
 
@@ -109,6 +110,7 @@ void LedRGBConfig::setColorToSelectedItems(const QColor &color)
             m_rgbPtrList[i]->setColor(color);
         }
     }
+    emit settingsChanged();
 }
 
 
@@ -234,30 +236,29 @@ void LedRGBConfig::readFromConfig()
     ui->spinBox_RBBrightness->setValue(devc->rgb_brightness);
 }
 
-void LedRGBConfig::writeToConfig()
+void LedRGBConfig::writeToConfig(dev_config_t &config) const
 {
-    dev_config_t *devc = &gEnv.pDeviceConfig->config;
     for (int i = 0; i < m_rgbPtrList.size(); ++i) {
         QColor color = m_rgbPtrList[i]->color();
-        devc->rgb_leds[i].color.r = color.red();
-        devc->rgb_leds[i].color.g = color.green();
-        devc->rgb_leds[i].color.b = color.blue();
+        config.rgb_leds[i].color.r = color.red();
+        config.rgb_leds[i].color.g = color.green();
+        config.rgb_leds[i].color.b = color.blue();
         // button
-        devc->rgb_leds[i].input_num = m_rgbPtrList[i]->buttonNumber() -1;
-        devc->rgb_leds[i].is_inverted = m_rgbPtrList[i]->buttonInverted();
+        config.rgb_leds[i].input_num = m_rgbPtrList[i]->buttonNumber() -1;
+        config.rgb_leds[i].is_inverted = m_rgbPtrList[i]->buttonInverted();
     }
 
     if (ui->radioButton_staticColor->isChecked()) {
-        devc->rgb_effect = WS2812B_STATIC;
+        config.rgb_effect = WS2812B_STATIC;
     } else if (ui->radioButton_rainbow->isChecked()) {
-        devc->rgb_effect = WS2812B_RAINBOW;
+        config.rgb_effect = WS2812B_RAINBOW;
     } else if (ui->radioButton_simHub->isChecked()) {
-        devc->rgb_effect = WS2812B_SIMHUB;
+        config.rgb_effect = WS2812B_SIMHUB;
     } else if (ui->radioButton_flow->isChecked()) {
-        devc->rgb_effect = WS2812B_FLOW;
+        config.rgb_effect = WS2812B_FLOW;
     }
 
-    devc->rgb_count = ui->spinBox_ledsCount->value();
-    devc->rgb_delay_ms = ui->spinBox_delay->value();
-    devc->rgb_brightness = ui->spinBox_RBBrightness->value();
+    config.rgb_count = ui->spinBox_ledsCount->value();
+    config.rgb_delay_ms = ui->spinBox_delay->value();
+    config.rgb_brightness = ui->spinBox_RBBrightness->value();
 }

@@ -17,6 +17,7 @@ ShiftRegisters::ShiftRegisters(int shiftRegNumber, QWidget *parent)
 
     m_buttonsCount = 0;
     m_latchPin = 0;
+    m_clkPin = 0;
     m_dataPin = 0;
     m_shiftRegNumber = shiftRegNumber;
     ui->label_ShiftIndex->setNum(shiftRegNumber + 1);
@@ -39,6 +40,10 @@ ShiftRegisters::~ShiftRegisters()
 void ShiftRegisters::retranslateUi()
 {
     ui->retranslateUi(this);
+    m_notDefined = tr("Not defined");
+    if (!m_latchPin) ui->label_LatchPin->setText(m_notDefined);
+    if (!m_clkPin) ui->label_ClkPin->setText(m_notDefined);
+    if (!m_dataPin) ui->label_DataPin->setText(m_notDefined);
 }
 
 void ShiftRegisters::calcRegistersCount(int count)
@@ -112,8 +117,8 @@ void ShiftRegisters::readFromConfig()
     ui->spinBox_ButtonCount->setValue(gEnv.pDeviceConfig->config.shift_registers[m_shiftRegNumber].button_cnt);
 }
 
-void ShiftRegisters::writeToConfig()
+void ShiftRegisters::writeToConfig(dev_config_t &config) const
 {
-    gEnv.pDeviceConfig->config.shift_registers[m_shiftRegNumber].type = ui->comboBox_ShiftRegType->currentIndex();
-    gEnv.pDeviceConfig->config.shift_registers[m_shiftRegNumber].button_cnt = ui->spinBox_ButtonCount->value();
+    config.shift_registers[m_shiftRegNumber].type = ui->comboBox_ShiftRegType->currentIndex();
+    config.shift_registers[m_shiftRegNumber].button_cnt = ui->spinBox_ButtonCount->value();
 }

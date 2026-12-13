@@ -8,7 +8,13 @@ PinsBluePill::PinsBluePill(QWidget *parent) :
 {
     ui->setupUi(this);
 
-    ui->label_ControllerImage->contentsMargins();
+    ui->gridLayout->setHorizontalSpacing(8);
+}
+
+void PinsBluePill::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    ui->boardArea->setMaximumWidth(qMax(ui->boardArea->minimumWidth(), height() * 7 / 20));
 }
 
 PinsBluePill::~PinsBluePill()

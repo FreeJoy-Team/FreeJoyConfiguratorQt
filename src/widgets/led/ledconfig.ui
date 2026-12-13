@@ -26,6 +26,9 @@
    <property name="bottomMargin">
     <number>0</number>
    </property>
+   <property name="spacing">
+    <number>12</number>
+   </property>
    <item row="0" column="0">
     <widget class="QGroupBox" name="groupBox">
      <property name="title">
@@ -45,7 +48,7 @@
        <number>6</number>
       </property>
       <property name="spacing">
-       <number>0</number>
+       <number>6</number>
       </property>
       <item row="0" column="0">
        <widget class="QFrame" name="frame_PwmPa8">
@@ -486,9 +489,6 @@
           </rect>
          </property>
          <layout class="QVBoxLayout" name="layoutV_LED">
-          <property name="spacing">
-           <number>0</number>
-          </property>
           <property name="leftMargin">
            <number>0</number>
           </property>
@@ -501,15 +501,15 @@
           <property name="bottomMargin">
            <number>0</number>
           </property>
+          <property name="spacing">
+           <number>6</number>
+          </property>
          </layout>
         </widget>
        </widget>
       </item>
       <item row="2" column="0">
        <layout class="QHBoxLayout" name="layoutH_Timers">
-        <property name="spacing">
-         <number>0</number>
-        </property>
         <property name="leftMargin">
          <number>0</number>
         </property>
@@ -521,6 +521,9 @@
         </property>
         <property name="bottomMargin">
          <number>0</number>
+        </property>
+        <property name="spacing">
+         <number>6</number>
         </property>
         <item>
          <widget class="QFrame" name="frame_5">
@@ -547,7 +550,7 @@
             <number>3</number>
            </property>
            <property name="verticalSpacing">
-            <number>0</number>
+            <number>4</number>
            </property>
            <item row="1" column="0">
             <spacer name="horizontalSpacer_5">
@@ -564,12 +567,6 @@
            </item>
            <item row="1" column="1">
             <widget class="AltSpinBox" name="spinBox_Timer1">
-             <property name="maximumSize">
-              <size>
-               <width>70</width>
-               <height>16777215</height>
-              </size>
-             </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignCenter</set>
              </property>
@@ -632,7 +629,7 @@
             <number>3</number>
            </property>
            <property name="verticalSpacing">
-            <number>0</number>
+            <number>4</number>
            </property>
            <item row="1" column="0">
             <spacer name="horizontalSpacer_6">
@@ -649,12 +646,6 @@
            </item>
            <item row="1" column="1">
             <widget class="AltSpinBox" name="spinBox_Timer2">
-             <property name="maximumSize">
-              <size>
-               <width>70</width>
-               <height>16777215</height>
-              </size>
-             </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignCenter</set>
              </property>
@@ -717,7 +708,7 @@
             <number>3</number>
            </property>
            <property name="verticalSpacing">
-            <number>0</number>
+            <number>4</number>
            </property>
            <item row="1" column="0">
             <spacer name="horizontalSpacer_7">
@@ -734,12 +725,6 @@
            </item>
            <item row="1" column="1">
             <widget class="AltSpinBox" name="spinBox_Timer3">
-             <property name="maximumSize">
-              <size>
-               <width>70</width>
-               <height>16777215</height>
-              </size>
-             </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignCenter</set>
              </property>
@@ -802,7 +787,7 @@
             <number>3</number>
            </property>
            <property name="verticalSpacing">
-            <number>0</number>
+            <number>4</number>
            </property>
            <item row="1" column="0">
             <spacer name="horizontalSpacer_8">
@@ -819,12 +804,6 @@
            </item>
            <item row="1" column="1">
             <widget class="AltSpinBox" name="spinBox_Timer4">
-             <property name="maximumSize">
-              <size>
-               <width>70</width>
-               <height>16777215</height>
-              </size>
-             </property>
              <property name="alignment">
               <set>Qt::AlignmentFlag::AlignCenter</set>
              </property>

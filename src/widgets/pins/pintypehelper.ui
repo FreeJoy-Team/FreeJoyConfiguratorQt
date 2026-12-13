@@ -35,6 +35,7 @@
       <string>Pin Info</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout">
+      <property name="spacing"><number>1</number></property>
       <property name="leftMargin">
        <number>6</number>
       </property>

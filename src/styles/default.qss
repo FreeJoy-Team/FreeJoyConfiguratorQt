@@ -1,22 +1,247 @@
-  QGroupBox {
-     background: none;
-     border: 1px solid #414246;
-     border-radius: 3px;
-     margin-top: 2ex;
-     padding: 6px 0px 0px 0px ;
- }
- 
-  QGroupBox::title 
-{
-	color:#ffffff;
-    left:10px;
-    subcontrol-origin: margin;
-    subcontrol-position: top left;
-    padding: -2px 2px 0px 2px;
-    background: none;
- }
- 
- QComboBox:disabled
-{
-	background-color: #28292d;
+/* Colors are supplied by MainWindow::themeChanged for both palettes. */
+QTabWidget#tabWidget::pane { border: none; }
+QFrame#sidebar { background: @surface; border-right: 1px solid @line; min-width: 212px; }
+QFrame#windowBar { background: @surface; border-bottom: 1px solid @line; }
+#debugSplitter::handle:vertical { background: @surface; border-top: 1px solid @line; }
+#debugSplitter::handle:vertical:hover { background: @tint; }
+#debugGrip { background: @muted; border-radius: 2px; }
+#DebugWindow QGroupBox { padding-top: 24px; }
+#DebugWindow QGroupBox::title { top: 8px; }
+#DebugWindow QTextBrowser {
+    background: palette(window); color: @secondary; border: 1px solid @line; min-height: 36px;
+    border-radius: 5px; padding: 3px 5px;
 }
+#DebugWindow QTextBrowser:focus { border-color: @muted; }
+#DebugWindow QLabel, #DebugWindow QCheckBox { color: @secondary; }
+#DebugWindow #label_PacketsCount, #DebugWindow #label_PacketsSpeed { color: @accent; font-weight: 600; }
+QLabel#brand { font-size: 18px; font-style: italic; font-weight: 900; letter-spacing: 1px; }
+QLabel#brandCaption { color: @secondary; font-size: 10px; font-weight: 600; letter-spacing: 2px; }
+QLabel#brand:!active, QLabel#brandCaption:!active { color: @muted; }
+QLabel#version { color: @muted; padding-left: 8px; }
+QLabel#pageTitle { font-size: 23px; font-weight: 700; }
+QFrame#profileDivider { background: @line; min-height: 1px; max-height: 1px; }
+QLabel#profileTitle { color: @secondary; font-size: 12px; font-weight: 600; padding-left: 3px; }
+
+QPushButton, QToolButton {
+    background: @field; border: 1px solid @line; border-radius: 5px;
+    padding: 3px 6px;
+}
+QPushButton:hover, QToolButton:hover { background: @hover; border-color: @muted; }
+QPushButton:focus, QToolButton:focus { border-color: @accent; }
+QPushButton:pressed, QToolButton:pressed, QPushButton:checked, QToolButton:checked {
+    background: @tint; color: @accent; border-color: @accent;
+}
+QPushButton:disabled, QToolButton:disabled { background: @surface; color: @muted; }
+#sidebar QPushButton, #toolbar QPushButton, #toolbar QToolButton {
+    min-height: 26px; border-radius: 7px; padding: 4px 11px; font-weight: 600;
+}
+#sidebar QPushButton[section="true"] {
+    text-align: left; color: @secondary; background: transparent;
+    border: 1px solid transparent; padding: 2px 10px; min-height: 22px; max-height: 38px;
+    font-size: 14px; font-weight: 500;
+}
+#sidebar QPushButton[section="true"]:hover { background: @field; color: @ink; }
+#sidebar QPushButton[section="true"]:checked {
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 @tint, stop:1 @field);
+    border-left: 3px solid @accent; padding-left: 8px; color: @accent; font-weight: 600;
+}
+#sidebar QPushButton[section="true"]:focus { border-color: @accent; }
+#sidebar #pushButton_ShowDebug, #sidebar #pushButton_Wiki, #sidebar #toolButton_ConfigsDir { min-width: 34px; max-width: 34px; padding: 4px 0; }
+#sidebar #pushButton_ShowDebug, #sidebar #pushButton_Wiki { min-height: 20px; }
+#sidebar #pushButton_ResetAllPins { background: transparent; color: @secondary; }
+#sidebar #pushButton_ResetAllPins:hover { border-color: @danger; }
+#toolbar #pushButton_WriteConfig[pending="true"]:enabled { border-color: @accent; background: @accent; color: @inverse; }
+#toolbar #pushButton_WriteConfig[pending="true"]:enabled:hover, #toolbar #pushButton_WriteConfig[pending="true"]:focus { border-color: @ink; }
+#toolbar #pushButton_WriteConfig[pending="true"]:enabled:pressed { background: @secondary; }
+QLabel#label_DeviceStatus { color: @secondary; min-height: 24px; font-size: 12px; font-weight: 600; }
+QLabel#label_DeviceStatus[state="offline"] { color: @danger; }
+QLabel#label_DeviceStatus[state="warning"] { color: @gold; }
+QLabel#label_DeviceStatus[state="online"] { color: @accent; }
+
+/* Window menus, transient messages and file dialogs */
+QMenu, QToolTip {
+    background: @surface; color: @ink; border: 1px solid @line;
+    padding: 6px;
+}
+QToolTip { padding: 6px 9px; }
+QMenu::item { padding: 6px 22px 6px 12px; border-radius: 4px; }
+QMenu::item:selected { background: @tint; color: @accent; }
+QMenu::item:disabled { color: @muted; }
+QMenu::separator { height: 1px; background: @line; margin: 4px 6px; }
+QDialog { background: palette(window); }
+QLabel#dialogTitle { font-size: 14px; font-weight: 600; color: @ink; }
+QMessageBox QLabel#qt_msgbox_label { font-size: 14px; color: @ink; padding: 5px 0; }
+QDialog QDialogButtonBox QPushButton, #SelectFolder QPushButton {
+    min-width: 76px; min-height: 24px; padding: 4px 12px; border-radius: 6px; font-weight: 600;
+}
+QDialog QDialogButtonBox QPushButton:default:enabled, #SelectFolder QPushButton:default {
+    background: @tint; color: @accent; border-color: @accent;
+}
+QDialog QDialogButtonBox QPushButton:default:hover, #SelectFolder QPushButton:default:hover {
+    background: @accent; color: @inverse;
+}
+QFileDialog QLineEdit, QFileDialog QComboBox, #SelectFolder QLineEdit {
+    min-height: 26px; padding: 2px 6px;
+}
+QFileDialog QToolButton, #SelectFolder QToolButton {
+    min-width: 26px; min-height: 26px; padding: 2px;
+}
+QFileDialog QListView, QFileDialog QTreeView {
+    background: @surface; alternate-background-color: @field; color: @ink;
+    border: 1px solid @line; border-radius: 6px; outline: none;
+    selection-background-color: palette(highlight); selection-color: white;
+}
+QFileDialog QListView::item, QFileDialog QTreeView::item { padding: 4px; }
+QFileDialog QHeaderView::section {
+    background: @field; color: @secondary; padding: 6px; border: none; border-right: 1px solid @line;
+}
+QFileDialog QSplitter::handle { background: transparent; width: 7px; }
+
+QGroupBox, QFrame#boardPicker, QFrame#boardPanel {
+    background: @surface; border: 1px solid @line; border-radius: 10px;
+}
+QGroupBox { padding-top: 21px; font-weight: 600; }
+QGroupBox::title {
+    subcontrol-origin: border; subcontrol-position: top left;
+    left: 10px; top: 6px; color: @ink; padding: 0 3px;
+}
+QGroupBox::title:disabled { color: @muted; }
+QGroupBox[title=""] { padding-top: 0; }
+QGroupBox#groupBox_AxixName::title { color: @accent; }
+QLineEdit, QAbstractSpinBox, QPlainTextEdit, QTextEdit {
+    background: @field; border: 1px solid @line; border-radius: 4px; padding: 2px;
+}
+QLineEdit:focus, QAbstractSpinBox:focus, QTextEdit:focus, QPlainTextEdit:focus { border-color: @accent; }
+QAbstractSpinBox QLineEdit, QComboBox QLineEdit { background: transparent; padding: 0; border: none; }
+QComboBox {
+    background: palette(button); border: 1px solid @line; border-radius: 5px;
+    padding: 2px 5px;
+}
+QComboBox:hover { border-color: @muted; }
+QComboBox:focus, QComboBox:on { border-color: @accent; }
+QComboBox::drop-down { border: none; width: 18px; }
+QComboBox QAbstractItemView {
+    background: @surface; border: 1px solid @line; padding: 3px;
+    selection-background-color: palette(highlight); outline: none;
+}
+QComboBox QAbstractItemView::item { min-height: 23px; padding: 0 4px; }
+QComboBox#comboBox_Configs, QComboBox#comboBox_HidDeviceList {
+    min-height: 30px; border-radius: 7px; padding-left: 10px;
+}
+QComboBox#comboBox_HidDeviceList { min-width: 127px; max-width: 245px; }
+QComboBox#comboBox_board { min-height: 24px; }
+QProgressBar { background: @field; border: none; border-radius: 5px; text-align: center; }
+QProgressBar::chunk { background: @tint; border-radius: 4px; }
+QScrollArea { border: none; background: transparent; }
+QScrollBar { background: transparent; border: none; }
+QScrollBar:vertical { width: 12px; }
+QScrollBar:horizontal { height: 12px; }
+QScrollBar::handle { background: @muted; border-radius: 4px; margin: 2px; }
+QScrollBar::handle:vertical { min-height: 28px; }
+QScrollBar::handle:horizontal { min-width: 28px; }
+QScrollBar::handle:hover { background: @accent; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+
+#boardPanel QLabel[pinRole] { border-radius: 4px; min-width: 36px; font-weight: 600; }
+#boardPanel QLabel[pinRole="digital"] { color: @blue; background: rgba(96, 156, 233, 32); }
+#boardPanel QLabel[pinRole="analog"] { color: @accent; background: @tint; }
+#boardPanel QLabel[pinRole="system"] { color: @violet; background: rgba(158, 116, 255, 34); }
+#boardPanel QLabel[pinRole="ground"] { color: @secondary; background: @field; }
+#boardPanel QLabel[pinRole="power"] { color: @gold; background: rgba(255, 165, 66, 30); }
+#boardPanel QLabel[pinRole="fixed"] { border: 1px dashed @line; color: @muted; font-weight: 400; }
+QComboBox#comboBox_PinsType { padding: 0 3px; }
+#widget_currConfig QLabel { color: @secondary; }
+#widget_currConfig QLabel[objectName^="label_"] { color: @accent; font-weight: 700; min-width: 25px; }
+#widget_currConfig QLabel[objectName^="label_"]:disabled { color: @muted; font-weight: 400; }
+#widget_PinTypeHelper QLabel { border: none; color: @secondary; padding: 0 6px; border-radius: 4px; }
+#widget_PinTypeHelper QLabel:hover { color: @accent; background: @tint; }
+#widget_currConfig QGroupBox, #widget_PinTypeHelper QGroupBox { padding: 29px 5px 4px; }
+#widget_currConfig QGroupBox::title, #widget_PinTypeHelper QGroupBox::title { top: 10px; font-size: 15px; }
+
+QComboBox::down-arrow, QAbstractSpinBox::down-arrow {
+    image: url(:/styles/down.svg); width: 10px; height: 10px;
+}
+QAbstractSpinBox::up-arrow { image: url(:/styles/up.svg); width: 10px; height: 10px; }
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button { width: 16px; border: 0; }
+QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover { background: @hover; }
+QCheckBox::indicator {
+    width: 13px; height: 13px; border-radius: 4px; background: @field; border: 1px solid @muted;
+}
+QCheckBox::indicator:disabled { border-color: @line; }
+QCheckBox::indicator:checked { background: #007866; border-color: @accent; image: url(:/styles/checked.svg); }
+QCheckBox::indicator:checked:disabled { background: @muted; border-color: @line; }
+QCheckBox::indicator:hover, QCheckBox::indicator:focus { border-color: @accent; }
+#AdvancedSettings QGroupBox { padding: 52px 20px 20px; font-size: 17px; }
+#AdvancedSettings QGroupBox::title { left: 17px; top: 15px; }
+#AdvancedSettings QLabel { color: @secondary; }
+#AdvancedSettings QLineEdit, #AdvancedSettings QSpinBox { padding: 4px 8px; min-height: 24px; }
+#AdvancedSettings QSpinBox QLineEdit { padding: 0; min-height: 0; }
+#AdvancedSettings #lineEdit_VID, #AdvancedSettings #lineEdit_PID { min-width: 46px; }
+#AdvancedSettings QPushButton { padding: 8px 12px; min-height: 20px; font-weight: 600; }
+#AdvancedSettings #groupBox_5 QPushButton:checkable { min-height: 34px; }
+#AdvancedSettings #pushButton_removeName { color: @danger; }
+#AdvancedSettings #pushButton_removeName:hover { border-color: @danger; }
+#AdvancedSettings QProgressBar { min-height: 24px; }
+
+QComboBox#comboBox_PinsType[compatiblePin="true"], QComboBox#comboBox_PinsType:focus {
+    border: 1px solid @accent; background: @tint;
+}
+
+#EncodersConfig QGroupBox { padding: 42px 16px 14px; }
+#EncodersConfig QGroupBox::title {
+    subcontrol-position: top center; left: 0; top: 12px; color: @ink;
+}
+#EncodersConfig QLabel[objectName^="text_"], #ShiftRegistersConfig QLabel[objectName^="text_"] {
+    font-weight: 600;
+}
+#EncodersConfig QComboBox, #ShiftRegistersConfig QComboBox, #ShiftRegistersConfig QSpinBox {
+    min-height: 26px;
+}
+#EncodersConfig QLabel:disabled, #ShiftRegistersConfig QLabel:disabled { color: @secondary; }
+#EncodersConfig #label_EncoderIndex, #ShiftRegistersConfig #label_ShiftIndex {
+    font-weight: 700; min-width: 32px; min-height: 32px;
+    background: @tint; color: @accent; border-radius: 8px;
+}
+#EncodersConfig #label_EncoderIndex:disabled, #ShiftRegistersConfig #label_ShiftIndex:disabled {
+    background: @field; color: @secondary;
+}
+#ShiftRegistersConfig QGroupBox { padding: 0; }
+
+#ButtonConfig QGroupBox, QFrame#shiftPanel, QFrame#timerPanel {
+    border: 1px solid @line; border-radius: 10px; background: @surface;
+}
+#ButtonConfig QGroupBox { padding: 40px 12px 12px; }
+#ButtonConfig QGroupBox::title { top: 10px; }
+#groupBox_PhysicalButtons { min-width: 218px; }
+#ButtonConfig #groupBox_LogicalButtons { min-width: 618px; padding-top: 10px; }
+#groupBox_LogicalButtons QLabel, #shiftTitle, #timerFields QLabel { color: @secondary; }
+#groupBox_LogicalButtons #logicalTitle { font-weight: 600; color: @ink; padding-left: 2px; }
+#groupBox_LogicalButtons #label_LogicalButtonNumber { font-weight: 600; color: @ink; }
+#shiftPanel QLabel[active="true"] { background: @accent; color: @inverse; border-radius: 5px; }
+#ButtonConfig QSpinBox, #ButtonConfig QComboBox { min-height: 22px; }
+#ButtonConfig QComboBox { padding: 2px; }
+#ButtonConfig #timerToggle {
+    font-size: 14px; font-weight: 600; padding: 6px; border: none; background: transparent;
+}
+#ButtonConfig #timerToggle:hover, #ButtonConfig #timerToggle:focus { background: @field; color: @accent; }
+#ButtonConfig QScrollArea > QWidget > QWidget, #LedConfig QScrollArea > QWidget > QWidget, #EncodersConfig QScrollArea > QWidget > QWidget {
+    background: @surface;
+}
+
+#AxesConfig #groupBox_AxixName, #LedConfig > QGroupBox { font-size: 15px; padding-top: 30px; }
+#AxesConfig #groupBox_AxixName::title, #LedConfig > QGroupBox::title { top: 9px; }
+#AxesConfig #frame_4 { border: none; background: palette(window); border-radius: 8px; }
+#widget_AxesCurvesPlot QLabel { font-size: 12px; background: palette(window); padding: 0 2px; }
+QFrame#curveProfiles { background: @surface; border: 1px solid @line; border-radius: 9px; }
+#curveProfiles #curveTitle { font-size: 13px; font-weight: 600; color: @ink; }
+#curveProfiles QToolButton { font-size: 12px; padding: 1px 2px; min-height: 20px; }
+#curveProfiles #toolButton_Ctrl { padding: 0 7px; min-height: 18px; }
+#curveProfiles #toolButton_Reset { min-width: 18px; max-width: 18px; }
+#LedConfig > QGroupBox { padding: 30px 6px 6px; }
+#LedConfig QFrame[objectName^="frame_Pwm"], #LedConfig #groupBox_2 QFrame[objectName^="frame_"] {
+    border: 1px solid @line; border-radius: 6px; padding: 3px;
+}
+#LedConfig #LED #frame { border: none; }
+#LedConfig #listWidget_leds { border: 1px solid @line; border-radius: 6px; }
+#LedConfig #listWidget_leds:disabled { background: palette(window); }

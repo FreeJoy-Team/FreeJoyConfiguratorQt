@@ -2,6 +2,8 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QTimer>
+#include <QFileInfo>
 #include <QSettings>
 #include <QTranslator>
 
@@ -25,6 +27,8 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
+class WindowBar;
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -32,7 +36,6 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
-    void setDefaultStyleSheet();
 
 signals:
     void getConfigDone(bool success);
@@ -67,7 +70,7 @@ private slots:
     void on_pushButton_SaveToFile_clicked();
     void on_pushButton_LoadFromFile_clicked();
 
-    void on_pushButton_ShowDebug_clicked();
+    void on_pushButton_ShowDebug_toggled(bool visible);
 
     void on_pushButton_TestButton_clicked();
     void on_pushButton_TestButton_2_clicked();
@@ -79,11 +82,15 @@ private slots:
     void on_toolButton_ConfigsDir_clicked();
 
 protected:
+    void resizeEvent(QResizeEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void keyReleaseEvent(QKeyEvent *event) override;
 
 private:
     Ui::MainWindow *ui;
+    WindowBar *m_windowBar = nullptr;
+    QTranslator m_qtTranslator;
+    void translateDialogs();
 
     QThread *m_thread;
     HidDevice *m_hidDeviceWorker;
@@ -100,20 +107,39 @@ private:
     AdvancedSettings *m_advSettings;
 
     DebugWindow *m_debugWindow = nullptr;
-    bool m_debugIsEnable;
+    QByteArray m_debugSplit;
 
     bool m_deviceChanged;
 
-    QString m_buttonDefaultStyle;   // ?????????
+    void setupNavigation();
+    void updateNavigation();
+    void updateActions();
+    void updateSectionTitles();
+    enum class DeviceState { Offline, Incompatible, Flasher, Ready };
+    DeviceState m_deviceState = DeviceState::Offline;
+    QString m_firmwareVersion;
+    void setDeviceStatus(DeviceState state, const QString &version = {});
+    void refreshConfigList(const QFileInfo &selectedFile);
+    void showTransferResult(QPushButton *button, bool success);
+
 
     QString m_cfgDirPath;
     void curCfgFileChanged(const QString &fileName);
     QStringList cfgFilesList(const QString &dirPath);
-    QIcon pixmapToIcon(QPixmap pixmap, const QColor &color);
-    void updateColor();
-
     void UiReadFromConfig();
     void UiWriteToConfig();
+    void collectSettings(dev_config_t &config) const;
+
+    enum class Transfer { Idle, Reading, Writing };
+    Transfer m_transfer = Transfer::Idle;
+    QByteArray m_deviceSettings;
+    QByteArray m_submittedSettings;
+    QTimer m_compareTimer;
+    QByteArray settingsSnapshot() const;
+    void watchSettings();
+    void forgetDeviceSettings();
+    void updateWriteHighlight();
+    void updateWriteIcon();
 
     void loadAppConfig();
     void saveAppConfig();

@@ -2,6 +2,12 @@
 #include "ui_currentconfig.h"
 #include "common_defines.h"
 
+static void setCount(QLabel *label, int count)
+{
+    label->setNum(count);
+    label->setEnabled(count != 0);
+}
+
 CurrentConfig::CurrentConfig(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::CurrentConfig)
@@ -21,6 +27,17 @@ CurrentConfig::CurrentConfig(QWidget *parent) :
     m_columnsOfLed = 0;
 
     m_limit = false;
+
+    for (auto *label : {ui->label_AxisSources, ui->label_ButtonFromAxes, ui->label_ButtonsFromShiftRegs,
+                        ui->label_RowsOfButtons, ui->label_ColumnsOfButtons, ui->label_ButtonsFromMatrix,
+                        ui->label_SingleButtons, ui->label_TotalButtons, ui->label_TotalLEDs}) {
+        setCount(label, 0);
+    }
+}
+
+void CurrentConfig::retranslateUi()
+{
+    ui->retranslateUi(this);
 }
 
 CurrentConfig::~CurrentConfig()
@@ -33,7 +50,7 @@ void CurrentConfig::setConfig(int type, int changedHowMuch)
 {
     if (type == AXIS_SOURCE){      //int source_enum, bool is_add      axesSourceChanged
         m_axisSources += changedHowMuch;
-        ui->label_AxisSources->setNum(m_axisSources);
+        setCount(ui->label_AxisSources, m_axisSources);
 //        if (changedHowMuch > 0){
 //            emit axesSourceChanged(pinNumber - 1, true);
 //        } else {
@@ -42,37 +59,31 @@ void CurrentConfig::setConfig(int type, int changedHowMuch)
     }
     else if (type == SINGLE_BUTTON){
         m_singleButtons += changedHowMuch;
-        ui->label_SingleButtons->setNum(m_singleButtons);
-        ui->label_TotalButtons->setNum(m_buttonsFromShiftRegs + m_buttonsFromAxes + m_singleButtons + (m_columnsOfButtons * m_rowsOfButtons));
+        setCount(ui->label_SingleButtons, m_singleButtons);
         totalButtonsChanged(m_buttonsFromShiftRegs + m_buttonsFromAxes + m_singleButtons + (m_columnsOfButtons * m_rowsOfButtons));
     }
     else if (type == ROW_OF_BUTTONS){
         m_rowsOfButtons += changedHowMuch;
-        ui->label_RowsOfButtons->setNum(m_rowsOfButtons);
-        ui->label_ButtonsFromMatrix->setNum(m_columnsOfButtons * m_rowsOfButtons);
-        ui->label_TotalButtons->setNum(m_buttonsFromShiftRegs + m_buttonsFromAxes + m_singleButtons + (m_columnsOfButtons * m_rowsOfButtons));
+        setCount(ui->label_RowsOfButtons, m_rowsOfButtons);
+        setCount(ui->label_ButtonsFromMatrix, m_columnsOfButtons * m_rowsOfButtons);
         totalButtonsChanged(m_buttonsFromShiftRegs + m_buttonsFromAxes + m_singleButtons + (m_columnsOfButtons * m_rowsOfButtons));
     }
     else if (type == COLUMN_OF_BUTTONS){
         m_columnsOfButtons += changedHowMuch;
-        ui->label_ColumnsOfButtons->setNum(m_columnsOfButtons);
-        ui->label_ButtonsFromMatrix->setNum(m_columnsOfButtons * m_rowsOfButtons);
-        ui->label_TotalButtons->setNum(m_buttonsFromShiftRegs + m_buttonsFromAxes + m_singleButtons + (m_columnsOfButtons * m_rowsOfButtons));
+        setCount(ui->label_ColumnsOfButtons, m_columnsOfButtons);
+        setCount(ui->label_ButtonsFromMatrix, m_columnsOfButtons * m_rowsOfButtons);
         totalButtonsChanged(m_buttonsFromShiftRegs + m_buttonsFromAxes + m_singleButtons + (m_columnsOfButtons * m_rowsOfButtons));
     }
     else if (type == SINGLE_LED){
         m_singleLed += changedHowMuch;
-        ui->label_TotalLEDs->setNum(m_singleLed + (m_rowsOfLed * m_columnsOfLed));
         totalLEDsChanged(m_singleLed + (m_rowsOfLed * m_columnsOfLed));
     }
     else if (type == ROW_OF_LED){
         m_rowsOfLed += changedHowMuch;
-        ui->label_TotalLEDs->setNum(m_singleLed + (m_rowsOfLed * m_columnsOfLed));
         totalLEDsChanged(m_singleLed + (m_rowsOfLed * m_columnsOfLed));
     }
     else if (type == COLUMN_OF_LED){
         m_columnsOfLed += changedHowMuch;
-        ui->label_TotalLEDs->setNum(m_singleLed + (m_rowsOfLed * m_columnsOfLed));
         totalLEDsChanged(m_singleLed + (m_rowsOfLed * m_columnsOfLed));
     }
 }
@@ -80,23 +91,22 @@ void CurrentConfig::setConfig(int type, int changedHowMuch)
 void CurrentConfig::a2bCountChanged(int count)
 {
     m_buttonsFromAxes = count;
-    ui->label_ButtonFromAxes->setNum(m_buttonsFromAxes);
+    setCount(ui->label_ButtonFromAxes, m_buttonsFromAxes);
     int totalButtons = m_buttonsFromShiftRegs + m_buttonsFromAxes + m_singleButtons + (m_columnsOfButtons * m_rowsOfButtons);
-    ui->label_TotalButtons->setNum(totalButtons);
     totalButtonsChanged(totalButtons);
 }
 
 void CurrentConfig::shiftRegButtonsCountChanged(int count)
 {
     m_buttonsFromShiftRegs = count;
-    ui->label_ButtonsFromShiftRegs->setNum(m_buttonsFromShiftRegs);
+    setCount(ui->label_ButtonsFromShiftRegs, m_buttonsFromShiftRegs);
     int totalButtons = m_buttonsFromShiftRegs + m_buttonsFromAxes + m_singleButtons + (m_columnsOfButtons * m_rowsOfButtons);
-    ui->label_TotalButtons->setNum(totalButtons);
     totalButtonsChanged(totalButtons);
 }
 
 void CurrentConfig::totalButtonsChanged(int count)
 {
+    setCount(ui->label_TotalButtons, count);
     if (count > MAX_BUTTONS_NUM && !m_maxButtonsWarning) {
         m_defaultLabelStyle = ui->label_TotalButtons->styleSheet();
         ui->label_TotalButtons->setStyleSheet(m_defaultLabelStyle + QStringLiteral("background-color: rgb(200, 0, 0);"));
@@ -120,6 +130,7 @@ void CurrentConfig::totalButtonsChanged(int count)
 
 void CurrentConfig::totalLEDsChanged(int count)
 {
+    setCount(ui->label_TotalLEDs, count);
     if (count > MAX_LEDS_NUM){
         m_defaultLabelStyle = ui->label_TotalLEDs->styleSheet();
         ui->label_TotalLEDs->setStyleSheet(m_defaultLabelStyle + QStringLiteral("background-color: rgb(200, 0, 0);"));

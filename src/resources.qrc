@@ -2,10 +2,12 @@
     <qresource prefix="/">
         <file>FreeJoyQt_ru.qm</file>
         <file>FreeJoyQt_zh_CN.qm</file>
-        <file>Images/BluePill_render.jpg</file>
         <file>Images/icon.png</file>
         <file>Images/icon-32.png</file>
         <file>styles/default.qss</file>
+        <file>styles/checked.svg</file>
+        <file>styles/up.svg</file>
+        <file>styles/down.svg</file>
         <file>Images/pinout.png</file>
         <file>Images/ST_wiki.png</file>
         <file>Images/ST_wiki_dark.png</file>

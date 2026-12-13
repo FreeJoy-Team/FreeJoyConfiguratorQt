@@ -1,6 +1,7 @@
 #ifndef PINCONFIG_H
 #define PINCONFIG_H
 
+#include "common_types.h"
 #include <QWidget>
 
 #include "pincombobox.h"
@@ -27,7 +28,7 @@ class PinConfig : public QWidget
 public:
     explicit PinConfig(QWidget *parent = nullptr);
     ~PinConfig();
-    void writeToConfig();
+    void writeToConfig(dev_config_t &config) const;
     void readFromConfig();
 
     bool limitIsReached();

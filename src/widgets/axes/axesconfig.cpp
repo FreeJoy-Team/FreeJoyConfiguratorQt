@@ -94,9 +94,9 @@ void AxesConfig::readFromConfig()
     }
 }
 
-void AxesConfig::writeToConfig()
+void AxesConfig::writeToConfig(dev_config_t &config) const
 {
     for (int i = 0; i < MAX_AXIS_NUM; i++) {
-        m_axesPtrList[i]->writeToConfig();
+        m_axesPtrList[i]->writeToConfig(config);
     }
 }

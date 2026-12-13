@@ -150,9 +150,9 @@ void ShiftRegistersConfig::readFromConfig()
     }
 }
 
-void ShiftRegistersConfig::writeToConfig()
+void ShiftRegistersConfig::writeToConfig(dev_config_t &config) const
 {
     for (int i = 0; i < m_shiftRegsPtrList.size(); ++i) {
-        m_shiftRegsPtrList[i]->writeToConfig();
+        m_shiftRegsPtrList[i]->writeToConfig(config);
     }
 }

@@ -41,10 +41,13 @@ int main(int argc, char *argv[])
     #endif
     //qputenv("QT_SCALE_FACTOR", "0.8");
     qRegisterMetaType<QList<QPair<bool, QString>> >();
+    qRegisterMetaType<dev_config_t>();
 
     QElapsedTimer time;
     time.start();
 
+    // Include Qt's nested prompts (overwrite, invalid path, etc.) in our window theme.
+    QApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
     QApplication::setStyle(QStyleFactory::create("Fusion"));
     QApplication::setStyle(new InfoProxyStyle(qApp->style()));
     QApplication a(argc, argv);
@@ -77,7 +80,7 @@ int main(int argc, char *argv[])
     // set font size
     gEnv.pAppSettings->beginGroup("FontSettings");
     QFont defaultFont = QApplication::font();
-    defaultFont.setPointSize(gEnv.pAppSettings->value("FontSize", "8").toInt());
+    defaultFont.setPointSize(gEnv.pAppSettings->value("FontSize", "10").toInt());
     qApp->setFont(defaultFont);
     gEnv.pAppSettings->endGroup();
 

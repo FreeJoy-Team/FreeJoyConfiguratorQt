@@ -14,7 +14,7 @@ Encoders::Encoders(int encodersNumber, QWidget *parent)
     ui->label_EncoderIndex->setNum(m_encodersNumber);
 
     for (int i = 0; i < ENCODER_TYPE_COUNT; ++i) {
-        ui->comboBox_EncoderType->addItem(m_encoderTypeList[i].guiName);
+        ui->comboBox_EncoderType->addItem(tr(m_encoderTypeList[i]));
         ui->label_ButtonNumberA->setText(m_notDefined);
         ui->label_ButtonNumberB->setText(m_notDefined);
     }
@@ -28,6 +28,11 @@ Encoders::~Encoders()
 void Encoders::retranslateUi()
 {
     ui->retranslateUi(this);
+    for (int i = 0; i < ui->comboBox_EncoderType->count(); ++i)
+        ui->comboBox_EncoderType->setItemText(i, tr(m_encoderTypeList[i]));
+    m_notDefined = tr("Not defined");
+    setInputA(m_input_A);
+    setInputB(m_input_B);
 }
 
 int Encoders::inputA() const
@@ -84,7 +89,7 @@ void Encoders::readFromConfig()
     ui->comboBox_EncoderType->setCurrentIndex(gEnv.pDeviceConfig->config.encoders[m_encodersNumber]);
 }
 
-void Encoders::writeToConfig()
+void Encoders::writeToConfig(dev_config_t &config) const
 {
-    gEnv.pDeviceConfig->config.encoders[m_encodersNumber] = ui->comboBox_EncoderType->currentIndex();
+    config.encoders[m_encodersNumber] = ui->comboBox_EncoderType->currentIndex();
 }

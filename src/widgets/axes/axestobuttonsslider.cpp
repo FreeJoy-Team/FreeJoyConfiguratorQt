@@ -117,6 +117,7 @@ void AxesToButtonsSlider::drawPoint(const QPoint &pointPos, uint pointNumber)
         m_pointPtrList[pointNumber]->current_value = calcPointValue(m_pointPtrList[pointNumber]->posX);
         //SetLableValue(point_pos.x(), point_number);
         m_labelPtrList[pointNumber]->setNum((int) m_pointPtrList[pointNumber]->current_value);
+        emit pointsChanged();
         return;
     }
 }
@@ -180,6 +181,7 @@ void AxesToButtonsSlider::setPointValue(uint value, uint pointNumber)
     //SetLableValue(pos, point_number);
     m_labelPtrList[pointNumber]->setNum(int(value));
     m_pointPtrList[pointNumber]->current_value = value;
+    emit pointsChanged();
     update();
 }
 

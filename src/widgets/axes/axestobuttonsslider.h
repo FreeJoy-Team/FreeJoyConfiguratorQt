@@ -33,6 +33,9 @@ public:
 
     void setAxisOutputValue(int outValue, bool isEnable);
 
+signals:
+    void pointsChanged();
+
 protected:
     void mouseMoveEvent(QMouseEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
@@ -55,19 +58,19 @@ private:
     int m_axisOutputWidth;
     bool m_isOutEnabled;
 
-    const QColor m_kAxisRectColor = QColor(160, 0, 0);
-    const QColor m_kAxisRectColor_dis = QColor(160, 0, 0, 80);
+    const QColor m_kAxisRectColor = QColor(97, 90, 197);
+    const QColor m_kAxisRectColor_dis = QColor(97, 90, 197, 80);
     const QColor m_kPointRawActivColor = QColor(0, 170, 0);
     QColor m_axisRectColor;
 
     const int m_kHalfPointerWidth = 4;
 
-    const QColor m_kPointerColor = QColor(1, 119, 215);
+    const QColor m_kPointerColor = QColor(24, 178, 153);
     const uint m_kMaxPointValue = 255;
     const int m_kOffset = 10;
     const int m_kRangeBetween = 4; // минимальное расстояние между ближайшими указателями
     const int m_kLabelWidth = 20;
-    const int m_kMinHeight = 40; //45
+    const int m_kMinHeight = 48;
 
     const int m_kPaddingTop = 7;
     const QPoint m_kPointer[5] = {

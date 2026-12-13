@@ -60,8 +60,10 @@ void Flasher::on_pushButton_FlasherMode_clicked()
 void Flasher::on_pushButton_FlashFirmware_clicked()
 {
     QFile file(
-        QFileDialog::getOpenFileName(this, tr("Open Config"), QDir::currentPath() + "/", tr("Binary files (.bin) (*.bin)")));
+        QFileDialog::getOpenFileName(this, ui->pushButton_FlashFirmware->text(), QDir::currentPath() + "/", tr("Binary files (.bin) (*.bin)")));
 
+    if (file.fileName().isEmpty())
+        return;
     if (file.open(QIODevice::ReadWrite)) {
         ui->pushButton_FlashFirmware->setEnabled(false);
         m_defaultButtonStyle = ui->pushButton_FlashFirmware->styleSheet();

@@ -39,7 +39,7 @@ void ReportConverter::resetReport()
     memset(&gEnv.pDeviceConfig->paramsReport, 0, sizeof(params_report_t));
 }
 
-void ReportConverter::getConfigFromDevice(uint8_t *hidBuf)
+void ReportConverter::getConfigFromDevice(uint8_t *hidBuf, dev_config_t &config)
 {
     uint8_t cfg_count = sizeof(dev_config_t) / 62;
     uint8_t last_cfg_size = sizeof(dev_config_t) % 62;
@@ -48,13 +48,13 @@ void ReportConverter::getConfigFromDevice(uint8_t *hidBuf)
     }
 
     if (hidBuf[1] == cfg_count && last_cfg_size > 0) {
-        memcpy((uint8_t *)&(gEnv.pDeviceConfig->config) + 62*(hidBuf[1] - 1), hidBuf + 2, last_cfg_size);
+        memcpy(reinterpret_cast<uint8_t *>(&config) + 62*(hidBuf[1] - 1), hidBuf + 2, last_cfg_size);
     } else {
-        memcpy((uint8_t *)&(gEnv.pDeviceConfig->config) + 62*(hidBuf[1] - 1), hidBuf + 2, 62);
+        memcpy(reinterpret_cast<uint8_t *>(&config) + 62*(hidBuf[1] - 1), hidBuf + 2, 62);
     }
 }
 
-void ReportConverter::sendConfigToDevice(uint8_t *hidBuf, uint8_t requestConfigNumber)
+void ReportConverter::sendConfigToDevice(uint8_t *hidBuf, uint8_t requestConfigNumber, const dev_config_t &config)
 {
     uint8_t cfg_count = sizeof(dev_config_t) / 62;
     uint8_t last_cfg_size = sizeof(dev_config_t) % 62;
@@ -66,8 +66,8 @@ void ReportConverter::sendConfigToDevice(uint8_t *hidBuf, uint8_t requestConfigN
     hidBuf[1] = requestConfigNumber;
 
     if (requestConfigNumber == cfg_count && last_cfg_size > 0) {
-        memcpy(&hidBuf[2], (uint8_t *)&(gEnv.pDeviceConfig->config) + 62*(requestConfigNumber - 1), last_cfg_size);
+        memcpy(&hidBuf[2], reinterpret_cast<const uint8_t *>(&config) + 62*(requestConfigNumber - 1), last_cfg_size);
     } else {
-        memcpy(&hidBuf[2], (uint8_t *)&(gEnv.pDeviceConfig->config) + 62*(requestConfigNumber - 1), 62);
+        memcpy(&hidBuf[2], reinterpret_cast<const uint8_t *>(&config) + 62*(requestConfigNumber - 1), 62);
     }
 }

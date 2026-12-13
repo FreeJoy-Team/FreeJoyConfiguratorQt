@@ -11,6 +11,10 @@ SelectFolder::SelectFolder(const QString &folderPath, QWidget *parent) :
     setWindowTitle(tr("Configs folder path"));
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);
 
+    ui->horizontalLayout->setSpacing(8);
+    ui->toolButton_selFolder->setToolTip(tr("Select configs folder"));
+    ui->toolButton_selFolder->setAccessibleName(ui->toolButton_selFolder->toolTip());
+    ui->pushButton_ok->setDefault(true);
     ui->lineEdit_currentFolder->setReadOnly(true);
     ui->lineEdit_currentFolder->setText(folderPath);
 
@@ -40,7 +44,7 @@ void SelectFolder::setFolderPath(const QString &path)
 
 void SelectFolder::selectFolder()
 {
-    QString folder = QFileDialog::getExistingDirectory(0,
+    QString folder = QFileDialog::getExistingDirectory(this,
                                                        (tr("Select configs folder")),
                                                        ui->lineEdit_currentFolder->text());
     if (folder.isEmpty()) {

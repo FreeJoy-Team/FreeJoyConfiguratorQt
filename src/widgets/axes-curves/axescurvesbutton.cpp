@@ -71,14 +71,14 @@ void AxesCurvesButton::installStyleSheet()
 {
     setStyleSheet(QStringLiteral(R"(
         AxesCurvesButton[checked="true"], AxesCurvesButton[pressed="true"] {
-            background-color: rgba(45, 160, 250, 25);
+            background-color: rgba(48, 213, 182, 30);
         }
         AxesCurvesButton[checked="false"] {
 
         }
         AxesCurvesButton[hover="true"] {
             border: 1px solid;
-            border-color: rgb(45,160,250);
+            border-color: palette(accent);
         }
         AxesCurvesButton[hover="false"] {
             border: 0px solid;
@@ -92,7 +92,7 @@ void AxesCurvesButton::installStyleSheet()
 
         AxesCurvesButton[lastChecked="true"] {
             border: 1px solid;
-            border-color: rgb(45,160,250);
+            border-color: palette(accent);
         }
         AxesCurvesButton[lastChecked="false"][hover="false"][drop="false"] {
             border: 0px solid;

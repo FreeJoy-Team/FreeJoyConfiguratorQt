@@ -1,6 +1,7 @@
 #ifndef ADVANCEDSETTINGS_H
 #define ADVANCEDSETTINGS_H
 
+#include "common_types.h"
 #include "flasher.h"
 #include <QWidget>
 
@@ -24,7 +25,7 @@ public:
     void setStyle(bool isDark);
 
     void readFromConfig();
-    void writeToConfig();
+    void writeToConfig(dev_config_t &config) const;
 
     void retranslateUi();
 

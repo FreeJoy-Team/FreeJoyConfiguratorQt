@@ -1,6 +1,7 @@
 #include "buttonconfig.h"
 #include "ui_buttonconfig.h"
 #include <QTimer>
+#include <QStyle>
 #include <QSettings>
 #include <QDebug>
 
@@ -16,14 +17,12 @@ ButtonConfig::ButtonConfig(QWidget *parent)
     , ui(new Ui::ButtonConfig)
 {
     ui->setupUi(this);
+    ui->timerFields->hide();
+    connect(ui->timerToggle, &QToolButton::toggled, this, [this](bool expanded) {
+        ui->timerToggle->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
+        ui->timerFields->setVisible(expanded);
+    });
     m_logicButtonInFocus = -1;
-    m_isShifts_act = false;
-    m_shift1_act = false;
-    m_shift2_act = false;
-    m_shift3_act = false;
-    m_shift4_act = false;
-    m_shift5_act = false;
-
     // dynamic creation with scroll
 #ifdef DYNAMIC_CREATION
     connect(ui->scrollArea_LogButtons->verticalScrollBar(), &QScrollBar::valueChanged, this, &ButtonConfig::logScrollValueChanged);
@@ -193,6 +192,7 @@ void ButtonConfig::physButtonsCreator(int count)
     // delete all
     while (!m_PhysButtonPtrList.empty()) {
         QWidget *widget = m_PhysButtonPtrList.takeLast();
+        widget->hide();
         ui->layoutG_PhysicalButton->removeWidget(widget);
         widget->deleteLater();
     }
@@ -201,7 +201,7 @@ void ButtonConfig::physButtonsCreator(int count)
     int column = 0;
     ui->layoutG_PhysicalButton->setAlignment(Qt::AlignTop);
     for (int i = 0; i < count; i++) {
-        if (column >= 8) // phys buttons column
+        if (column >= 6) // phys buttons column
         {
             row++;
             column = 0;
@@ -331,59 +331,20 @@ void ButtonConfig::buttonStateChanged()
     }
 
 
-    // shift state
-    for (int i = 0; i < SHIFT_COUNT; ++i) // выглядит как избыточный код, но так необходимо для оптимизации
-    {
-        if (paramsRep->shift_button_data & (1 << (i & 0x07))) {
-            m_isShifts_act = true;
-
-            if (i == 0 && m_shift1_act == false) {
-                m_defaultShiftStyle = ui->text_shift1_logicalButton->styleSheet();
-                ui->text_shift1_logicalButton->setStyleSheet(m_defaultShiftStyle + "background-color: rgb(0, 128, 0);");
-                //ui->groupBox_Shift1->setStyleSheet("background-color: rgb(0, 128, 0);");
-                //ui->spinBox_Shift1->setStyleSheet("background-color: rgb(0, 128, 0);");
-                m_shift1_act = true;
-            } else if (i == 1 && m_shift2_act == false) {
-                m_defaultShiftStyle = ui->text_shift1_logicalButton->styleSheet();
-                ui->text_shift2_logicalButton->setStyleSheet(m_defaultShiftStyle + "background-color: rgb(0, 128, 0);");
-                m_shift2_act = true;
-            } else if (i == 2 && m_shift3_act == false) {
-                m_defaultShiftStyle = ui->text_shift1_logicalButton->styleSheet();
-                ui->text_shift3_logicalButton->setStyleSheet(m_defaultShiftStyle + "background-color: rgb(0, 128, 0);");
-                m_shift3_act = true;
-            } else if (i == 3 && m_shift4_act == false) {
-                m_defaultShiftStyle = ui->text_shift1_logicalButton->styleSheet();
-                ui->text_shift4_logicalButton->setStyleSheet(m_defaultShiftStyle + "background-color: rgb(0, 128, 0);");
-                m_shift4_act = true;
-            } else if (i == 4 && m_shift5_act == false) {
-                m_defaultShiftStyle = ui->text_shift1_logicalButton->styleSheet();
-                ui->text_shift5_logicalButton->setStyleSheet(m_defaultShiftStyle + "background-color: rgb(0, 128, 0);");
-                m_shift5_act = true;
-            }
-
-        } else if (m_isShifts_act == true) {
-            if (i == 0 && m_shift1_act == true) {
-                ui->text_shift1_logicalButton->setStyleSheet(m_defaultShiftStyle);
-                m_shift1_act = false;
-            } else if (i == 0 && m_shift2_act == true) {
-                ui->text_shift2_logicalButton->setStyleSheet(m_defaultShiftStyle);
-                m_shift2_act = false;
-            } else if (i == 0 && m_shift3_act == true) {
-                ui->text_shift3_logicalButton->setStyleSheet(m_defaultShiftStyle);
-                m_shift3_act = false;
-            } else if (i == 0 && m_shift4_act == true) {
-                ui->text_shift4_logicalButton->setStyleSheet(m_defaultShiftStyle);
-                m_shift4_act = false;
-            } else if (i == 0 && m_shift5_act == true) {
-                ui->text_shift5_logicalButton->setStyleSheet(m_defaultShiftStyle);
-                m_shift5_act = false;
-            }
-
-            if (m_shift1_act == false && m_shift2_act == false && m_shift3_act == false && m_shift4_act == false
-                && m_shift5_act == false) {
-                m_isShifts_act = false;
+    const auto shifts = paramsRep->shift_button_data;
+    const auto changed = shifts ^ m_activeShifts;
+    if (changed) {
+        QLabel *labels[] = {ui->text_shift1_logicalButton, ui->text_shift2_logicalButton,
+                            ui->text_shift3_logicalButton, ui->text_shift4_logicalButton,
+                            ui->text_shift5_logicalButton};
+        for (int i = 0; i < 5; ++i) {
+            if (changed & (1 << i)) {
+                labels[i]->setProperty("active", bool(shifts & (1 << i)));
+                labels[i]->style()->polish(labels[i]);
+                labels[i]->update();
             }
         }
+        m_activeShifts = shifts;
     }
 }
 
@@ -428,29 +389,28 @@ void ButtonConfig::readFromConfig()
     ui->spinBox_EncoderPolling->setValue(devc->encoder_polling_interval_ticks * TICKS_NS);
 }
 
-void ButtonConfig::writeToConfig()
+void ButtonConfig::writeToConfig(dev_config_t &config) const
 {
-    dev_config_t *devc = &gEnv.pDeviceConfig->config;
-    devc->shift_config[0].button = ui->spinBox_Shift1->value() - 1;
-    devc->shift_config[1].button = ui->spinBox_Shift2->value() - 1;
-    devc->shift_config[2].button = ui->spinBox_Shift3->value() - 1;
-    devc->shift_config[3].button = ui->spinBox_Shift4->value() - 1;
-    devc->shift_config[4].button = ui->spinBox_Shift5->value() - 1;
+    config.shift_config[0].button = ui->spinBox_Shift1->value() - 1;
+    config.shift_config[1].button = ui->spinBox_Shift2->value() - 1;
+    config.shift_config[2].button = ui->spinBox_Shift3->value() - 1;
+    config.shift_config[3].button = ui->spinBox_Shift4->value() - 1;
+    config.shift_config[4].button = ui->spinBox_Shift5->value() - 1;
 
-    devc->button_timer1_ms = ui->spinBox_Timer1->value();
-    devc->button_timer2_ms = ui->spinBox_Timer2->value();
-    devc->button_timer3_ms = ui->spinBox_Timer3->value();
+    config.button_timer1_ms = ui->spinBox_Timer1->value();
+    config.button_timer2_ms = ui->spinBox_Timer2->value();
+    config.button_timer3_ms = ui->spinBox_Timer3->value();
 
-    devc->button_debounce_ms = ui->spinBox_DebounceTimer->value();
-    devc->a2b_debounce_ms = ui->spinBox_A2bDebounce->value();
+    config.button_debounce_ms = ui->spinBox_DebounceTimer->value();
+    config.a2b_debounce_ms = ui->spinBox_A2bDebounce->value();
 
-    devc->encoder_press_time_ms = ui->spinBox_EncoderPressTimer->value();
+    config.encoder_press_time_ms = ui->spinBox_EncoderPressTimer->value();
 
-    devc->button_polling_interval_ticks = ui->spinBox_ButtonsPolling->value() / TICKS_NS;
-    devc->encoder_polling_interval_ticks = ui->spinBox_EncoderPolling->value() / TICKS_NS;
+    config.button_polling_interval_ticks = ui->spinBox_ButtonsPolling->value() / TICKS_NS;
+    config.encoder_polling_interval_ticks = ui->spinBox_EncoderPolling->value() / TICKS_NS;
 
     // logical buttons
     for (int i = 0; i < m_logicButtonPtrList.size(); ++i) {
-        m_logicButtonPtrList[i]->writeToConfig();
+        m_logicButtonPtrList[i]->writeToConfig(config);
     }
 }

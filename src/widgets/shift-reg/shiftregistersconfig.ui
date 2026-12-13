@@ -59,6 +59,9 @@
        <property name="bottomMargin">
         <number>0</number>
        </property>
+       <property name="spacing">
+        <number>12</number>
+       </property>
       </layout>
      </widget>
     </widget>

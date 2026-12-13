@@ -1,6 +1,7 @@
 #ifndef LEDRGBCONFIG_H
 #define LEDRGBCONFIG_H
 
+#include "common_types.h"
 #include <QWidget>
 #include "ledrgb.h"
 #include "colorpicker.h"
@@ -18,9 +19,12 @@ public:
     ~LedRGBConfig();
 
     void readFromConfig();
-    void writeToConfig();
+    void writeToConfig(dev_config_t &config) const;
 
     void retranslateUi();
+
+signals:
+    void settingsChanged();
 
 public slots:
     void itemClicked(QListWidgetItem *item);

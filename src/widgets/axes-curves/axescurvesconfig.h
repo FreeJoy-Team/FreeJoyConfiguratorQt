@@ -1,6 +1,7 @@
 #ifndef AXESCURVESCONFIG_H
 #define AXESCURVESCONFIG_H
 
+#include "common_types.h"
 #include <QWidget>
 
 QT_BEGIN_NAMESPACE
@@ -21,7 +22,7 @@ public:
     ~AxesCurvesConfig();
 
     void readFromConfig();
-    void writeToConfig();
+    void writeToConfig(dev_config_t &config) const;
 
     void retranslateUi();
 

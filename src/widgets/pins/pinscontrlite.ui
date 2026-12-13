@@ -70,13 +70,12 @@
       <number>0</number>
      </property>
      <property name="spacing">
-      <number>0</number>
+      <number>3</number>
      </property>
      <item row="5" column="0">
       <widget class="QLabel" name="text_6">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(251, 176, 59, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(251, 176, 59, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A5</string>
@@ -89,8 +88,7 @@ color: rgb(0, 0, 0);</string>
      <item row="0" column="9">
       <widget class="QLabel" name="text_19">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B7</string>
@@ -103,8 +101,7 @@ color: rgb(0, 0, 0);</string>
      <item row="2" column="3">
       <widget class="QLabel" name="text_9">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A8</string>
@@ -124,7 +121,7 @@ color: rgb(0, 0, 0);</string>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
-         <width>15</width>
+         <width>4</width>
          <height>10</height>
         </size>
        </property>
@@ -140,7 +137,7 @@ color: rgb(0, 0, 0);</string>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
-         <width>15</width>
+         <width>4</width>
          <height>10</height>
         </size>
        </property>
@@ -149,8 +146,7 @@ color: rgb(0, 0, 0);</string>
      <item row="3" column="6">
       <widget class="QLabel" name="text_16">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(140, 98, 57, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(140, 98, 57, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B4</string>
@@ -163,8 +159,7 @@ color: rgb(0, 0, 0);</string>
      <item row="5" column="9">
       <widget class="QLabel" name="text_24">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B12</string>
@@ -184,7 +179,7 @@ color: rgb(0, 0, 0);</string>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
-         <width>15</width>
+         <width>4</width>
          <height>10</height>
         </size>
        </property>
@@ -193,8 +188,7 @@ color: rgb(0, 0, 0);</string>
      <item row="5" column="6">
       <widget class="QLabel" name="text_18">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(41, 171, 226, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(41, 171, 226, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B6</string>
@@ -207,8 +201,7 @@ color: rgb(0, 0, 0);</string>
      <item row="2" column="6">
       <widget class="QLabel" name="text_15">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(34, 181, 115, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(34, 181, 115, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B3</string>
@@ -221,8 +214,7 @@ color: rgb(0, 0, 0);</string>
      <item row="1" column="12">
       <widget class="QLabel" name="text_26">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B14</string>
@@ -242,7 +234,7 @@ color: rgb(0, 0, 0);</string>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
-         <width>15</width>
+         <width>4</width>
          <height>10</height>
         </size>
        </property>
@@ -251,8 +243,7 @@ color: rgb(0, 0, 0);</string>
      <item row="3" column="12">
       <widget class="QLabel" name="text_28">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">C13</string>
@@ -265,8 +256,7 @@ color: rgb(0, 0, 0);</string>
      <item row="4" column="12">
       <widget class="QLabel" name="text_29">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">C14</string>
@@ -279,8 +269,7 @@ color: rgb(0, 0, 0);</string>
      <item row="1" column="6">
       <widget class="QLabel" name="text_14">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B1</string>
@@ -293,8 +282,7 @@ color: rgb(0, 0, 0);</string>
      <item row="1" column="9">
       <widget class="QLabel" name="text_20">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B8</string>
@@ -307,8 +295,7 @@ color: rgb(0, 0, 0);</string>
      <item row="4" column="9">
       <widget class="QLabel" name="text_23">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B11</string>
@@ -321,8 +308,7 @@ color: rgb(0, 0, 0);</string>
      <item row="0" column="6">
       <widget class="QLabel" name="text_13">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B0</string>
@@ -335,8 +321,7 @@ color: rgb(0, 0, 0);</string>
      <item row="2" column="0">
       <widget class="QLabel" name="text_3">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(251, 176, 59, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(251, 176, 59, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A2</string>
@@ -349,8 +334,7 @@ color: rgb(0, 0, 0);</string>
      <item row="3" column="0">
       <widget class="QLabel" name="text_4">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(251, 176, 59, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(251, 176, 59, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A3</string>
@@ -369,8 +353,7 @@ color: rgb(0, 0, 0);</string>
         </sizepolicy>
        </property>
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(251, 176, 59, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(251, 176, 59, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A0</string>
@@ -383,8 +366,7 @@ color: rgb(0, 0, 0);</string>
      <item row="2" column="9">
       <widget class="QLabel" name="text_21">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B9</string>
@@ -397,8 +379,7 @@ color: rgb(0, 0, 0);</string>
      <item row="3" column="3">
       <widget class="QLabel" name="text_10">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A9</string>
@@ -411,8 +392,7 @@ color: rgb(0, 0, 0);</string>
      <item row="0" column="12">
       <widget class="QLabel" name="text_25">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B13</string>
@@ -425,8 +405,7 @@ color: rgb(0, 0, 0);</string>
      <item row="5" column="12">
       <widget class="QLabel" name="text_30">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">C15</string>
@@ -439,8 +418,7 @@ color: rgb(0, 0, 0);</string>
      <item row="1" column="0">
       <widget class="QLabel" name="text_2">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(251, 176, 59, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(251, 176, 59, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A1</string>
@@ -453,8 +431,7 @@ color: rgb(0, 0, 0);</string>
      <item row="4" column="6">
       <widget class="QLabel" name="text_17">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(255, 123, 172, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(255, 123, 172, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B5</string>
@@ -467,8 +444,7 @@ color: rgb(0, 0, 0);</string>
      <item row="4" column="0">
       <widget class="QLabel" name="text_5">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(251, 176, 59, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(251, 176, 59, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A4</string>
@@ -481,8 +457,7 @@ color: rgb(0, 0, 0);</string>
      <item row="1" column="3">
       <widget class="QLabel" name="text_8">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(251, 176, 59, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(251, 176, 59, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A7</string>
@@ -495,8 +470,7 @@ color: rgb(0, 0, 0);</string>
      <item row="5" column="3">
       <widget class="QLabel" name="text_12">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A15</string>
@@ -509,8 +483,7 @@ color: rgb(0, 0, 0);</string>
      <item row="4" column="3">
       <widget class="QLabel" name="text_11">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A10</string>
@@ -523,8 +496,7 @@ color: rgb(0, 0, 0);</string>
      <item row="3" column="9">
       <widget class="QLabel" name="text_22">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B10</string>
@@ -537,8 +509,7 @@ color: rgb(0, 0, 0);</string>
      <item row="0" column="3">
       <widget class="QLabel" name="text_7">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(251, 176, 59, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(251, 176, 59, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">A6</string>
@@ -551,8 +522,7 @@ color: rgb(0, 0, 0);</string>
      <item row="2" column="12">
       <widget class="QLabel" name="text_27">
        <property name="styleSheet">
-        <string notr="true">background-color: rgba(199, 178, 153, 200);
-color: rgb(0, 0, 0);</string>
+        <string notr="true">background-color: rgba(199, 178, 153, 230); color: #0d1017; min-width: 25px; border-radius: 4px; font-weight: 600;</string>
        </property>
        <property name="text">
         <string notr="true">B15</string>

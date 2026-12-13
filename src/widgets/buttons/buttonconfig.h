@@ -29,7 +29,7 @@ public:
     ~ButtonConfig();
 
     void readFromConfig();
-    void writeToConfig();
+    void writeToConfig(dev_config_t &config) const;
     void buttonStateChanged();
 
     void retranslateUi();
@@ -59,17 +59,11 @@ protected:
 private:
     Ui::ButtonConfig *ui;
     void physButtonsCreator(int count);
-    QString m_defaultShiftStyle;
 
     int m_logicButtonInFocus;
     bool m_autoPhysButEnabled;
 
-    bool m_isShifts_act;
-    bool m_shift1_act;
-    bool m_shift2_act;
-    bool m_shift3_act;
-    bool m_shift4_act;
-    bool m_shift5_act;
+    quint8 m_activeShifts = 0;
 
     void logicaButtonsCreator();
 

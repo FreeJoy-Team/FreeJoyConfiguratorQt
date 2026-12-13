@@ -34,11 +34,11 @@ enum // разделить и вынести отдельно?                 /
 struct cBox
 {
     int deviceEnumIndex;
-    QString guiName;
+    const char *guiName;
     int pinType[10];
     int pinExcept[10];
     int interaction[10];
-    QColor color;
+    int hue; // HSL degrees, shared by the dark and light palettes
 };
 
 struct pins
@@ -75,12 +75,13 @@ public:
 
     void setIndexStatus(int index, bool status);
     void resetPin();
-    void setIndex_iteraction(int index, int senderIndex);
+    void setIndex_iteraction(int index);
     void initializationPins(uint pin);
     void readFromConfig(uint pin);
-    void writeToConfig(uint pin);
 
     void retranslateUi();
+    void setHighlighted(bool enabled);
+    void updateColors(bool dark);
 
 signals:
     void valueChangedForInteraction(int index, int senderIndex, int pin);
@@ -89,6 +90,7 @@ private slots:
     void indexChanged(int index);
 
 private:
+    void updatePinStyle();
     Ui::PinComboBox *ui;
 
     int m_currentDevEnum;
@@ -141,165 +143,165 @@ private:
 
     const cBox m_pinTypes[PIN_TYPE_COUNT] = // static ?
     {
-        {NOT_USED,       tr("Not Used"),
+        {NOT_USED,       QT_TR_NOOP("Not Used"),
         {ALL},
         {},
         {}, {}},
 
-        {BUTTON_GND,     tr("Button to Gnd"),   // device enum,   ui name   tr(need to translate)
+        {BUTTON_GND,     QT_TR_NOOP("Button to Gnd"),   // device enum,   ui name   tr(need to translate)
         {ALL},                                  // add to (example: ALL - add to all comboboxes, PA_8 - add to PA_8 combobox
         {},                                     // except pins (example: add to - ALL, except - PA_8 = add everywhere except PA_8)
-        {}, {QColor(25, 130, 240)}},            // interaction with pins, style of interaction with other pins // color, background-color, border-color...
+        {}, 210},            // interacting pins, hue
 
-        {BUTTON_VCC,     tr("Button to Vcc"),
+        {BUTTON_VCC,     QT_TR_NOOP("Button to Vcc"),
         {ALL},
         {},
-        {}, {QColor(170, 170, 0)}},
+        {}, 53},
 
-        {BUTTON_ROW,     tr("Button Row"),
+        {BUTTON_ROW,     QT_TR_NOOP("Button Row"),
         {ALL},
         {},
-        {}, {QColor(120, 130, 250)}},
+        {}, 172},
 
-        {BUTTON_COLUMN,  tr("Button Column"),
+        {BUTTON_COLUMN,  QT_TR_NOOP("Button Column"),
         {ALL},
         {},
-        {}, {QColor(120, 130, 250)}},
+        {}, 267},
 
-        {SHIFT_REG_LATCH,tr("ShiftReg LATCH"),
+        {SHIFT_REG_LATCH,QT_TR_NOOP("ShiftReg LATCH"),
         {ALL},
         {},
-        {}, {QColor(105, 180, 55)}},
+        {}, 78},
 
-        {SHIFT_REG_DATA, tr("ShiftReg DATA"),
+        {SHIFT_REG_DATA, QT_TR_NOOP("ShiftReg DATA"),
         {ALL},
         {},
-        {}, {QColor(105, 180, 55)}},
+        {}, 99},
 
-        {SHIFT_REG_CLK, tr("ShiftReg CLK"),
+        {SHIFT_REG_CLK, QT_TR_NOOP("ShiftReg CLK"),
         {ALL},
         {},
-        {}, {QColor(105, 180, 55)}},
+        {}, 136},
 
-        {TLE5011_CS,     tr("TLE5011 CS"),
+        {TLE5011_CS,     QT_TR_NOOP("TLE5011 CS"),
         {ALL},
         {SPI1_SCK, SPI1_MOSI},  // check  PB_6 - not work //////////// NEED FIX !!!!!!!!!!!!!!!!!!!
-        {SPI_SCK, SPI_MOSI, TLE5011_GEN}, {QColor(53, 153, 120)}},
+        {SPI_SCK, SPI_MOSI, TLE5011_GEN}, 153},
 
-        {TLE5012_CS,     tr("TLE5012B CS"),
+        {TLE5012_CS,     QT_TR_NOOP("TLE5012B CS"),
         {ALL},
         {SPI1_SCK, SPI1_MOSI},
-        {SPI_SCK, SPI_MOSI, TLE5011_GEN}, {QColor(53, 153, 120)}},
+        {SPI_SCK, SPI_MOSI, TLE5011_GEN}, 161},
 
-        {MCP3201_CS,     tr("MCP3201 CS"),
+        {MCP3201_CS,     QT_TR_NOOP("MCP3201 CS"),
         {ALL},
         {SPI1_SCK, SPI1_MOSI, SPI1_MISO},
-        {SPI_SCK, SPI_MOSI, SPI_MISO}, {QColor(53, 153, 120)}},
+        {SPI_SCK, SPI_MOSI, SPI_MISO}, 182},
 
-        {MCP3202_CS,     tr("MCP3202 CS"),
+        {MCP3202_CS,     QT_TR_NOOP("MCP3202 CS"),
         {ALL},
         {SPI1_SCK, SPI1_MOSI, SPI1_MISO},
-        {SPI_SCK, SPI_MOSI, SPI_MISO}, {QColor(53, 153, 120)}},
+        {SPI_SCK, SPI_MOSI, SPI_MISO}, 190},
 
-        {MCP3204_CS,     tr("MCP3204 CS"),
+        {MCP3204_CS,     QT_TR_NOOP("MCP3204 CS"),
         {ALL},
         {SPI1_SCK, SPI1_MOSI, SPI1_MISO},
-        {SPI_SCK, SPI_MOSI, SPI_MISO}, {QColor(53, 153, 120)}},
+        {SPI_SCK, SPI_MOSI, SPI_MISO}, 199},
 
-        {MCP3208_CS,     tr("MCP3208 CS"),
+        {MCP3208_CS,     QT_TR_NOOP("MCP3208 CS"),
         {ALL},
         {SPI1_SCK, SPI1_MOSI, SPI1_MISO},
-        {SPI_SCK, SPI_MOSI, SPI_MISO}, {QColor(53, 153, 120)}},
+        {SPI_SCK, SPI_MOSI, SPI_MISO}, 218},
 
-        {MLX90393_CS,    tr("MLX90393 CS"),
+        {MLX90393_CS,    QT_TR_NOOP("MLX90393 CS"),
         {ALL},
         {SPI1_SCK, SPI1_MOSI, SPI1_MISO},
-        {SPI_SCK, SPI_MOSI, SPI_MISO}, {QColor(53, 153, 120)}},
+        {SPI_SCK, SPI_MOSI, SPI_MISO}, 237},
 
-        {MLX90363_CS,    tr("MLX90363 CS"),
+        {MLX90363_CS,    QT_TR_NOOP("MLX90363 CS"),
         {ALL},
         {SPI1_SCK, SPI1_MOSI, SPI1_MISO},
-        {SPI_SCK, SPI_MOSI, SPI_MISO}, {QColor(53, 153, 120)}},
+        {SPI_SCK, SPI_MOSI, SPI_MISO}, 251},
 
-        {AS5048A_CS,    tr("AS5048A CS"),
+        {AS5048A_CS,    QT_TR_NOOP("AS5048A CS"),
         {ALL},
         {SPI1_SCK, SPI1_MOSI, SPI1_MISO},
-        {SPI_SCK, SPI_MOSI, SPI_MISO}, {QColor(53, 153, 120)}},
+        {SPI_SCK, SPI_MOSI, SPI_MISO}, 284},
 
-        {LED_SINGLE,     tr("LED Single"),
+        {LED_SINGLE,     QT_TR_NOOP("LED Single"),
         {ALL},
         {},
-        {}, {QColor(200, 150, 70)}},
+        {}, 39},
 
-        {LED_ROW,        tr("LED Row"),
+        {LED_ROW,        QT_TR_NOOP("LED Row"),
         {ALL},
         {},
-        {}, {QColor(200, 130, 70)}},
+        {}, 25},
 
-        {LED_COLUMN,     tr("LED Column"),
+        {LED_COLUMN,     QT_TR_NOOP("LED Column"),
         {ALL},
         {},
-        {}, {QColor(200, 130, 70)}},
+        {}, 10},
 
-        {LED_PWM,        tr("LED PWM"),
+        {LED_PWM,        QT_TR_NOOP("LED PWM"),
         {PA_8, PB_0, PB_1, PB_4},
         {},
-        {}, {QColor(200, 90, 70)}},
+        {}, 352},
 
-        {LED_RGB_WS2812B,        tr("LED WS2812b"),
+        {LED_RGB_WS2812B,        QT_TR_NOOP("LED WS2812b"),
         {PA_10},
         {},
-        {}, {QColor(255, 85, 255)}},
+        {}, 305},
 
-        {LED_RGB_PL9823,        tr("LED PL9823"),
+        {LED_RGB_PL9823,        QT_TR_NOOP("LED PL9823"),
         {PA_10},
         {},
-        {}, {QColor(230, 65, 230)}},
+        {}, 326},
 
-        {AXIS_ANALOG,    tr("Axis Analog"),
+        {AXIS_ANALOG,    QT_TR_NOOP("Axis Analog"),
         {ANALOG_IN},
         {},
-        {}, {QColor(0, 160, 0)}},
+        {}, 120},
 
-        {FAST_ENCODER,   tr("Fast Encoder"),
+        {FAST_ENCODER,   QT_TR_NOOP("Fast Encoder"),
         {PA_8, PA_9},
         {},
-        {}, {QColor(55, 150, 25)}},
+        {}, 63},
 
-        {SPI_SCK,        tr("SPI SCK"),
+        {SPI_SCK,        QT_TR_NOOP("SPI SCK"),
         {SPI1_SCK},
         {},
-        {}, {QColor(53, 153, 120)}},
+        {}, 149},
 
-        {SPI_MOSI,       tr("SPI MOSI"),
+        {SPI_MOSI,       QT_TR_NOOP("SPI MOSI"),
         {SPI1_MOSI},
         {},
-        {}, {QColor(53, 153, 120)}},
+        {}, 177},
 
-        {SPI_MISO,       tr("SPI MISO"),
+        {SPI_MISO,       QT_TR_NOOP("SPI MISO"),
         {SPI1_MISO},
         {},
-        {}, {QColor(53, 153, 120)}},
+        {}, 192},
 
-        {TLE5011_GEN,    tr("TLE5011 GEN"),
+        {TLE5011_GEN,    QT_TR_NOOP("TLE5011 GEN"),
         {PB_6},
         {},
-        {}, {QColor(53, 153, 120)}},
+        {}, 88},
 
-        {I2C_SCL,        tr("I2C SCL"),
+        {I2C_SCL,        QT_TR_NOOP("I2C SCL"),
         {I2C2_SCL},
         {},
-        {I2C_SDA}, {QColor(90, 155, 140)}},
+        {I2C_SDA}, 226},
 
-        {I2C_SDA,        tr("I2C SDA"),
+        {I2C_SDA,        QT_TR_NOOP("I2C SDA"),
         {I2C2_SDA},
         {},
-        {I2C_SCL}, {QColor(90, 155, 140)}},
+        {I2C_SCL}, 257},
 
-        {UART_TX,        tr("UART TX"),
+        {UART_TX,        QT_TR_NOOP("UART TX"),
         {PA_9},
         {},
-        {}, {QColor(90, 155, 140)}},
+        {}, 339},
     };
 };
 

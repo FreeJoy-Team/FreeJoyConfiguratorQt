@@ -16,7 +16,7 @@ EncodersConfig::EncodersConfig(QWidget *parent) :
     m_fastEncoderInput_B = 0;
 
     for (int i = 1; i < ENCODER_TYPE_COUNT; ++i) {      // i = 1 - fast encoder without ENCODER_CONF_1x
-        ui->comboBox_EncoderType->addItem(m_fastEncoderTypeList[i].guiName);
+        ui->comboBox_EncoderType->addItem(tr(m_fastEncoderTypeList[i]));
         ui->label_ButtonNumberA->setText(m_notDefined);
         ui->label_ButtonNumberB->setText(m_notDefined);
     }
@@ -40,6 +40,11 @@ EncodersConfig::~EncodersConfig()
 void EncodersConfig::retranslateUi()
 {
     ui->retranslateUi(this);
+    for (int i = 0; i < ui->comboBox_EncoderType->count(); ++i)
+        ui->comboBox_EncoderType->setItemText(i, tr(m_fastEncoderTypeList[i + 1]));
+    m_notDefined = tr("Not defined");
+    if (!m_fastEncoderInput_A) ui->label_ButtonNumberA->setText(m_notDefined);
+    if (!m_fastEncoderInput_B) ui->label_ButtonNumberB->setText(m_notDefined);
     for (int i = 0; i < m_encodersPtrList.size(); ++i) {
         m_encodersPtrList[i]->retranslateUi();
     }
@@ -183,11 +188,11 @@ void EncodersConfig::readFromConfig()
     }
 }
 
-void EncodersConfig::writeToConfig()
+void EncodersConfig::writeToConfig(dev_config_t &config) const
 {
-    gEnv.pDeviceConfig->config.encoders[0] = ui->comboBox_EncoderType->currentIndex() + 1;      // + 1 - fast encoder without ENCODER_CONF_1x
+    config.encoders[0] = ui->comboBox_EncoderType->currentIndex() + 1;      // + 1 - fast encoder without ENCODER_CONF_1x
     for (int i = 0; i < MAX_ENCODERS_NUM - FAST_ENCODER_COUNT; i++)
     {
-        m_encodersPtrList[i]->writeToConfig();
+        m_encodersPtrList[i]->writeToConfig(config);
     }
 }

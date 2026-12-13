@@ -295,6 +295,7 @@ void HidDevice::readConfigFromDevice(uint8_t *buffer)
     qint64 start_time = 0;
     qint64 resendTime = 0;
     uint8_t report_count = 0;
+    dev_config_t incoming{};
     uint8_t config_request_buffer[2] = {REPORT_ID_CONFIG_IN, 1};
 
     // 62 = BUFFERSIZE(64)-2 bytes (first - ID, second - cfg part)
@@ -324,7 +325,7 @@ void HidDevice::readConfigFromDevice(uint8_t *buffer)
                 {
                     if (buffer[1] == config_request_buffer[1])
                     {
-                        ReportConverter::getConfigFromDevice(buffer);
+                        ReportConverter::getConfigFromDevice(buffer, incoming);
                         config_request_buffer[1] += 1;
                         hid_write(m_paramsRead, config_request_buffer, 2);
                         report_count++;
@@ -350,8 +351,8 @@ void HidDevice::readConfigFromDevice(uint8_t *buffer)
                 std::lock_guard<std::mutex> lock(m_mutex);
                 m_currentWork = REPORT_ID_PARAM;
             }
-            emit configReceived(false);
-            break;
+            emit configReceived(false, incoming);
+            return;
         }
     }
     qDebug()<<"Read report_count ="<<report_count<<"/"<<cfg_count;
@@ -366,13 +367,13 @@ void HidDevice::readConfigFromDevice(uint8_t *buffer)
             std::lock_guard<std::mutex> lock(m_mutex);
             m_currentWork = REPORT_ID_PARAM;
         }
-        emit configReceived(true);
+        emit configReceived(true, incoming);
     } else {
         {
             std::lock_guard<std::mutex> lock(m_mutex);
             m_currentWork = REPORT_ID_PARAM;
         }
-        emit configReceived(false);
+        emit configReceived(false, incoming);
     }
 }
 
@@ -385,6 +386,11 @@ void HidDevice::writeConfigToDevice(uint8_t *buffer)
     qint64 startTime = 0;
     qint64 resendTime = 0;
     uint8_t reportCount = 0;
+    dev_config_t outgoing;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        outgoing = m_outgoingConfig;
+    }
     uint8_t configOutBuf[BUFFERSIZE] = {REPORT_ID_CONFIG_OUT, 0};
 
     // 62 = BUFFERSIZE(64)-2 bytes (first - ID, second - cfg part)
@@ -415,7 +421,7 @@ void HidDevice::writeConfigToDevice(uint8_t *buffer)
                     if (buffer[1] == configOutBuf[1] + 1)
                     {
                         configOutBuf[1] += 1;
-                        ReportConverter::sendConfigToDevice(configOutBuf, configOutBuf[1]);
+                        ReportConverter::sendConfigToDevice(configOutBuf, configOutBuf[1], outgoing);
                         //memcpy(configOutBuf, configOutBuf, BUFFERSIZE);
 
                         hid_write(m_paramsRead, configOutBuf, BUFFERSIZE);
@@ -442,7 +448,7 @@ void HidDevice::writeConfigToDevice(uint8_t *buffer)
                 m_currentWork = REPORT_ID_PARAM;
             }
             emit configSent(false);
-            break;
+            return;
         }
     }
     qDebug()<<"Write report_count ="<<reportCount<<"/"<<cfg_count;
@@ -602,6 +608,7 @@ void HidDevice::getConfigFromDevice()
 void HidDevice::sendConfigToDevice()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
+    m_outgoingConfig = gEnv.pDeviceConfig->config;
     m_currentWork = REPORT_ID_CONFIG_OUT;
 }
 

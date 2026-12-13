@@ -59,6 +59,7 @@ void LedConfig::spawnLeds(int ledCount)
 {
     if (ledCount > MAX_LEDS_NUM) return;
 
+
     for (int i = 0; i < MAX_LEDS_NUM; i++) // или проверка на скрытие и break; ?
     {
         m_ledPtrList[i]->hide();
@@ -186,11 +187,10 @@ void LedConfig::readFromConfig()
     m_ledsRgb->readFromConfig();
 }
 
-void LedConfig::writeToConfig()
+void LedConfig::writeToConfig(dev_config_t &config) const
 {
-    dev_config_t *devc = &gEnv.pDeviceConfig->config;
     // pwm leds
-    led_pwm_config_t *pwm = devc->led_pwm_config;
+    led_pwm_config_t *pwm = config.led_pwm_config;
     pwm[0].duty_cycle = ui->spinBox_LedPA8->value();
     pwm[1].duty_cycle = ui->spinBox_LedPB0->value();
     pwm[2].duty_cycle = ui->spinBox_LedPB1->value();
@@ -207,18 +207,18 @@ void LedConfig::writeToConfig()
     pwm[3].axis_num = ui->comboBox_axisConPB4->currentIndex();
 
     // Mono leds
-    devc->led_timer_ms[0] = ui->spinBox_Timer1->value();
-    devc->led_timer_ms[1] = ui->spinBox_Timer2->value();
-    devc->led_timer_ms[2] = ui->spinBox_Timer3->value();
-    devc->led_timer_ms[3] = ui->spinBox_Timer4->value();
+    config.led_timer_ms[0] = ui->spinBox_Timer1->value();
+    config.led_timer_ms[1] = ui->spinBox_Timer2->value();
+    config.led_timer_ms[2] = ui->spinBox_Timer3->value();
+    config.led_timer_ms[3] = ui->spinBox_Timer4->value();
 
     for (int i = 0; i < MAX_LEDS_NUM; ++i) {
         if (m_ledPtrList[i]->isHidden()) {
             break;
         }
-        m_ledPtrList[i]->writeToConfig();
+        m_ledPtrList[i]->writeToConfig(config);
     }
 
     // rgb leds
-    m_ledsRgb->writeToConfig();
+    m_ledsRgb->writeToConfig(config);
 }

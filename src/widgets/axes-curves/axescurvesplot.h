@@ -68,7 +68,6 @@ private:
     const int m_kPointsCount = CURVE_PLOT_POINTS_COUNT;
     const int m_kColumnsCount = CURVE_PLOT_POINTS_COUNT - 1;
     const int m_kRowsCount = CURVE_PLOT_POINTS_COUNT - 1;
-    const int m_kLabelWidth = 20;
     bool m_isDeviceConnect;
 
     float m_columnWidth;

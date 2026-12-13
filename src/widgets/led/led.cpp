@@ -80,9 +80,9 @@ void LED::readFromConfig()
     ui->comboBox_Timer->setCurrentIndex(led->timer + 1); // +1 because first element in m_TimerList = -1
 }
 
-void LED::writeToConfig()
+void LED::writeToConfig(dev_config_t &config) const
 {
-    led_config_t *led = &gEnv.pDeviceConfig->config.leds[m_ledNumber];
+    led_config_t *led = &config.leds[m_ledNumber];
     led->input_num = (ui->checkBox_HostControlled->isChecked())
         ? SOURCE_HOST
         : ui->spinBox_InputNumber->value() - 1;

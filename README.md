@@ -1,53 +1,81 @@
 # FreeJoy Configurator
 
-FreeJoy Configurator is a visual utility allowing you to setup your [FreeJoy](https://github.com/vostrenkov/FreeJoy) device for your own requirements.
+FreeJoy Configurator is a desktop app for setting up [FreeJoy](https://github.com/FreeJoy-Team/FreeJoy) USB game controllers. Map pins, tune axis response and save a separate profile for each game.
 
-![](https://github.com/FreeJoy-Team/FreeJoyConfiguratorQt/blob/master/src/Images/main.png)
+[Download a release](https://github.com/FreeJoy-Team/FreeJoyConfiguratorQt/releases) · [FreeJoy Wiki](https://github.com/FreeJoy-Team/FreeJoyWiki/wiki) · [Build from source](#build-from-source)
+
+![Pin Config showing a Blue Pill flight stick profile with four analog axes, a button matrix, a rotary encoder and LEDs](src/Images/main.png)
+
+## Configure a controller
+
+1. Connect your controller, select it in the top bar and click **Read from device**.
+2. In **Pin Config**, select your board and assign the pins to match your wiring. **Current Config** shows the input and LED counts.
+3. Configure buttons and encoders, calibrate axes or adjust response curves. After a successful read, **Write to device** turns turquoise when your settings differ from the controller's.
+4. Click **Write to device** to apply your changes.
+
+Use **Save** in the sidebar to store a profile as a `.cfg` file. To switch profiles, select one from the list or click **Open**. Loading a profile changes the settings in the editor. Click **Write to device** to apply that profile to the controller.
 
 ## Features
 
-* Pin mapping configuration
-* Digital inputs configuration (buttons, toggle switches, encoders, etc.)
-* Analog input configuration (calibration, smoothing, curve shapes, etc.)
-* Axes to buttons configuration
-* Shift registers configuration
-* Saving and loading configuration to file
-* Flashing device firmware
-
-Check [our wiki](https://github.com/FreeJoy-Team/FreeJoyWiki) for detailed instructions.
-
-## Downloads
-- [Windows](https://github.com/FreeJoy-Team/FreeJoyConfiguratorQt/releases)
-- [AppImage](https://github.com/FreeJoy-Team/FreeJoyConfiguratorQt/releases)
+- Map individual buttons, switches, button matrices, shift registers and rotary encoders.
+- Calibrate analog axes, adjust smoothing and response curves, and map axis ranges to buttons.
+- Configure single-color LEDs, PWM outputs and addressable RGB LEDs.
+- Update device firmware in **Advanced Settings**.
+- Monitor button events and USB packet statistics in the debug panel.
 
 ## Installation
 
-### Windows
-1. Download, unpack, run
+Choose a [release](https://github.com/FreeJoy-Team/FreeJoyConfiguratorQt/releases) compatible with your device firmware. Prebuilt packages do not require the Qt SDK.
 
-### Linux
-1. Downloand and unpack .tar.xz
-2. Edit 99-hid-FreeJoy.rules or leave it as it is
-3. Copy "99-hid-FreeJoy.rules" to /etc/udev/rules.d
-	* `sudo cp 99-hid-FreeJoy.rules /etc/udev/rules.d`
-4. Run AppImage or build from source
+**Windows** — Run the installer or extract the portable archive and start `FreeJoyQt.exe`.
 
-## Building
+**Linux** — Extract the release archive and make the AppImage executable. Before the first run, install the [udev rule](src/linux/99-hid-FreeJoy.rules) so the app can access your device. The default rule grants all local users read and write access to devices with USB ID `0483:5757`. Review the permissions and adjust the IDs if you changed them in your firmware.
 
-### Windows Build Requirements
-* Qt 5.15 SDK or later
-* Windows 7 or later
-* [Visual Studio 2019](https://visualstudio.microsoft.com/downloads/) (Community edition is fine) or MinGW
-* Select **MSVC 2019** or **MinGW** option during Qt installation.
+Run these commands from the directory containing the rule file, then reconnect the controller and launch the AppImage.
 
-### Linux/Unix Build Requirements
-* Qt 5.11 SDK or later
-* GCC or Clang
-* Install the required packages:
-  * `qt5-default libxcb-xinerama0 libudev-dev libusb-1.0-0-dev libfox-1.6-dev`
+```sh
+sudo install -m 644 99-hid-FreeJoy.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+```
 
-### Build Setup Steps
-1. Install the latest Qt SDK (and optionally, the Qt Creator IDE) from https://www.qt.io/download
-    * You may also use your Linux distro's package manager for the Qt SDK as long as the packages are Qt 5.11 or later.
-2. Open the project in Qt Creator or build from qmake on the command line.
-    * Run `qmake FreeJoyQt.pro` then `make`
+**macOS** — Follow the [build instructions](#build-from-source) below.
+
+## Build from source
+
+Use a [Qt 6 desktop kit](https://www.qt.io/download) with **qmake**, **Qt Core**, **Qt GUI**, **Qt Widgets** and **Qt SVG**, plus a C++17 compiler. **Qt 6.12 is recommended.** Builds have been tested with Qt 6.12.1 on Windows and Qt 6.10.2 on Linux.
+
+The interface uses [`QPalette::Accent`](https://doc.qt.io/qt-6/qpalette.html#ColorRole-enum), introduced in Qt 6.6. The macOS title bar also uses [safe area margins](https://doc.qt.io/qt-6/qwindow.html#safeAreaMargins), introduced in Qt 6.9.
+
+| Platform | Build tools |
+| --- | --- |
+| Windows | Visual Studio 2022 with Desktop development with C++ and the matching MSVC 2022 Qt kit |
+| Linux | GCC or Clang, Make and the libudev development headers (`libudev-dev` on Debian and Ubuntu) |
+| macOS | Xcode command line tools and the Qt macOS kit |
+
+### Qt Creator
+
+Open [FreeJoyQt.pro](FreeJoyQt.pro), select your Qt 6 desktop kit, choose **Release** and click **Run**.
+
+### Command line
+
+Start in the repository root with the Qt kit's `bin` directory on your `PATH`. Check that `qmake -v` reports the intended Qt version. Some Linux distributions call the Qt 6 executable `qmake6`.
+
+On Windows, use the **x64 Native Tools Command Prompt for VS 2022**.
+
+```bat
+mkdir build
+cd build
+qmake ..\FreeJoyQt.pro "CONFIG+=release"
+nmake release
+```
+
+On Linux and macOS, use a terminal.
+
+```sh
+mkdir -p build
+cd build
+qmake ../FreeJoyQt.pro "CONFIG+=release"
+make
+```
+
+The build produces `build/src/release/FreeJoyQt.exe` on Windows, `build/src/FreeJoyQt` on Linux or `build/src/FreeJoyQt.app` on macOS.

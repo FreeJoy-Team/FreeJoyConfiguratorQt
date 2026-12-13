@@ -166,12 +166,11 @@ void AxesCurves::readFromConfig()
     }
 }
 
-void AxesCurves::writeToConfig()
+void AxesCurves::writeToConfig(dev_config_t &config) const
 {
-    dev_config_t *cfg = &gEnv.pDeviceConfig->config;
     for (int i = 0; i < m_curvesList.size(); ++i) {
         for (int j = 0; j < m_curvesList[i]->pointCount(); ++j) {
-            cfg->axis_config[i].curve_shape[j] = m_curvesList[i]->pointValue(j);
+            config.axis_config[i].curve_shape[j] = m_curvesList[i]->pointValue(j);
         }
     }
 }
