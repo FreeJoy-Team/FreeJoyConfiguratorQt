@@ -609,6 +609,8 @@ void HidDevice::sendConfigToDevice()
 {
     std::lock_guard<std::mutex> lock(m_mutex);
     m_outgoingConfig = gEnv.pDeviceConfig->config;
+    // 1.7.3 has the same layout but checks the version on the first packet.
+    m_outgoingConfig.firmware_version = gEnv.pDeviceConfig->paramsReport.firmware_version;
     m_currentWork = REPORT_ID_CONFIG_OUT;
 }
 

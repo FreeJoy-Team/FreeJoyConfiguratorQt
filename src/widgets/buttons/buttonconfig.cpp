@@ -11,7 +11,7 @@
     #include <QScrollBar>
 #endif
 
-static const int TICKS_NS = 500;
+static const int TICK_US = 500;
 
 ButtonConfig::ButtonConfig(QWidget *parent)
     : QWidget(parent)
@@ -183,13 +183,13 @@ void ButtonConfig::logicaButtonsCreator()
 // single step for spinbox
 void ButtonConfig::spinBoxStep(int value)
 {
-    int remainder = value % TICKS_NS;
+    int remainder = value % TICK_US;
     QSpinBox *sb = qobject_cast<QSpinBox*>(sender());
     if (sb == nullptr || remainder == 0) return;
 
-    value = (value / TICKS_NS) * TICKS_NS;
-    if (remainder > TICKS_NS / 2) {
-        sb->setValue(value + TICKS_NS);
+    value = (value / TICK_US) * TICK_US;
+    if (remainder > TICK_US / 2) {
+        sb->setValue(value + TICK_US);
     } else {
         sb->setValue(value);
     }
@@ -410,8 +410,8 @@ void ButtonConfig::readFromConfig()
 
     ui->spinBox_EncoderPressTimer->setValue(devc->encoder_press_time_ms);
 
-    ui->spinBox_ButtonsPolling->setValue(devc->button_polling_interval_ticks * TICKS_NS);
-    ui->spinBox_EncoderPolling->setValue(devc->encoder_polling_interval_ticks * TICKS_NS);
+    ui->spinBox_ButtonsPolling->setValue(devc->button_polling_interval_ticks * TICK_US);
+    ui->spinBox_EncoderPolling->setValue(devc->encoder_polling_interval_ticks * TICK_US);
 }
 
 void ButtonConfig::writeToConfig(dev_config_t &config) const
@@ -431,8 +431,8 @@ void ButtonConfig::writeToConfig(dev_config_t &config) const
 
     config.encoder_press_time_ms = ui->spinBox_EncoderPressTimer->value();
 
-    config.button_polling_interval_ticks = ui->spinBox_ButtonsPolling->value() / TICKS_NS;
-    config.encoder_polling_interval_ticks = ui->spinBox_EncoderPolling->value() / TICKS_NS;
+    config.button_polling_interval_ticks = ui->spinBox_ButtonsPolling->value() / TICK_US;
+    config.encoder_polling_interval_ticks = ui->spinBox_EncoderPolling->value() / TICK_US;
 
     // logical buttons
     for (int i = 0; i < m_logicButtonPtrList.size(); ++i) {

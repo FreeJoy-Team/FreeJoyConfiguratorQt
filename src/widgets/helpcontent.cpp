@@ -354,7 +354,7 @@ Content FeatureHelp::lookup(Topic topic)
     case Topic::SimHub:
         return {tr("SimHub"),
                 tr("Lets SimHub control addressable LEDs using game telemetry."),
-                tr("Set the LED count, write the configuration and set up FreeJoy in SimHub.")};
+                tr("Set the same count in FreeJoy and SimHub. Use up to 50 LEDs with firmware 1.8.0 or later, or 20 with 1.7.3.")};
     case Topic::Color:
         return {tr("LED colour"),
                 tr("The wheel sets hue and saturation. Value adjusts brightness."),

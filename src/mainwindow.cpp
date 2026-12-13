@@ -508,6 +508,7 @@ void MainWindow::collectSettings(dev_config_t &config) const
 void MainWindow::UiWriteToConfig()
 {
     collectSettings(gEnv.pDeviceConfig->config);
+    gEnv.pDeviceConfig->config.firmware_version = FIRMWARE_VERSION;
     // remove device name from registry. sometimes windows does not update the name in gaming devices and has to be deleted in the registry
 #ifdef Q_OS_WIN
         qDebug()<<"Remove device OEMName from registry";
@@ -589,7 +590,7 @@ void MainWindow::configReceived(bool success)
         m_axesCurvesConfig->deviceStatus(true);
 
         // set firmware version
-        QString str = QString::number(gEnv.pDeviceConfig->config.firmware_version, 16);
+        QString str = QString::number(gEnv.pDeviceConfig->paramsReport.firmware_version, 16);
         if (str.size() == 4) {
             setDeviceStatus(DeviceState::Ready, QStringLiteral("v") + str[0] + "." + str[1] + "." + str[2] + "b" + str[3] + " ✔");
         }
@@ -834,6 +835,16 @@ void MainWindow::on_pushButton_ReadConfig_clicked()
 // write config to device
 void MainWindow::on_pushButton_WriteConfig_clicked()
 {
+    if (gEnv.pDeviceConfig->paramsReport.firmware_version < SIMHUB_50_FIRMWARE) {
+        dev_config_t candidate{};
+        m_ledConfig->writeToConfig(candidate);
+        if (candidate.rgb_effect == WS2812B_SIMHUB && candidate.rgb_count > LEGACY_SIMHUB_LEDS) {
+            QMessageBox notice(QMessageBox::Warning, {}, tr("More than 20 SimHub LEDs require firmware 1.8.0 or later. Update the device or reduce the LED count before writing."), QMessageBox::Ok, this);
+            notice.QDialog::setWindowTitle(QStringLiteral("SimHub"));
+            notice.exec();
+            return;
+        }
+    }
     qDebug()<<"Write config started";
     m_transfer = Transfer::Writing;
     if (!m_deviceSettings.isEmpty())

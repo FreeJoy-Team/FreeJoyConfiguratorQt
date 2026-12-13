@@ -709,8 +709,8 @@
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="1083"/>
         <location filename="widgets/buttons/buttonconfig.ui" line="1105"/>
-        <source> ns</source>
-        <translation type="unfinished"></translation>
+        <source> µs</source>
+        <translation> µs</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="1124"/>
@@ -1565,6 +1565,10 @@
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>More than 20 SimHub LEDs require firmware 1.8.0 or later. Update the device or reduce the LED count before writing.</source>
+        <translation>Mehr als 20 LEDs in SimHub erfordern Firmware 1.8.0 oder neuer. Aktualisiere die Firmware oder reduziere die LED-Anzahl vor dem Schreiben.</translation>
+    </message>
     <message>
         <source>Configuration files</source>
         <translation>Konfigurationsdateien</translation>
@@ -3591,8 +3595,8 @@
         <translation>SimHub steuert die LEDs über Spieltelemetrie.</translation>
     </message>
     <message>
-        <source>Set the LED count, write the configuration and set up FreeJoy in SimHub.</source>
-        <translation>Gib die Anzahl ein, schreibe die Konfiguration und richte FreeJoy in SimHub ein.</translation>
+        <source>Set the same count in FreeJoy and SimHub. Use up to 50 LEDs with firmware 1.8.0 or later, or 20 with 1.7.3.</source>
+        <translation>Stelle in FreeJoy und SimHub dieselbe Anzahl ein. Ab Firmware 1.8.0 sind bis zu 50 LEDs möglich, mit 1.7.3 bis zu 20.</translation>
     </message>
     <message>
         <source>LED colour</source>

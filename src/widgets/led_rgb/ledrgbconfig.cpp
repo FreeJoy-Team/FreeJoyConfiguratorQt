@@ -151,7 +151,7 @@ void LedRGBConfig::updateEffect()
     const bool rainbow = ui->radioButton_rainbow->isChecked();
     const bool simHub = ui->radioButton_simHub->isChecked();
     const bool timed = rainbow || ui->radioButton_flow->isChecked();
-    ui->spinBox_ledsCount->setMaximum(simHub ? NUM_RGB_LEDS_SH : NUM_RGB_LEDS);
+    ui->spinBox_ledsCount->setMaximum(NUM_RGB_LEDS);
     m_colorPicker.setEnabled(!rainbow && !simHub);
     ui->spinBox_delay->setEnabled(timed);
     ui->label_delay->setEnabled(timed);

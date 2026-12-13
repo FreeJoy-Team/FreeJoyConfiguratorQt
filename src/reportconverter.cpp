@@ -16,7 +16,8 @@ int ReportConverter::paramReport(uint8_t *paramsBuf)
 {
     if (paramsBuf != nullptr) {
         if (paramsBuf[1] == 0) {
-            if ((*(uint16_t *)(paramsBuf + 2) & 0xFFF0) == (FIRMWARE_VERSION & 0xFFF0)) {
+            const auto version = (paramsBuf[2] | (paramsBuf[3] << 8)) & 0xFFF0;
+            if (version == (FIRMWARE_VERSION & 0xFFF0) || version == LEGACY_FIRMWARE) {
                 firmwareCompatible = 1;
                 memcpy((uint8_t *)&(gEnv.pDeviceConfig->paramsReport), paramsBuf + 2, 62); // paramsBuf +2  skip report ids
                 return 1;

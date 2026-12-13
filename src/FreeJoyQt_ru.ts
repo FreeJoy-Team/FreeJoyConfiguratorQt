@@ -985,8 +985,8 @@
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="1083"/>
         <location filename="widgets/buttons/buttonconfig.ui" line="1105"/>
-        <source> ns</source>
-        <translation> нс</translation>
+        <source> µs</source>
+        <translation> мкс</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="1124"/>
@@ -1827,6 +1827,10 @@
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>More than 20 SimHub LEDs require firmware 1.8.0 or later. Update the device or reduce the LED count before writing.</source>
+        <translation>Для работы с более чем 20 светодиодами в SimHub нужна прошивка 1.8.0 или новее. Перед записью обновите прошивку или уменьшите число светодиодов.</translation>
+    </message>
     <message>
         <source>Configuration files</source>
         <translation>Файлы конфигурации</translation>
@@ -4021,8 +4025,8 @@ g</source>
         <translation>Передаёт управление адресными светодиодами программе SimHub по телеметрии игры.</translation>
     </message>
     <message>
-        <source>Set the LED count, write the configuration and set up FreeJoy in SimHub.</source>
-        <translation>Укажите число светодиодов, запишите конфигурацию и настройте FreeJoy в SimHub.</translation>
+        <source>Set the same count in FreeJoy and SimHub. Use up to 50 LEDs with firmware 1.8.0 or later, or 20 with 1.7.3.</source>
+        <translation>Укажите одинаковое количество светодиодов в FreeJoy и SimHub. Прошивка 1.8.0 и новее поддерживает до 50 светодиодов, а 1.7.3 — до 20.</translation>
     </message>
     <message>
         <source>LED colour</source>

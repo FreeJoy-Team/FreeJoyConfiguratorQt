@@ -768,11 +768,8 @@
            </item>
            <item>
             <widget class="QSpinBox" name="spinBox_ButtonsPolling">
-             <property name="toolTip">
-              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Pooling intervals. A low value will not improve the operation of the buttons, on the contrary, increasing it may improve encoder operation.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-             </property>
              <property name="suffix">
-              <string> ns</string>
+              <string> µs</string>
              </property>
              <property name="minimum">
               <number>500</number>
@@ -810,11 +807,8 @@
            </item>
            <item>
             <widget class="QSpinBox" name="spinBox_EncoderPolling">
-             <property name="toolTip">
-              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Pooling intervals. A low value will not improve the operation of the buttons, on the contrary, increasing it may improve encoder operation.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-             </property>
              <property name="suffix">
-              <string> ns</string>
+              <string> µs</string>
              </property>
              <property name="minimum">
               <number>500</number>

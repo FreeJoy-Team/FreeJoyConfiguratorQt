@@ -791,8 +791,8 @@
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="1083"/>
         <location filename="widgets/buttons/buttonconfig.ui" line="1105"/>
-        <source> ns</source>
-        <translation type="unfinished"></translation>
+        <source> µs</source>
+        <translation> 微秒</translation>
     </message>
     <message>
         <location filename="widgets/buttons/buttonconfig.ui" line="1124"/>
@@ -1701,6 +1701,10 @@
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source>More than 20 SimHub LEDs require firmware 1.8.0 or later. Update the device or reduce the LED count before writing.</source>
+        <translation>在 SimHub 中使用超过 20 颗灯珠需要 1.8.0 或更高版本的固件。请先更新固件或减少灯珠数量，再写入设备。</translation>
+    </message>
     <message>
         <source>Configuration files</source>
         <translation>配置文件</translation>
@@ -3766,8 +3770,8 @@
         <translation>让 SimHub 根据游戏遥测数据控制可寻址 LED。</translation>
     </message>
     <message>
-        <source>Set the LED count, write the configuration and set up FreeJoy in SimHub.</source>
-        <translation>填写 LED 数量并写入配置，然后在 SimHub 中设置 FreeJoy。</translation>
+        <source>Set the same count in FreeJoy and SimHub. Use up to 50 LEDs with firmware 1.8.0 or later, or 20 with 1.7.3.</source>
+        <translation>在 FreeJoy 和 SimHub 中设置相同的灯珠数量。固件 1.8.0 及以上版本最多支持 50 颗，1.7.3 最多支持 20 颗。</translation>
     </message>
     <message>
         <source>LED colour</source>
