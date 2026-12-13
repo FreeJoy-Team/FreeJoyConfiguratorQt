@@ -13,271 +13,231 @@
 
 static const int DEVICE_SEARCH_DELAY = 1000; // ms
 static const int OLD_FIRMWARE_VID = 0x0483;
-// sience FJ v1.7 REPORT_ID_FIRMWARE = 5 but flasher has = 4
+// Since FreeJoy 1.7 the application uses report 5 but the bootloader still uses 4.
 static const int REPORT_ID_FLASH = 4;
 
-void HidDevice::processData()                   /////// bad code, I'll try to rewrite later
+namespace {
+using Devices = QMap<QByteArray, QPair<bool, QString>>;
+const QString flasherName = QStringLiteral("FreeJoy Flasher");
+
+bool isConfigInterface(const hid_device_info &info)
 {
-    // Mutex is used for thread-safe access to m_currentWork and m_ledState 
-    // from both UI and worker threads, as processData() blocks without an event loop.
-    const QString FLASHER_PROD_STR ("FreeJoy Flasher");
-    const QString FJ_MANUFACT_STR ("FreeJoy");
-    const QString OLD_MANUFACT_STR ("STMicroelectronics");
+    if (info.interface_number != 1) return false;
+#ifdef Q_OS_WIN
+    return info.usage_page == 0xff00 && info.usage == 1;
+#else
+    return true; // Some hidraw backends do not populate usage.
+#endif
+}
 
-    // m_hidDevicesList - should be thread safe
+bool isLegacyInterface(const hid_device_info &info)
+{
+    return info.interface_number <= 0 && info.vendor_id == OLD_FIRMWARE_VID
+            && (!info.usage_page || (info.usage_page == 1 && info.usage == 4));
+}
 
-    int res = 0;
-    int oldSelectedDevice = -1;
-    bool deviceCountChanged = false;
-    uint8_t buffer[BUFFERSIZE]{};
-    uint8_t deviceBuffer[BUFFERSIZE];
-    uint8_t paramsRequest[1] = {REPORT_ID_PARAM};
-    QList<QPair<bool, hid_device_info*>> tmp_HidList;
-    m_currentWork = REPORT_ID_PARAM;
-    QElapsedTimer paramsTimer;
-    //paramsTimer.start();
+Devices discover(Devices &previous, QByteArray &flasher)
+{
+#ifdef Q_OS_WIN
+    // HidD_Get*String performs real EP0 transfers. Skip the joystick
+    // collection of composite devices and already identified paths.
+    auto filter = [](const hid_device_info *info, void *context) -> int {
+        const auto &known = *static_cast<const Devices *>(context);
+        return (isConfigInterface(*info) || (isLegacyInterface(*info) && info->interface_number < 0))
+                && !known.contains(info->path);
+    };
+    auto *list = hid_enumerate_filtered(filter, &previous);
+#else
+    auto *list = hid_enumerate(0, 0);
+#endif
+    Devices found;
+    for (auto *info = list; info; info = info->next) {
+        if (!info->path) continue;
+        const QByteArray path(info->path);
+        const auto manufacturer = QString::fromWCharArray(info->manufacturer_string);
+        const auto product = QString::fromWCharArray(info->product_string);
+        if (product == flasherName && manufacturer == QStringLiteral("STMicroelectronics")
+            && isLegacyInterface(*info)) {
+            flasher = path;
+            break;
+        }
+        // A missing string can preserve an existing entry, never create one.
+        if (manufacturer.isEmpty() && previous.contains(path)) {
+            found.insert(path, previous.value(path));
+        } else if (isConfigInterface(*info) && manufacturer == QStringLiteral("FreeJoy")) {
+            found.insert(path, {false, product.isEmpty() ? manufacturer : product});
+        } else if (isLegacyInterface(*info) && manufacturer == QStringLiteral("STMicroelectronics")
+                   && !product.isEmpty()) {
+            found.insert(path, {true, product});
+        }
+    }
+    hid_free_enumeration(list);
+    return found;
+}
 
-    hid_device_info *hidDevInfo;
-    // first device in list need for hid_free_enumeration(). fixes memory leak
-    hid_device_info *firstInList = NULL;
-    // if hid_enumerate(0x0, 0x0) it takes 140-190ms on my main PC but in a laptop it takes 25ms.
-    // the more devices are connected, the longer the search takes
-    // std::thread because we dont have event loop
-    //QElapsedTimer timer;
-    std::thread th([&] {
-        while (m_isFinish == false) {
-            // free memory. start from first device in list
-            //timer.start();
-            hid_free_enumeration(firstInList);
-            firstInList = hidDevInfo = hid_enumerate(0x0, 0x0);
-            //qDebug()<<"hid_enumerate(0x0, 0x0) ms ="<<timer.elapsed();
-            while(hidDevInfo) {
-                // flasher search. flasher is here because we dont need read params buffer
-                // and we are not intrested in other devices when we flash firmware
-                if(QString::fromWCharArray(hidDevInfo->product_string) == FLASHER_PROD_STR) {
-                    // flasher found, remember path
-                    if (m_flasherPath.isEmpty()) {
-                        m_flasherPath = hidDevInfo->path;
-                        // remove all devices and add flasher
-                        m_hidDevicesList.clear();
-                        m_deviceNames.clear();
-                        m_deviceNames.append(qMakePair(false, FLASHER_PROD_STR));
-                        emit hidDeviceList(m_deviceNames);
-                        emit flasherConnected();
-                        emit flasherFound(true);
-                    }
-                    //hidDevInfo = hidDevInfo->next;
-                    // start flash firmware
-                    if (m_currentWork == REPORT_ID_FIRMWARE) {
-                        flashFirmwareToDevice();
-                        // flash done
-                        m_flasherPath.clear();
-                        m_currentWork = REPORT_ID_PARAM;
-                        m_deviceNames.clear();
-                        emit hidDeviceList(m_deviceNames);
-                        emit deviceConnected();
-                        QThread::msleep(300);
-                        break;
-                    }
-                    break;
-                }
-                // add devices ptr to list. since FJ v1.7 we have changed the name and made two interfaces
-                if (QString::fromWCharArray(hidDevInfo->manufacturer_string) == FJ_MANUFACT_STR && hidDevInfo->interface_number == 1) {
-                    tmp_HidList.append(qMakePair(false, hidDevInfo));
-                }
-                // search the old firmware device
-                else if (hidDevInfo->vendor_id == OLD_FIRMWARE_VID && QString::fromWCharArray(hidDevInfo->manufacturer_string) == OLD_MANUFACT_STR &&
-                         hidDevInfo->interface_number <= 0) {
-                    // true if older than FJ v1.7
-                    tmp_HidList.append(qMakePair(true, hidDevInfo));
-                }
-                hidDevInfo = hidDevInfo->next;
-                // all devices added
-                if (!hidDevInfo) {
-                    // old devices count != new devices count
-                    std::lock_guard<std::mutex> lock(m_mutex);
-                    if (m_hidDevicesList.size() != tmp_HidList.size()) {  // mutex
-                        m_hidDevicesList.clear();
-                        m_deviceNames.clear();
-                        for (int i = 0; i < tmp_HidList.size(); ++i) {
-                            m_hidDevicesList.append(tmp_HidList[i].second);
-                            // device names for UI combobox. pair for old firmware device
-                            m_deviceNames.append(qMakePair(tmp_HidList[i].first, QString::fromWCharArray(tmp_HidList[i].second->product_string)));
-                        }
-                        // emit all connected FJ devices names
-                        emit hidDeviceList(m_deviceNames);
-                        tmp_HidList.clear();
-                        deviceCountChanged = true;
-                        // flasher disconnected. clear path
-                        if (m_flasherPath.isEmpty() == false) {
-                            m_flasherPath.clear();
-                            emit flasherFound(false);
-                        }
-                    }
+hid_device *openVerified(const QByteArray &path, bool legacy)
+{
+    auto *handle = hid_open_path(path.constData());
+    if (!handle) return nullptr;
+    // Windows can reuse the same interface path after a physical swap.
+    // Always check the actual handle before sending even the first request.
+    wchar_t name[128]{};
+    if (hid_get_manufacturer_string(handle, name, 127) < 0 ||
+        QString::fromWCharArray(name) != (legacy ? QStringLiteral("STMicroelectronics") : QStringLiteral("FreeJoy"))) {
+        hid_close(handle);
+        return nullptr;
+    }
+    return handle;
+}
+}
+
+void HidDevice::processData()
+{
+    Devices discovered;
+    QByteArray flasher, refresh;
+    std::thread search([&] {
+        Devices known;
+        while (!m_isFinish) {
+            QByteArray boot;
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                if (!refresh.isEmpty()) {
+                    known.remove(refresh);
+                    refresh.clear();
                 }
             }
-            tmp_HidList.clear();
-            std::this_thread::sleep_for(std::chrono::milliseconds(DEVICE_SEARCH_DELAY));
+            auto next = discover(known, boot);
+            {
+                std::lock_guard<std::mutex> lock(m_mutex);
+                discovered = known = next;
+                flasher = boot;
+            }
+            for (int i = 0; i < DEVICE_SEARCH_DELAY && !m_isFinish; i += 50)
+                QThread::msleep(50);
         }
     });
 
-
-    while (m_isFinish == false)
-    {
-        bool shouldSleep = false;
+    Devices displayed;
+    QByteArray active;
+    bool legacy = false;
+    QElapsedTimer request, lastPacket;
+    uint8_t buffer[BUFFERSIZE]{};
+    const uint8_t paramsRequest[] = {REPORT_ID_PARAM, 0}; // report ID + one data byte
+    auto closeDevice = [&] {
+        if (m_paramsRead) hid_close(m_paramsRead);
+        m_paramsRead = nullptr;
         {
             std::lock_guard<std::mutex> lock(m_mutex);
-            if (m_flasherPath.isEmpty()) {
-                // all devices disconnected
-                if (m_hidDevicesList.empty()) {
-                    emit deviceDisconnected();
-                    oldSelectedDevice = m_selectedDevice = -1;
-                    shouldSleep = true;
-                }
+            refresh = active; // The product name can change on reboot.
+        }
+        active.clear();
+        request.invalidate();
+        lastPacket.invalidate();
+        emit deviceDisconnected();
+    };
+
+    while (!m_isFinish) {
+        Devices devices;
+        QByteArray boot, selected;
+        int work;
+        uint32_t leds;
+        {
+            std::lock_guard<std::mutex> lock(m_mutex);
+            devices = discovered;
+            boot = flasher;
+            selected = m_selectedPath;
+            work = m_currentWork;
+            leds = m_ledState;
+            m_currentWork = REPORT_ID_PARAM;
+        }
+        if (!boot.isEmpty()) devices.clear();
+        if (!active.isEmpty() && (active != selected || !devices.contains(active)))
+            closeDevice();
+
+        if (boot != m_flasherPath || displayed != devices) {
+            if (!m_flasherPath.isEmpty()) emit flasherFound(false);
+            displayed = devices;
+            m_flasherPath = boot;
+            if (!boot.isEmpty()) {
+                emit hidDeviceList({{false, flasherName}}, {boot});
+                emit flasherConnected();
+                emit flasherFound(true);
+            } else {
+                emit hidDeviceList(devices.values(), devices.keys());
+                if (devices.isEmpty()) emit deviceDisconnected();
             }
         }
-        if (shouldSleep) {
-            QThread::msleep(600);
+        if (!boot.isEmpty()) {
+            if (work == REPORT_ID_FIRMWARE && selected == boot)
+                flashFirmwareToDevice();
+            QThread::msleep(100);
             continue;
         }
-        if (m_flasherPath.isEmpty()) {
-            // open HID
-            if (m_selectedDevice != oldSelectedDevice || (deviceCountChanged && m_selectedDevice >= 0)) {
-                std::string path;
-                bool shouldOpen = false;
+        if (!devices.contains(selected)) {
+            QThread::msleep(50);
+            continue;
+        }
+        if (!m_paramsRead) {
+            legacy = devices.value(selected).first;
+            m_paramsRead = openVerified(selected, legacy);
+            if (!m_paramsRead) {
                 {
                     std::lock_guard<std::mutex> lock(m_mutex);
-                    if (!m_hidDevicesList.empty() && m_selectedDevice < m_hidDevicesList.size()) {  // mutex
-                        path = m_hidDevicesList[m_selectedDevice].path;
-                        shouldOpen = true;
-
-                        const ushort vid = m_hidDevicesList[m_selectedDevice].vid;
-                        const ushort pid = m_hidDevicesList[m_selectedDevice].pid;
-                        const wchar_t *serNum = m_hidDevicesList[m_selectedDevice].serNum.c_str();
-
-                        qDebug().nospace()<<"Open HID device №"<<m_selectedDevice + 1
-                                         <<". VID"<<QString::number(vid, 16).toUpper().rightJustified(4, '0')
-                                        <<", PID"<<QString::number(pid, 16).toUpper().rightJustified(4, '0')
-                                       <<", Serial number "<<QString::fromWCharArray(serNum);
-                    }
+                    refresh = selected;
                 }
-
-                if (shouldOpen) {
-                    m_paramsRead = hid_open_path(path.c_str());
-                    // params hid opened
-                    if (m_paramsRead) {
-                        ReportConverter::resetReport();
-                        emit deviceConnected();
-                        oldSelectedDevice = m_selectedDevice;
-                        deviceCountChanged = false;
-
-                        std::lock_guard<std::mutex> lock(m_mutex);
-                        // for old firmware
-                        if (m_deviceNames[m_selectedDevice].first) {
-                            m_oldFirmwareSelected = true;
-                        } else {
-                            m_oldFirmwareSelected = false;
-                        }
-                        // send params request
-                        hid_write(m_paramsRead, paramsRequest, 1);
-                        qDebug()<<"HID opened, connected devices ="<<m_hidDevicesList.size();
-                    }
-                }
+                QThread::msleep(500);
+                continue;
             }
-            // device connected
-            if (m_paramsRead) {
-                int currentWork;
-                {
-                    std::lock_guard<std::mutex> lock(m_mutex);
-                    currentWork = m_currentWork;
+            active = selected;
+            emit deviceConnected();
+            lastPacket.start();
+            work = REPORT_ID_PARAM; // Never carry an operation across a reconnect.
+        }
+        if (work == EnterBootloader) {
+            uint8_t command[BUFFERSIZE] = {uint8_t(legacy ? REPORT_ID_FLASH : REPORT_ID_FIRMWARE)};
+            memcpy(command + 1, "bootloader run", 14);
+            hid_write(m_paramsRead, command, sizeof command);
+        } else if (legacy) {
+            QThread::msleep(100);
+        } else if (work == REPORT_ID_CONFIG_IN) {
+            readConfigFromDevice(active, buffer);
+            lastPacket.restart();
+            request.invalidate();
+        } else if (work == REPORT_ID_CONFIG_OUT) {
+            writeConfigToDevice(active, buffer);
+            closeDevice();
+            QThread::msleep(300);
+        } else if (work == REPORT_ID_LED_HOST_CONTROL) {
+            uint8_t packet[BUFFERSIZE] = {REPORT_ID_LED_HOST_CONTROL};
+            for (int i = 0; i < 4; ++i) packet[1 + i] = uint8_t(leds >> (8 * i));
+            if (hid_write(m_paramsRead, packet, sizeof packet) < 0) closeDevice();
+        } else {
+            if (!request.isValid() || request.hasExpired(5000)) {
+                if (hid_write(m_paramsRead, paramsRequest, sizeof paramsRequest) < 0) {
+                    closeDevice();
+                    continue;
                 }
-                // read joy report
-                if (currentWork == REPORT_ID_PARAM && !m_oldFirmwareSelected) {
-                    // send params request
-                    if (!paramsTimer.isValid() || paramsTimer.hasExpired(5000)) {
-                        hid_write(m_paramsRead, paramsRequest, 2);
-                        paramsTimer.start();
-                    }
-                    // read report
-                    res=hid_read_timeout(m_paramsRead, buffer, BUFFERSIZE,200);
-                    if (res < 0) {
-                        hid_close(m_paramsRead);
-                        m_paramsRead=nullptr;
-                    } else {
-                        if (buffer[0] == REPORT_ID_PARAM) {   // перестраховка
-                            memset(deviceBuffer, 0, BUFFERSIZE);
-                            memcpy(deviceBuffer, buffer, BUFFERSIZE);
-                            if (ReportConverter::paramReport(deviceBuffer) == -1) continue;
-                            if (ReportConverter::paramReport(deviceBuffer)) { // datarace?
-                                emit paramsPacketReceived(true);
-                            } else {
-                                emit paramsPacketReceived(false);
-                                QThread::msleep(300);
-                            }
-                        }
-                    }
-                }
-                // read config from device
-                else if (currentWork == REPORT_ID_CONFIG_IN) {
-                    readConfigFromDevice(buffer);
-                    #ifdef QT_DEBUG
-                    gEnv.readFinished = true;
-                    #endif
-                }
-                // write config to device
-                else if (currentWork == REPORT_ID_CONFIG_OUT) { ////////////// ХУЁВО ПАШЕТ. редко
-                    writeConfigToDevice(buffer);
-                    // disconnect all devices
-                    {
-                        std::lock_guard<std::mutex> lock(m_mutex);
-                        emit deviceDisconnected();
-                        m_deviceNames.clear();
-                        emit hidDeviceList(m_deviceNames);
-                        m_hidDevicesList.clear();  // mutex
-                        oldSelectedDevice = m_selectedDevice = -1;
-                    }
-                    #ifdef QT_DEBUG
-                    gEnv.readFinished = false;
-                    #endif
-                    QThread::msleep(200);
-                }
-                else if (currentWork == REPORT_ID_LED_HOST_CONTROL) {
-                    uint8_t ledBuffer[64] = {0};
-                    uint32_t currentLedState = 0;
-                    {
-                        std::lock_guard<std::mutex> lock(m_mutex);
-                        currentLedState = m_ledState;
-                        m_currentWork = REPORT_ID_PARAM;
-                    }
-                    ledBuffer[0] = REPORT_ID_LED_HOST_CONTROL;
-                    ledBuffer[1] = uint8_t(currentLedState & 0xFF);
-                    ledBuffer[2] = uint8_t((currentLedState >> 8) & 0xFF);
-                    ledBuffer[3] = uint8_t((currentLedState >> 16) & 0xFF);
-                    ledBuffer[4] = uint8_t((currentLedState >> 24) & 0xFF);
-                    hid_write(m_paramsRead, ledBuffer, 64);
-                }
-                else if (m_oldFirmwareSelected) {
-                    QThread::msleep(200);
-                }
+                request.start();
+            }
+            const int count = hid_read_timeout(m_paramsRead, buffer, sizeof buffer, 100);
+            if (count == BUFFERSIZE && buffer[0] == REPORT_ID_PARAM && buffer[1] <= 1) {
+                lastPacket.restart();
+                emit paramsPacketReceived(active, QByteArray(reinterpret_cast<char *>(buffer), count));
+            } else if (count < 0 || lastPacket.hasExpired(6000)) {
+                closeDevice();
+                QThread::msleep(250);
             }
         }
     }
-    th.join();
-    // free memory. start from first device in list
-    hid_free_enumeration(firstInList);
+    if (m_paramsRead) hid_close(m_paramsRead);
+    search.join();
 }
 
-
-// another device selected in comboBox
-void HidDevice::setSelectedDevice(int deviceNumber)
+void HidDevice::setSelectedDevice(const QByteArray &path)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-    if (deviceNumber < 0 || m_flasherPath.isEmpty() == false){
-        return;
-    } else if (deviceNumber > m_hidDevicesList.size() - 1){
-        deviceNumber = int(m_hidDevicesList.size() - 1);
-    }
-    m_selectedDevice = deviceNumber;//std::memory_order_release?
+    if (path != m_selectedPath) m_currentWork = REPORT_ID_PARAM;
+    m_selectedPath = path;
 }
 
 // stop processData()
@@ -286,221 +246,117 @@ void HidDevice::setIsFinish(bool isFinish)
     m_isFinish = isFinish;
 }
 
-// read config
-void HidDevice::readConfigFromDevice(uint8_t *buffer)
+bool HidDevice::isSelected(const QByteArray &path) const
 {
-    QElapsedTimer timer;
-    timer.start();
-    int res = 0;
-    qint64 start_time = 0;
-    qint64 resendTime = 0;
-    uint8_t report_count = 0;
-    dev_config_t incoming{};
-    uint8_t config_request_buffer[2] = {REPORT_ID_CONFIG_IN, 1};
-
-    // 62 = BUFFERSIZE(64)-2 bytes (first - ID, second - cfg part)
-    uint8_t cfg_count = sizeof(dev_config_t) / 62;
-    uint8_t last_cfg_size = sizeof(dev_config_t) % 62;
-    if (last_cfg_size > 0)
-    {
-        cfg_count++;
-    }
-
-    start_time = timer.elapsed();
-    resendTime = start_time;
-    hid_write(m_paramsRead, config_request_buffer, 2);
-
-    while (timer.elapsed() < start_time + 5000)
-    {
-        if (m_paramsRead)    // перестаховка
-        {
-            res=hid_read_timeout(m_paramsRead, buffer, BUFFERSIZE,100);
-            if (res < 0) {
-                hid_close(m_paramsRead);
-                m_paramsRead=nullptr;
-            }
-            else
-            {
-                if (buffer[0] == REPORT_ID_CONFIG_IN)
-                {
-                    if (buffer[1] == config_request_buffer[1])
-                    {
-                        ReportConverter::getConfigFromDevice(buffer, incoming);
-                        config_request_buffer[1] += 1;
-                        hid_write(m_paramsRead, config_request_buffer, 2);
-                        report_count++;
-                        resendTime = timer.elapsed();
-                        qDebug()<<"Config"<<report_count<<"received";
-                        if (config_request_buffer[1] > cfg_count)
-                        {
-                            break;
-                        }
-                    }
-                }
-                else if ((resendTime + 250 - timer.elapsed()) <= 0)
-                {
-                    qDebug() << "Resend activated";
-                    config_request_buffer[1] = report_count +1;
-                    qDebug() << config_request_buffer[1];
-                    resendTime = timer.elapsed();
-                    hid_write(m_paramsRead, config_request_buffer, 2);
-                }
-            }
-        } else {
-            {
-                std::lock_guard<std::mutex> lock(m_mutex);
-                m_currentWork = REPORT_ID_PARAM;
-            }
-            emit configReceived(false, incoming);
-            return;
-        }
-    }
-    qDebug()<<"Read report_count ="<<report_count<<"/"<<cfg_count;
-    if (report_count == cfg_count){
-        qDebug() << "All config received";
-    } else {
-        qDebug() << "ERROR, not all config received";
-    }
-
-    if (report_count == cfg_count) {
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_currentWork = REPORT_ID_PARAM;
-        }
-        emit configReceived(true, incoming);
-    } else {
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_currentWork = REPORT_ID_PARAM;
-        }
-        emit configReceived(false, incoming);
-    }
+    std::lock_guard<std::mutex> lock(m_mutex);
+    return m_selectedPath == path;
 }
 
-// write config
-void HidDevice::writeConfigToDevice(uint8_t *buffer)
+// Both transactions are stop-and-wait. A timeout is not a new report.
+bool HidDevice::exchange(const QByteArray &active, const uint8_t *packet, int length, uint8_t expected,
+                         uint8_t *buffer, const QElapsedTimer &total)
 {
+    while (!m_isFinish && isSelected(active) && !total.hasExpired(5000)) {
+        if (hid_write(m_paramsRead, packet, length) < 0) return false;
+        QElapsedTimer retry;
+        retry.start();
+        while (!m_isFinish && isSelected(active) && !retry.hasExpired(250)) {
+            const int n = hid_read_timeout(m_paramsRead, buffer, BUFFERSIZE, 80);
+            if (n < 0) return false;
+            if (n < 2 || buffer[0] != packet[0]) continue;
+            if (packet[0] == REPORT_ID_CONFIG_IN && n != BUFFERSIZE) continue;
+            if (buffer[1] == expected) return true;
+            if (buffer[1] == 0xfe) return false;
+        }
+    }
+    return false;
+}
+
+static constexpr int configPackets = (sizeof(dev_config_t) + 61) / 62;
+
+void HidDevice::readConfigFromDevice(const QByteArray &active, uint8_t *buffer)
+{
+    dev_config_t incoming{};
     QElapsedTimer timer;
     timer.start();
-    int res = 0;
-    qint64 startTime = 0;
-    qint64 resendTime = 0;
-    uint8_t reportCount = 0;
+    for (uint8_t part = 1; part <= configPackets; ++part) {
+        const uint8_t request[] = {REPORT_ID_CONFIG_IN, part};
+        if (!exchange(active, request, sizeof request, part, buffer, timer)) {
+            emit configReceived(false, {});
+            return;
+        }
+        ReportConverter::getConfigFromDevice(buffer, incoming);
+    }
+    emit configReceived(isSelected(active), incoming);
+}
+
+void HidDevice::writeConfigToDevice(const QByteArray &active, uint8_t *buffer)
+{
     dev_config_t outgoing;
     {
         std::lock_guard<std::mutex> lock(m_mutex);
         outgoing = m_outgoingConfig;
     }
-    uint8_t configOutBuf[BUFFERSIZE] = {REPORT_ID_CONFIG_OUT, 0};
-
-    // 62 = BUFFERSIZE(64)-2 bytes (first - ID, second - cfg part)
-    uint8_t cfg_count = sizeof(dev_config_t) / 62;
-    uint8_t last_cfg_size = sizeof(dev_config_t) % 62;
-    if (last_cfg_size > 0)
-    {
-        cfg_count++;
+    QElapsedTimer timer;
+    timer.start();
+    uint8_t packet[BUFFERSIZE] = {REPORT_ID_CONFIG_OUT, 0};
+    for (uint8_t part = 1; part <= configPackets; ++part) {
+        if (!exchange(active, packet, sizeof packet, part, buffer, timer)) {
+            emit configSent(false);
+            return;
+        }
+        memset(packet, 0, sizeof packet);
+        ReportConverter::sendConfigToDevice(packet, part, outgoing);
     }
-
-    startTime = timer.elapsed();
-    resendTime = startTime;
-    hid_write(m_paramsRead, configOutBuf, BUFFERSIZE);
-
-    while (timer.elapsed() < startTime + 5000)
-    {
-        if (m_paramsRead)    // перестаховка
-        {
-            res = hid_read_timeout(m_paramsRead, buffer, BUFFERSIZE,100);
-            if (res < 0) {
-                hid_close(m_paramsRead);
-                m_paramsRead=nullptr;
-            }
-            else
-            {
-                if (buffer[0] == REPORT_ID_CONFIG_OUT)
-                {
-                    if (buffer[1] == configOutBuf[1] + 1)
-                    {
-                        configOutBuf[1] += 1;
-                        ReportConverter::sendConfigToDevice(configOutBuf, configOutBuf[1], outgoing);
-                        //memcpy(configOutBuf, configOutBuf, BUFFERSIZE);
-
-                        hid_write(m_paramsRead, configOutBuf, BUFFERSIZE);
-                        reportCount++;
-                        resendTime = timer.elapsed();
-                        qDebug()<<"Config"<<reportCount<<"sent";
-
-                        if (buffer[1] == cfg_count){
-                            break;
-                        }
-                    }
-                }
-                else if ((resendTime + 250 - timer.elapsed()) <= 0)
-                {
-                    qDebug() << "Resend activated";
-                    resendTime = timer.elapsed();
-                    configOutBuf[1] = reportCount;
-                    hid_write(m_paramsRead, configOutBuf, BUFFERSIZE);
-                }
-            }
-        } else {
-            {
-                std::lock_guard<std::mutex> lock(m_mutex);
-                m_currentWork = REPORT_ID_PARAM;
-            }
+    if (!isSelected(active)) {
+        emit configSent(false);
+        return;
+    }
+    // The last packet commits flash and resets the board. Never retry it.
+    if (hid_write(m_paramsRead, packet, sizeof packet) < 0) {
+        emit configSent(false);
+        return;
+    }
+    timer.restart();
+    while (!m_isFinish && isSelected(active) && !timer.hasExpired(2000)) {
+        const int n = hid_read_timeout(m_paramsRead, buffer, BUFFERSIZE, 100);
+        if (n < 0) break;
+        if (n >= 2 && buffer[0] == REPORT_ID_CONFIG_OUT && buffer[1] == 0xfe) {
             emit configSent(false);
             return;
         }
     }
-    qDebug()<<"Write report_count ="<<reportCount<<"/"<<cfg_count;
-    if (reportCount == cfg_count) {
-        qDebug() << "All config sent";
-        while (timer.elapsed() < startTime + 2000) {
-            if (m_paramsRead) {
-                res = hid_read_timeout(m_paramsRead, buffer, BUFFERSIZE,100);
-                if (res < 0) {
-                    hid_close(m_paramsRead);
-                    m_paramsRead=nullptr;
-                } else if (buffer[1] == 0xFE) {
-                    qDebug() << "ERROR! Version doesnt match";
-                    {
-                        std::lock_guard<std::mutex> lock(m_mutex);
-                        m_currentWork = REPORT_ID_PARAM;
-                    }
-                    emit configSent(false);
-                    return;
-                }
-            }
-        }
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_currentWork = REPORT_ID_PARAM;
-        }
-        emit configSent(true);
-    } else {
-        qDebug() << "ERROR, not all config sent";
-        {
-            std::lock_guard<std::mutex> lock(m_mutex);
-            m_currentWork = REPORT_ID_PARAM;
-        }
-        emit configSent(false);
-    }
+    emit configSent(true);
 }
 
 // flash firmware
 void HidDevice::flashFirmwareToDevice()
 {
-    qDebug()<<"flash size = "<<m_firmware->size();
+    QByteArray image;
+    {
+        std::lock_guard<std::mutex> lock(m_mutex);
+        image = m_firmware;
+    }
     if (m_flasherPath.isEmpty() == false)
     {
         hid_device* flasher = hid_open_path(m_flasherPath);
+        wchar_t manufacturer[128]{};
+        wchar_t product[128]{};
+        if (!flasher || hid_get_manufacturer_string(flasher, manufacturer, 127) < 0 ||
+            QString::fromWCharArray(manufacturer) != QStringLiteral("STMicroelectronics") ||
+            hid_get_product_string(flasher, product, 127) < 0 ||
+            QString::fromWCharArray(product) != flasherName) {
+            if (flasher) hid_close(flasher);
+            emit flashStatus(666, 0);
+            return;
+        }
         qint64 millis;
         QElapsedTimer time;
         time.start();
         millis = time.elapsed();
         uint8_t flash_buffer[BUFFERSIZE]{};
-        uint8_t flasher_device_buffer[BUFFERSIZE]{};
-        uint16_t length = uint16_t(m_firmware->size());
-        uint16_t crc16 = FirmwareUpdater::computeChecksum(m_firmware);
+        uint16_t length = uint16_t(image.size());
+        uint16_t crc16 = FirmwareUpdater::computeChecksum(&image);
         int update_percent = 0;
 
         flash_buffer[0] = REPORT_ID_FLASH;
@@ -516,80 +372,71 @@ void HidDevice::flashFirmwareToDevice()
 
         int res = 0;
         uint8_t buffer[BUFFERSIZE]{};
-        while (time.elapsed() < millis + 50000) // 50 for flashing
+        while (!m_isFinish && time.elapsed() < millis + 50000)
         {
-            if (flasher){
-                res=hid_read_timeout(flasher, buffer, BUFFERSIZE,5000);  // 5000?
-                if (res < 0) {
+            res = hid_read_timeout(flasher, buffer, BUFFERSIZE, 5000);
+            if (res < 0) break;
+            if (res < 3 || buffer[0] != REPORT_ID_FLASH) continue;
+            uint16_t cnt = uint16_t(buffer[1] << 8 | buffer[2]);
+            if ((cnt & 0xF000) == 0xF000)  // status packet
+            {
+                //qDebug()<<"ERROR";
+                if (cnt == 0xF001)  // firmware size error
+                {
                     hid_close(flasher);
-                    flasher=nullptr;
+                    emit flashStatus(SIZE_ERROR, update_percent);
                     return;
-                } else {
-                    if (buffer[0] == REPORT_ID_FLASH) {
-                        memset(flasher_device_buffer, 0, BUFFERSIZE);
-                        memcpy(flasher_device_buffer, buffer, BUFFERSIZE);
-                    }
+                }
+                else if (cnt == 0xF002) // CRC error
+                {
+                    hid_close(flasher);
+                    emit flashStatus(CRC_ERROR, update_percent);
+                    return;
+                }
+                else if (cnt == 0xF003) // flash erase error
+                {
+                    hid_close(flasher);
+                    emit flashStatus(ERASE_ERROR, update_percent);
+                    return;
+                }
+                else if (cnt == 0xF000) // OK
+                {
+                    hid_close(flasher);
+                    emit flashStatus(FINISHED, update_percent);
+                    return;
                 }
             }
-
-            if (flasher_device_buffer[0] == REPORT_ID_FLASH)
+            else
             {
-                uint16_t cnt = uint16_t(flasher_device_buffer[1] << 8 | flasher_device_buffer[2]);
-                if ((cnt & 0xF000) == 0xF000)  // status packet
+                if (!cnt || (cnt - 1) * 60 >= image.size()) {
+                    hid_close(flasher);
+                    emit flashStatus(666, update_percent);
+                    return;
+                }
+                qDebug()<<"Firmware packet requested:"<<cnt;
+
+                flash_buffer[0] = REPORT_ID_FLASH;
+                flash_buffer[1] = uint8_t(cnt >> 8);
+                flash_buffer[2] = uint8_t(cnt & 0xFF);
+                flash_buffer[3] = 0;
+
+                if (cnt * 60 < image.size())
                 {
-                    //qDebug()<<"ERROR";
-                    if (cnt == 0xF001)  // firmware size error
-                    {
-                        hid_close(flasher);
-                        emit flashStatus(SIZE_ERROR, update_percent);
-                        return;
-                    }
-                    else if (cnt == 0xF002) // CRC error
-                    {
-                        hid_close(flasher);
-                        emit flashStatus(CRC_ERROR, update_percent);
-                        return;
-                    }
-                    else if (cnt == 0xF003) // flash erase error
-                    {
-                        hid_close(flasher);
-                        emit flashStatus(ERASE_ERROR, update_percent);
-                        return;
-                    }
-                    else if (cnt == 0xF000) // OK
-                    {
-                        hid_close(flasher);
-                        emit flashStatus(FINISHED, update_percent);
-                        return;
-                    }
+                    memcpy(flash_buffer +4, image.constData() + (cnt - 1) * 60, 60);
+                    update_percent = ((cnt - 1) * 60 * 100 / image.size());
+                    hid_write(flasher, flash_buffer, 64);
+                    emit flashStatus(IN_PROCESS, update_percent);
+
+                    qDebug()<<"Firmware packet sent:"<<cnt;
                 }
                 else
                 {
-                    qDebug()<<"Firmware packet requested:"<<cnt;
+                    memcpy(flash_buffer +4, image.constData() + (cnt - 1) * 60, image.size() - (cnt - 1) * 60);
+                    update_percent = 0;
+                    hid_write(flasher, flash_buffer, 64);
+                    emit flashStatus(IN_PROCESS, update_percent);
 
-                    flash_buffer[0] = REPORT_ID_FLASH;
-                    flash_buffer[1] = uint8_t(cnt >> 8);
-                    flash_buffer[2] = uint8_t(cnt & 0xFF);
-                    flash_buffer[3] = 0;
-
-                    if (cnt * 60 < m_firmware->size())
-                    {
-                        memcpy(flash_buffer +4, m_firmware->constData() + (cnt - 1) * 60, 60);
-                        update_percent = ((cnt - 1) * 60 * 100 / m_firmware->size());
-                        hid_write(flasher, flash_buffer, 64);
-                        emit flashStatus(IN_PROCESS, update_percent);
-
-                        qDebug()<<"Firmware packet sent:"<<cnt;
-                    }
-                    else
-                    {
-                        memcpy(flash_buffer +4, m_firmware->constData() + (cnt - 1) * 60, m_firmware->size() - (cnt - 1) * 60);
-                        update_percent = 0;
-                        hid_write(flasher, flash_buffer, 64);
-                        emit flashStatus(IN_PROCESS, update_percent);
-
-                        qDebug()<<"Firmware packet sent:"<<cnt;
-                    }
+                    qDebug()<<"Firmware packet sent:"<<cnt;
                 }
             }
         }
@@ -617,6 +464,7 @@ void HidDevice::sendConfigToDevice()
 void HidDevice::sendLedState(uint32_t bitmask)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
+    if (m_currentWork != REPORT_ID_PARAM) return;
     m_ledState = bitmask;
     m_currentWork = REPORT_ID_LED_HOST_CONTROL;
 }
@@ -624,31 +472,12 @@ void HidDevice::sendLedState(uint32_t bitmask)
 void HidDevice::flashFirmware(const QByteArray* firmware)
 {
     std::lock_guard<std::mutex> lock(m_mutex);
-    m_firmware = firmware; // pointer?
+    m_firmware = *firmware;
     m_currentWork = REPORT_ID_FIRMWARE;
 }
 
-bool HidDevice::enterToFlashMode()
+void HidDevice::enterToFlashMode()
 {
-    if(m_paramsRead)
-    {
-        m_flasherPath.clear();
-        QElapsedTimer time;
-        time.start();
-        uint8_t report = REPORT_ID_FIRMWARE;
-        if (m_oldFirmwareSelected) {
-            report = 4;
-        }
-        // send "enter to bootloader mode" message
-        uint8_t config_buffer[64] = {report,'b','o','o','t','l','o','a','d','e','r',' ','r','u','n'};
-        hid_write(m_paramsRead, config_buffer, 64);
-        // waiting flasher
-        while (time.hasExpired(DEVICE_SEARCH_DELAY + 700) == false)
-        {
-            if (m_flasherPath.isEmpty() == false){
-                return true;
-            }
-        }
-    }
-    return false;
+    std::lock_guard<std::mutex> lock(m_mutex);
+    m_currentWork = EnterBootloader;
 }

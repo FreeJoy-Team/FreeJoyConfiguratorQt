@@ -140,7 +140,8 @@ void MainWindow::updateActions()
     for (int i = 0; i < ui->tabWidget->count(); ++i)
         titleWidth = qMax(titleWidth, metrics.horizontalAdvance(ui->tabWidget->tabText(i).trimmed()));
     const int required = ui->sidebar->sizeHint().width() + titleWidth
-                         + ui->label_DeviceStatus->sizeHint().width() + labels + 330;
+                         + ui->label_DeviceStatus->sizeHint().width() + labels + 330
+                         + (ui->cloneBadge->isHidden() ? 0 : ui->cloneBadge->sizeHint().width() + 8);
     const bool compact = width() < required;
     auto updateAction = [compact](QPushButton *button, const QString &label, const QString &shortLabel) {
         button->setToolTip(label);
@@ -196,6 +197,37 @@ void MainWindow::setDeviceStatus(DeviceState state, const QString &version)
         message = version.isEmpty() ? tr("Connected") : tr("Device firmware") + " " + version;
         tone = "online";
         break;
+    }
+    if (state != DeviceState::Ready) {
+        m_hasHwInfo = false;
+        m_hwCpuid = 0;
+    }
+    auto *badge = ui->cloneBadge;
+    const bool showBadge = (state == DeviceState::Ready) && m_hasHwInfo;
+    badge->setVisible(showBadge);
+    if (showBadge) {
+        const bool probableClone = m_hwCpuid == 0x412FC230u;
+        badge->setProperty("state", probableClone ? "warning" : "online");
+        if (probableClone) {
+            badge->setText(QStringLiteral("\u26a0"));
+            const auto warning = tr("This board reports Cortex-M3 r2p0 (CPUID 0x412FC230). It is likely a clone; full functionality is not guaranteed.");
+            badge->setToolTip(QStringLiteral("<p>%1</p>").arg(warning.toHtmlEscaped()));
+            badge->setAccessibleDescription(warning);
+        } else {
+            badge->setText(QStringLiteral("\u2714"));
+            const QString hex = QStringLiteral("0x%1").arg(m_hwCpuid, 8, 16, QLatin1Char('0')).toUpper();
+            const QString tip = (m_hwCpuid == 0x411FC231u)
+                    ? tr("Core: Cortex-M3 r1p1 (CPUID %1)").arg(hex)
+                    : tr("CPUID %1").arg(hex);
+            badge->setToolTip(QStringLiteral("<p>%1</p>").arg(tip.toHtmlEscaped()));
+            badge->setAccessibleDescription(tip);
+        }
+        badge->style()->unpolish(badge);
+        badge->style()->polish(badge);
+        badge->update();
+    } else {
+        badge->setToolTip({});
+        badge->setAccessibleDescription({});
     }
     auto *label = ui->label_DeviceStatus;
     label->setProperty("state", tone);

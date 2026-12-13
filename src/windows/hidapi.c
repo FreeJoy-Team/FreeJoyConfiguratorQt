@@ -189,7 +189,7 @@ static void free_hid_device(hid_device *dev)
 
 static void register_error(hid_device *dev, const char *op)
 {
-	WCHAR *ptr, *msg;
+	WCHAR *ptr, *msg = NULL;
 	(void)op; // unreferenced  param
 	FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER |
 		FORMAT_MESSAGE_FROM_SYSTEM |
@@ -203,7 +203,7 @@ static void register_error(hid_device *dev, const char *op)
 	/* Get rid of the CR and LF that FormatMessage() sticks at the
 	   end of the message. Thanks Microsoft! */
 	ptr = msg;
-	while (*ptr) {
+	while (ptr && *ptr) {
 		if (*ptr == '\r') {
 			*ptr = 0x0000;
 			break;
@@ -303,7 +303,8 @@ int HID_API_EXPORT hid_exit(void)
 	return 0;
 }
 
-struct hid_device_info HID_API_EXPORT * HID_API_CALL hid_enumerate(unsigned short vendor_id, unsigned short product_id)
+static struct hid_device_info *enumerate_devices(unsigned short vendor_id, unsigned short product_id,
+                                                  hid_string_filter filter, void *context)
 {
 	BOOL res;
 	struct hid_device_info *root = NULL; /* return object */
@@ -420,7 +421,7 @@ struct hid_device_info HID_API_EXPORT * HID_API_CALL hid_enumerate(unsigned shor
 
 		/* Get the Vendor ID and Product ID for this device. */
 		attrib.Size = sizeof(HIDD_ATTRIBUTES);
-		HidD_GetAttributes(write_handle, &attrib);
+		if (!HidD_GetAttributes(write_handle, &attrib)) goto cont_close;
 		//wprintf(L"Product/Vendor: %x %x\n", attrib.ProductID, attrib.VendorID);
 
 		/* Check the VID/PID to see if we should add this
@@ -471,57 +472,6 @@ struct hid_device_info HID_API_EXPORT * HID_API_CALL hid_enumerate(unsigned shor
 			else
 				cur_dev->path = NULL;
 
-			/* Serial Number */
-            for (int kk = 0; kk < 10; ++kk){ //10
-
-                wstr[0]= 0x0000;
-                res = HidD_GetSerialNumberString(write_handle, wstr, sizeof(wstr));
-                wstr[WSTR_LEN-1] = 0x0000;
-                if (res) {
-                    cur_dev->serial_number = _wcsdup(wstr);
-                }
-
-                if (cur_dev->serial_number == NULL){
-                    //product_str_attemption++;
-                } else {
-                    break;
-                }
-            }
-
-			/* Manufacturer String */
-            for (int kk = 0; kk < 10; ++kk){ //10
-
-                wstr[0]= 0x0000;
-                res = HidD_GetManufacturerString(write_handle, wstr, sizeof(wstr));
-                wstr[WSTR_LEN-1] = 0x0000;
-                if (res) {
-                    cur_dev->manufacturer_string = _wcsdup(wstr);
-                }
-
-                if (cur_dev->manufacturer_string == NULL){
-                    //product_str_attemption++;
-                } else {
-                    break;
-                }
-            }
-
-			/* Product String */
-            for (int kk = 0; kk < 10; ++kk){ //10
-
-                wstr[0]= 0x0000;
-                res = HidD_GetProductString(write_handle, wstr, sizeof(wstr));
-                wstr[WSTR_LEN-1] = 0x0000;
-                if (res) {
-                    cur_dev->product_string = _wcsdup(wstr);
-                }
-
-                if (cur_dev->product_string == NULL){
-                    //product_str_attemption++;
-                } else {
-                    break;
-                }
-            }
-
 			/* VID/PID */
 			cur_dev->vendor_id = attrib.VendorID;
 			cur_dev->product_id = attrib.ProductID;
@@ -547,6 +497,23 @@ struct hid_device_info HID_API_EXPORT * HID_API_CALL hid_enumerate(unsigned shor
 					}
 				}
 			}
+
+            /* A normal enumeration still supplies all three strings. The
+               configurator never needs a serial number for discovery. */
+            if (!filter || filter(cur_dev, context)) {
+                if (HidD_GetManufacturerString(write_handle, wstr, sizeof(wstr))) {
+                    wstr[WSTR_LEN-1] = 0;
+                    cur_dev->manufacturer_string = _wcsdup(wstr);
+                }
+                if (HidD_GetProductString(write_handle, wstr, sizeof(wstr))) {
+                    wstr[WSTR_LEN-1] = 0;
+                    cur_dev->product_string = _wcsdup(wstr);
+                }
+                if (!filter && HidD_GetSerialNumberString(write_handle, wstr, sizeof(wstr))) {
+                    wstr[WSTR_LEN-1] = 0;
+                    cur_dev->serial_number = _wcsdup(wstr);
+                }
+            }
 		}
 
 cont_close:
@@ -564,6 +531,16 @@ cont:
 
 	return root;
 
+}
+
+struct hid_device_info HID_API_EXPORT * HID_API_CALL hid_enumerate(unsigned short vendor_id, unsigned short product_id)
+{
+    return enumerate_devices(vendor_id, product_id, NULL, NULL);
+}
+
+struct hid_device_info *hid_enumerate_filtered(hid_string_filter filter, void *context)
+{
+    return enumerate_devices(0, 0, filter, context);
 }
 
 void  HID_API_EXPORT HID_API_CALL hid_free_enumeration(struct hid_device_info *devs)
@@ -713,7 +690,9 @@ int HID_API_EXPORT HID_API_CALL hid_write(hid_device *dev, const unsigned char *
 		length = dev->output_report_length;
 	}
 
-	res = WriteFile(dev->device_handle, buf, (DWORD) length, NULL, &dev->write_ol);
+	ResetEvent(dev->write_ol.hEvent);
+	res = WriteFile(dev->device_handle, buf, (DWORD) length, &bytes_written, &dev->write_ol);
+	if (res) function_result = bytes_written;
 	
 	if (!res) {
 		if (GetLastError() != ERROR_IO_PENDING) {
@@ -729,7 +708,10 @@ int HID_API_EXPORT HID_API_CALL hid_write(hid_device *dev, const unsigned char *
 		   hid_write() synchronous. */
 		res = WaitForSingleObject(dev->write_ol.hEvent, 1000);
 		if (res != WAIT_OBJECT_0) {
-			/* There was a Timeout. */
+			/* Drain the pending write before freeing its buffer. */
+            CancelIoEx(dev->device_handle, &dev->write_ol);
+            GetOverlappedResult(dev->device_handle, &dev->write_ol, &bytes_written, TRUE);
+            SetLastError(ERROR_TIMEOUT);
 			register_error(dev, "WriteFile/WaitForSingleObject Timeout");
 			goto end_of_function;
 		}
@@ -977,7 +959,11 @@ void HID_API_EXPORT HID_API_CALL hid_close(hid_device *dev)
 {
 	if (!dev)
 		return;
-	CancelIo(dev->device_handle);
+    if (dev->read_pending) {
+        DWORD ignored;
+        CancelIoEx(dev->device_handle, &dev->ol);
+        GetOverlappedResult(dev->device_handle, &dev->ol, &ignored, TRUE);
+    }
 	free_hid_device(dev);
 }
 

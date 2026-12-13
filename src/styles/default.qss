@@ -53,6 +53,10 @@ QPushButton:disabled, QToolButton:disabled { background: @surface; color: @muted
 #toolbar #pushButton_WriteConfig[pending="true"]:enabled { border-color: @accent; background: @accent; color: @inverse; }
 #toolbar #pushButton_WriteConfig[pending="true"]:enabled:hover, #toolbar #pushButton_WriteConfig[pending="true"]:focus { border-color: @ink; }
 #toolbar #pushButton_WriteConfig[pending="true"]:enabled:pressed { background: @secondary; }
+QLabel#cloneBadge {
+    color: @accent; min-height: 24px; padding: 0 2px; font-size: 14px; font-weight: 700;
+}
+QLabel#cloneBadge[state="warning"] { color: @gold; }
 QLabel#label_DeviceStatus { color: @secondary; min-height: 24px; font-size: 12px; font-weight: 600; }
 QLabel#label_DeviceStatus[state="offline"] { color: @danger; }
 QLabel#label_DeviceStatus[state="warning"] { color: @gold; }

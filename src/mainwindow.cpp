@@ -29,6 +29,7 @@
 #include "version.h"
 
 #include <QDebug>
+#include <QtEndian>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -36,7 +37,6 @@ MainWindow::MainWindow(QWidget *parent)
     , m_deviceChanged(false)
 //    , m_thread(new QThread)
 //    , m_hidDeviceWorker(new HidDevice())
-//    , m_threadGetSendConfig(new QThread)
 //    , m_pinConfig(new PinConfig(this))
 //    , m_buttonConfig(new ButtonConfig(this))
 //    , m_ledConfig(new LedConfig(this))
@@ -77,7 +77,6 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_thread = new QThread;
     m_hidDeviceWorker = new HidDevice();
-    m_threadGetSendConfig = new QThread;
 
     qDebug()<<"before add widgets ="<< timer.restart() << "ms";
                                             //////////////// ADD WIDGETS ////////////////
@@ -203,7 +202,24 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_thread, &QThread::started, m_hidDeviceWorker, &HidDevice::processData);
 #endif
 
-    connect(m_hidDeviceWorker, &HidDevice::paramsPacketReceived, this, &MainWindow::getParamsPacket);
+    // Decode reports on the GUI thread, where all readers of paramsReport live.
+    connect(m_hidDeviceWorker, &HidDevice::paramsPacketReceived, this,
+            [this](const QByteArray &path, const QByteArray &packet) {
+        if (path != ui->comboBox_HidDeviceList->currentData(Qt::UserRole + 1).toByteArray()) return;
+        const auto *data = reinterpret_cast<const uint8_t *>(packet.constData());
+        const int result = ReportConverter::paramReport(data);
+        if (result < 0) return;
+        getParamsPacket(result == 1);
+        if (result == 1 && data[1] == 1) {
+            const bool hasHw = memcmp(data + 56, "FJHW", 4) == 0;
+            const uint32_t cpuid = hasHw ? qFromLittleEndian<quint32>(data + 60) : 0u;
+            if (hasHw != m_hasHwInfo || cpuid != m_hwCpuid) {
+                m_hasHwInfo = hasHw;
+                m_hwCpuid = cpuid;
+                setDeviceStatus(m_deviceState, m_firmwareVersion);
+            }
+        }
+    });
     connect(m_hidDeviceWorker, &HidDevice::deviceConnected, this, &MainWindow::showConnectDeviceInfo);
     connect(m_hidDeviceWorker, &HidDevice::deviceDisconnected, this, &MainWindow::hideConnectDeviceInfo);
     connect(m_hidDeviceWorker, &HidDevice::flasherConnected, this, &MainWindow::flasherConnected);
@@ -247,11 +263,8 @@ MainWindow::~MainWindow()
     m_hidDeviceWorker->setIsFinish(true);
     m_hidDeviceWorker->deleteLater();
     m_thread->quit();
-    m_thread->deleteLater();
     m_thread->wait();
-    m_threadGetSendConfig->quit();
-    m_threadGetSendConfig->deleteLater();
-    m_threadGetSendConfig->wait();
+    m_thread->deleteLater();
     delete ui;
 }
 
@@ -262,6 +275,9 @@ MainWindow::~MainWindow()
 // device connected
 void MainWindow::showConnectDeviceInfo()
 {
+    ReportConverter::resetReport();
+    setDeviceStatus(DeviceState::Offline);
+    blockWRConfigToDevice(true);
     forgetDeviceSettings();
     if (ui->comboBox_HidDeviceList->itemData(ui->comboBox_HidDeviceList->currentIndex()).toInt() != 1) {
         m_deviceChanged = true;
@@ -306,23 +322,21 @@ void MainWindow::flasherConnected()
 }
 
 // add/delete hid devices to/from combobox
-void MainWindow::hidDeviceList(const QList<QPair<bool, QString>> &deviceNames)
+void MainWindow::hidDeviceList(const QList<QPair<bool, QString>> &deviceNames, const QList<QByteArray> &paths)
 {
-    if (deviceNames.size() == 0) {
-        ui->comboBox_HidDeviceList->clear();
-        return;
-    } else {
-        ui->comboBox_HidDeviceList->clear();
-        for (int i = 0; i < deviceNames.size(); ++i) {
-            if (deviceNames[i].first) {
-                // for old firmware
-                ui->comboBox_HidDeviceList->addItem("ONLY FLASH " + deviceNames[i].second, 1);
-            } else {
-                ui->comboBox_HidDeviceList->addItem(deviceNames[i].second);
-            }
-        }
-        ui->comboBox_HidDeviceList->setCurrentIndex(0);
+    auto *combo = ui->comboBox_HidDeviceList;
+    const QSignalBlocker blocker(combo);
+    const auto previous = combo->currentData(Qt::UserRole + 1).toByteArray();
+    combo->clear();
+    for (int i = 0; i < deviceNames.size(); ++i) {
+        const auto &entry = deviceNames[i];
+        combo->addItem(entry.first ? "ONLY FLASH " + entry.second : entry.second, entry.first);
+        combo->setItemData(i, paths.value(i), Qt::UserRole + 1);
     }
+    const int index = paths.indexOf(previous);
+    combo->setCurrentIndex(index >= 0 ? index : (deviceNames.isEmpty() ? -1 : 0));
+    if (combo->currentData(Qt::UserRole + 1).toByteArray() != previous)
+        hidDeviceListChanged(combo->currentIndex());
 }
 
 // received device report
@@ -384,29 +398,12 @@ void MainWindow::getParamsPacket(bool firmwareCompatible)
 
 // Flasher controller
 void MainWindow::deviceFlasherController(bool isStartFlash)
-{        // херня? mb QtConcurrent::run()
-    // так оставить или как read/write а bool через сигнал?
-    QEventLoop loop; // static?
-    QObject context;
-    context.moveToThread(m_threadGetSendConfig);
-    connect(m_threadGetSendConfig, &QThread::started, &context, [&]() {
-        qDebug()<<"Start flasher controller";
-        if (isStartFlash == true){
-            qDebug()<<"Start flash";
-            m_hidDeviceWorker->flashFirmware(m_advSettings->flasher()->fileArray());
-        } else {
-            qDebug()<<"Enter to flash mode";
-            m_hidDeviceWorker->enterToFlashMode();
-        }
-        qDebug()<<"Flasher controller finished";
-        loop.quit();
-    });
-    m_threadGetSendConfig->start();
-    loop.exec();
-    m_threadGetSendConfig->quit();
-    m_threadGetSendConfig->wait();
+{
+    if (isStartFlash)
+        m_hidDeviceWorker->flashFirmware(m_advSettings->flasher()->fileArray());
+    else
+        m_hidDeviceWorker->enterToFlashMode();
 }
-
 
                                             /////////////////////    CONFIG SLOTS    /////////////////////
 void MainWindow::UiReadFromConfig()
@@ -579,6 +576,9 @@ QStringList MainWindow::cfgFilesList(const QString &dirPath)
 // slot after receiving the config
 void MainWindow::configReceived(bool success)
 {
+#ifdef QT_DEBUG
+    gEnv.readFinished = true;
+#endif
     if (m_transfer != Transfer::Reading)
         return;
     m_transfer = Transfer::Idle;
@@ -592,7 +592,7 @@ void MainWindow::configReceived(bool success)
         // set firmware version
         QString str = QString::number(gEnv.pDeviceConfig->paramsReport.firmware_version, 16);
         if (str.size() == 4) {
-            setDeviceStatus(DeviceState::Ready, QStringLiteral("v") + str[0] + "." + str[1] + "." + str[2] + "b" + str[3] + " ✔");
+            setDeviceStatus(DeviceState::Ready, QStringLiteral("v") + str[0] + "." + str[1] + "." + str[2] + "b" + str[3]);
         }
 
     }
@@ -615,6 +615,9 @@ void MainWindow::showTransferResult(QPushButton *button, bool success)
 
 void MainWindow::configSent(bool success)
 {
+#ifdef QT_DEBUG
+    gEnv.readFinished = false;
+#endif
     if (m_transfer != Transfer::Writing)
         return;
     m_transfer = Transfer::Idle;
@@ -799,8 +802,13 @@ void MainWindow::saveAppConfig()
 // comboBox selected device
 void MainWindow::hidDeviceListChanged(int index)
 {
+    m_transfer = Transfer::Idle;
     forgetDeviceSettings();
-    m_hidDeviceWorker->setSelectedDevice(index);
+    m_deviceChanged = false;
+    m_advSettings->flasher()->deviceConnected(false);
+    setDeviceStatus(DeviceState::Offline);
+    blockWRConfigToDevice(true);
+    m_hidDeviceWorker->setSelectedDevice(ui->comboBox_HidDeviceList->itemData(index, Qt::UserRole + 1).toByteArray());
 }
 
 // reset all pins

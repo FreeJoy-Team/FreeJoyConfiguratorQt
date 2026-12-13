@@ -1566,6 +1566,18 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <source>This board reports Cortex-M3 r2p0 (CPUID 0x412FC230). It is likely a clone; full functionality is not guaranteed.</source>
+        <translation>Das Board meldet einen Cortex-M3 r2p0 (CPUID 0x412FC230). Es handelt sich wahrscheinlich um einen Klon; die volle Funktionalität ist nicht gewährleistet.</translation>
+    </message>
+    <message>
+        <source>Core: Cortex-M3 r1p1 (CPUID %1)</source>
+        <translation>Kern: Cortex-M3 r1p1 (CPUID %1)</translation>
+    </message>
+    <message>
+        <source>CPUID %1</source>
+        <translation>CPUID %1</translation>
+    </message>
+    <message>
         <source>More than 20 SimHub LEDs require firmware 1.8.0 or later. Update the device or reduce the LED count before writing.</source>
         <translation>Mehr als 20 LEDs in SimHub erfordern Firmware 1.8.0 oder neuer. Aktualisiere die Firmware oder reduziere die LED-Anzahl vor dem Schreiben.</translation>
     </message>

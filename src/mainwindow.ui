@@ -130,6 +130,12 @@
         </widget>
        </item>
        <item>
+        <widget class="QLabel" name="cloneBadge">
+         <property name="visible"><bool>false</bool></property>
+         <property name="alignment"><set>Qt::AlignCenter</set></property>
+        </widget>
+       </item>
+       <item>
         <widget class="QComboBox" name="comboBox_HidDeviceList">
          <property name="placeholderText"><string>Device</string></property>
         </widget>

@@ -1828,6 +1828,18 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <source>This board reports Cortex-M3 r2p0 (CPUID 0x412FC230). It is likely a clone; full functionality is not guaranteed.</source>
+        <translation>Плата сообщает о ядре Cortex-M3 r2p0 (CPUID 0x412FC230). Устройство скорее всего клон, полный функционал не гарантирован.</translation>
+    </message>
+    <message>
+        <source>Core: Cortex-M3 r1p1 (CPUID %1)</source>
+        <translation>Ядро: Cortex-M3 r1p1 (CPUID %1)</translation>
+    </message>
+    <message>
+        <source>CPUID %1</source>
+        <translation>CPUID %1</translation>
+    </message>
+    <message>
         <source>More than 20 SimHub LEDs require firmware 1.8.0 or later. Update the device or reduce the LED count before writing.</source>
         <translation>Для работы с более чем 20 светодиодами в SimHub нужна прошивка 1.8.0 или новее. Перед записью обновите прошивку или уменьшите число светодиодов.</translation>
     </message>

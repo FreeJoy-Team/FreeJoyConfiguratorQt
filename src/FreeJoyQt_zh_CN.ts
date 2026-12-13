@@ -1702,6 +1702,18 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <source>This board reports Cortex-M3 r2p0 (CPUID 0x412FC230). It is likely a clone; full functionality is not guaranteed.</source>
+        <translation>该开发板报告的内核为 Cortex-M3 r2p0（CPUID 0x412FC230）。该设备很可能是仿制芯片，无法保证完整功能正常。</translation>
+    </message>
+    <message>
+        <source>Core: Cortex-M3 r1p1 (CPUID %1)</source>
+        <translation>内核：Cortex-M3 r1p1（CPUID %1）</translation>
+    </message>
+    <message>
+        <source>CPUID %1</source>
+        <translation>CPUID %1</translation>
+    </message>
+    <message>
         <source>More than 20 SimHub LEDs require firmware 1.8.0 or later. Update the device or reduce the LED count before writing.</source>
         <translation>在 SimHub 中使用超过 20 颗灯珠需要 1.8.0 或更高版本的固件。请先更新固件或减少灯珠数量，再写入设备。</translation>
     </message>

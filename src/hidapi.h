@@ -167,6 +167,11 @@ extern "C" {
 		    	this linked list by calling hid_free_enumeration().
 		*/
 		struct hid_device_info HID_API_EXPORT * HID_API_CALL hid_enumerate(unsigned short vendor_id, unsigned short product_id);
+#ifdef _WIN32
+        /* Inspect cached HID metadata before issuing any USB string requests. */
+        typedef int (*hid_string_filter)(const struct hid_device_info *, void *);
+        struct hid_device_info *hid_enumerate_filtered(hid_string_filter filter, void *context);
+#endif
 
 		/** @brief Free an enumeration Linked List
 

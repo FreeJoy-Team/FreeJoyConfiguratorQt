@@ -54,7 +54,7 @@ private slots:
 
     void deviceFlasherController(bool isStartFlash);
 
-    void hidDeviceList(const QList<QPair<bool, QString>> &deviceNames);
+    void hidDeviceList(const QList<QPair<bool, QString>> &deviceNames, const QList<QByteArray> &paths = {});
     void hidDeviceListChanged(int index);
 
     void languageChanged(const QString &language);
@@ -98,7 +98,6 @@ private:
     QThread *m_thread;
     HidDevice *m_hidDeviceWorker;
 
-    QThread *m_threadGetSendConfig;
 
     PinConfig *m_pinConfig;
     ButtonConfig *m_buttonConfig;
@@ -121,6 +120,8 @@ private:
     enum class DeviceState { Offline, Incompatible, Flasher, Ready };
     DeviceState m_deviceState = DeviceState::Offline;
     QString m_firmwareVersion;
+    bool m_hasHwInfo = false;
+    uint32_t m_hwCpuid = 0;
     void setDeviceStatus(DeviceState state, const QString &version = {});
     void refreshConfigList(const QFileInfo &selectedFile);
     void showTransferResult(QPushButton *button, bool success);

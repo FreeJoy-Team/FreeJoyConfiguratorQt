@@ -12,7 +12,7 @@ namespace ReportConverter
 //    }
 }
 
-int ReportConverter::paramReport(uint8_t *paramsBuf)
+int ReportConverter::paramReport(const uint8_t *paramsBuf)
 {
     if (paramsBuf != nullptr) {
         if (paramsBuf[1] == 0) {

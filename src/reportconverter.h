@@ -8,7 +8,7 @@
 
 namespace ReportConverter
 {
-    int paramReport(uint8_t *paramsBuffer);
+    int paramReport(const uint8_t *paramsBuffer);
     void resetReport();
 
     void getConfigFromDevice(uint8_t *hidBuffer, dev_config_t &config);
