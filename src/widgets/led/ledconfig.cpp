@@ -1,3 +1,4 @@
+#include "help.h"
 #include "ledconfig.h"
 #include "ui_ledconfig.h"
 
@@ -16,6 +17,18 @@ LedConfig::LedConfig(QWidget *parent)
     , m_ledsRgb(new LedRGBConfig(this))
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Pwm, {ui->text_PA8, ui->text_PB0, ui->text_PB1, ui->text_PB4, ui->spinBox_LedPA8,
+                              ui->spinBox_LedPB0, ui->spinBox_LedPB1, ui->spinBox_LedPB4});
+    Help::attach(Topic::PwmAxis, {ui->checkBox_connectedPA8, ui->checkBox_connectedPB0,
+                              ui->checkBox_connectedPB1, ui->checkBox_connectedPB4, ui->comboBox_axisConPA8,
+                              ui->comboBox_axisConPB0, ui->comboBox_axisConPB1, ui->comboBox_axisConPB4});
+    Help::attach(Topic::Mono, {ui->groupBox_2, ui->text_inputNumber, ui->text_function});
+    Help::attach(Topic::Host, {ui->text_number, ui->text_source});
+    Help::attach(Topic::Blink, {ui->label, ui->text_timer1, ui->text_timer2, ui->text_timer3, ui->text_timer4,
+                              ui->spinBox_Timer1, ui->spinBox_Timer2, ui->spinBox_Timer3, ui->spinBox_Timer4});
+    Help::attach(Topic::Strip, {ui->groupBox_3});
+
     ui->layoutV_LED->setAlignment(Qt::AlignTop);
 
     // LEDs spawn and hide

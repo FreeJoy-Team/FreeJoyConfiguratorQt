@@ -1,3 +1,4 @@
+#include "help.h"
 #include "encoders.h"
 #include "ui_encoders.h"
 
@@ -6,6 +7,10 @@ Encoders::Encoders(int encodersNumber, QWidget *parent)
     , ui(new Ui::Encoders)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Slow, {ui->label_EncoderIndex, ui->label_ButtonNumberA, ui->label_ButtonNumberB});
+    Help::choices(ui->comboBox_EncoderType, {Topic::Rate, Topic::Rate, Topic::Rate});
+
     m_input_A = 0;
     m_input_B = 0;
     m_notDefined = tr("Not defined");

@@ -1,3 +1,4 @@
+#include "help.h"
 #include "buttonphysical.h"
 #include "ui_buttonphysical.h"
 
@@ -38,6 +39,9 @@ ButtonPhysical::ButtonPhysical(int buttonNumber, QWidget *parent)
     , ui(new Ui::ButtonPhysical)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Physical, {ui->label_PhysicalButton});
+
     m_currentState = false;
     m_buttonIndex = buttonNumber;
     ui->label_PhysicalButton->setNum(m_buttonIndex + 1);

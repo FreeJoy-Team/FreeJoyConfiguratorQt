@@ -2,9 +2,9 @@
 #define LEDRGBCONFIG_H
 
 #include "common_types.h"
-#include <QWidget>
 #include "ledrgb.h"
 #include "colorpicker.h"
+#include <QTimer>
 
 namespace Ui {
 class LedRGBConfig;
@@ -20,32 +20,33 @@ public:
 
     void readFromConfig();
     void writeToConfig(dev_config_t &config) const;
-
     void retranslateUi();
 
 signals:
     void settingsChanged();
 
 public slots:
-    void itemClicked(QListWidgetItem *item);
-    void setColorToSelectedItems(const QColor &color);
     void updateLedsButtonState();
 
-private slots:
-    void on_radioButton_staticColor_clicked(bool checked);
-    void on_radioButton_rainbow_clicked(bool checked);
-    void on_radioButton_simHub_clicked(bool checked);
-    void on_radioButton_flow_clicked(bool checked);
-
-    void on_spinBox_ledsCount_valueChanged(int value);
-
-    void contextMenu(const QPoint &pos);
+protected:
+    void showEvent(QShowEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
+    void changeEvent(QEvent *event) override;
 
 private:
-    Ui::LedRGBConfig *ui;
+    int effect() const;
+    void updateEffect();
+    void updatePreview();
+    void resizeStrip(int count);
+    void contextMenu(const QPoint &pos);
+    void setColorToSelectedItems(const QColor &color);
+    void syncPicker();
 
-    QList<LedRGB *> m_rgbPtrList;
+    Ui::LedRGBConfig *ui;
+    LedStrip m_leds;
+    LedStripDelegate m_delegate;
+    QTimer m_timer;
     ColorPicker m_colorPicker;
 };
 
-#endif // LEDRGBCONFIG_H
+#endif

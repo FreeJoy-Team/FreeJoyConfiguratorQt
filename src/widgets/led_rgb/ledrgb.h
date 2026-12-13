@@ -1,58 +1,40 @@
-
 #ifndef LEDRGB_H
 #define LEDRGB_H
 
+#include "common_defines.h"
+#include <QStyledItemDelegate>
+#include <array>
 
-#include <QObject>
-#include <QListWidgetItem>
-
-
-class LedRGB : public QObject
+struct LedRGB
 {
-    Q_OBJECT
-public:
-    explicit LedRGB(QObject *parent = nullptr);
-    ~LedRGB();
-
-    QListWidgetItem *item() const; //?
-    bool isSelected() const;
-
-    QColor color() const;
-    void setColor(const QColor &color);
-
-    QIcon icon() const;
-    void setIcon(const QIcon &icon, const QColor &color);
-
-    QString text() const;
-    void setText(const QString &text);
-
-    void setButtonNumber(int num);
-    int buttonNumber() const;
-
-    void setButtonInverted(bool inverted);
-    int buttonInverted() const;
-
-    void setButtonState(bool state);
-
-signals:
-    //void ledSelected();
-
-private:
-    int m_number;
-    bool m_buttonInverted;
-    bool m_buttonState;
-
-    QColor m_color;
-    void updateLedColor();
-
-    //QScopedPointer<QListWidgetItem> m_item;
-    QListWidgetItem *m_item;
-
-    // optimization
-    static QIcon baseIcon();
-
-    static const QString m_buttonOffPixPath;
-    static const QString m_buttonOnPixPath;
+    QColor color = Qt::black;
+    int button = 0;
+    bool inverted = false;
+    bool pressed = false;
 };
 
-#endif // LEDRGB_H
+using LedStrip = std::array<LedRGB, NUM_RGB_LEDS>;
+
+class LedStripDelegate final : public QStyledItemDelegate
+{
+public:
+    LedStripDelegate(const LedStrip &leds, QObject *parent);
+
+    QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override;
+    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override;
+
+    void setPreview(int effect, int brightness, int count);
+    void advanceFrame();
+    void resetFlow();
+
+private:
+    const LedStrip &m_leds;
+    int m_effect = -1;
+    int m_count = 0;
+    int m_brightness = 0;
+    int m_frame = 0;
+    int m_stepsPerColor = 0;
+    QColor rainbowColor(int row) const;
+};
+
+#endif

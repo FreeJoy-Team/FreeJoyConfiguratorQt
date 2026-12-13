@@ -14,14 +14,6 @@ public:
     explicit ColorValueSlider(Qt::Orientation orientation, QWidget *parent = nullptr);
 
     void setCurrentColor(const QColor &color);
-    QColor currentColor() const;
-
-    void setFirstColor(const QColor &color); // rename
-    QColor firstColor() const;
-
-signals:
-    void firstColorChanged(const QColor &color);
-    void currentColorChanged(const QColor &color);
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -33,9 +25,8 @@ protected:
     void wheelEvent(QWheelEvent *event) override;
 
 private:
+    void moveTo(const QPointF &point);
     QLinearGradient m_gradient;
-    QColor m_currentColor;
-    QColor m_firstColor;
     bool m_mouseInside;
 };
 

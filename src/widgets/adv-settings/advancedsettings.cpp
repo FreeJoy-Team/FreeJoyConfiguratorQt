@@ -1,3 +1,4 @@
+#include "help.h"
 #include "advancedsettings.h"
 #include "ui_advancedsettings.h"
 
@@ -21,11 +22,31 @@ AdvancedSettings::AdvancedSettings(QWidget *parent)
     , ui(new Ui::AdvancedSettings)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::UsbName, {ui->text_DeviceUSBName, ui->lineEdit_DeviceUSBName});
+    Help::attach(Topic::UsbPeriod, {ui->text_USBExchangePeriod, ui->spinBox_USBExchangePeriod});
+    Help::attach(Topic::UsbId, {ui->text_VID, ui->text_PID, ui->lineEdit_VID, ui->lineEdit_PID});
+    Help::attach(Topic::RemoveName, {ui->text_removeName, ui->pushButton_removeName});
+    Help::attach(Topic::Language, {ui->pushButton_LangEnglish, ui->pushButton_LangRussian,
+                              ui->pushButton_LangSChinese, ui->pushButton_LangDeutsch});
+    Help::attach(Topic::Restart, {ui->pushButton_RestartApp});
+    Help::attach(Topic::Theme, {ui->text_Theme, ui->widget_StyleSwitch});
+    Help::attach(Topic::Font, {ui->text_FontSize, ui->spinBox_FontSize});
+    Help::attach(Topic::About, {ui->pushButton_About});
 
     m_flasher = new Flasher(this);
     ui->layoutH_Flasher->addWidget(m_flasher);
 
     ui->spinBox_FontSize->setValue(QApplication::font().pointSize());
+
+    const auto toolTipsKey = QStringLiteral("OtherSettings/ShowToolTips");
+    const bool showToolTips = gEnv.pAppSettings->value(toolTipsKey, true).toBool();
+    ui->checkBox_ShowToolTips->setChecked(showToolTips);
+    Help::setToolTipsEnabled(showToolTips);
+    connect(ui->checkBox_ShowToolTips, &QCheckBox::toggled, this, [toolTipsKey](bool enabled) {
+        Help::setToolTipsEnabled(enabled);
+        gEnv.pAppSettings->setValue(toolTipsKey, enabled);
+    });
 
     gEnv.pAppSettings->beginGroup("StyleSettings");
     QString style = gEnv.pAppSettings->value("StyleSheet", "dark").toString();

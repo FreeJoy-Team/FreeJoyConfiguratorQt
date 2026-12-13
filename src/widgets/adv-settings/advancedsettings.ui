@@ -502,6 +502,16 @@
        </widget>
       </item>
       <item colspan="2" row="2" column="0">
+       <widget class="QCheckBox" name="checkBox_ShowToolTips">
+        <property name="text">
+         <string>Show tooltips</string>
+        </property>
+        <property name="checked">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item colspan="2" row="3" column="0">
        <widget class="QPushButton" name="pushButton_About">
         <property name="text">
          <string>About</string>

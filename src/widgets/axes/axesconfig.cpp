@@ -1,3 +1,4 @@
+#include "help.h"
 #include "axesconfig.h"
 #include "ui_axesconfig.h"
 #include <QCheckBox>
@@ -9,6 +10,9 @@ AxesConfig::AxesConfig(QWidget *parent)
     , ui(new Ui::AxesConfig)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::HideAxis, {ui->label});
+
     m_a2bButtonsCount = 0;
 
     ui->layoutV_Axes->setAlignment(Qt::AlignTop);
@@ -21,6 +25,7 @@ AxesConfig::AxesConfig(QWidget *parent)
                 this, SLOT(a2bCountCalc(int, int)));
         // added hidden axes checkboxes
         QCheckBox *chb = new QCheckBox(axesList()[i].guiName, this);
+        Help::attach(Topic::HideAxis, {chb});
         ui->layoutH_HiddenAxes->addWidget(chb);
         chb->setProperty("index", i);
         m_hideChBoxes.append(chb);

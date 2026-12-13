@@ -1,3 +1,4 @@
+#include "help.h"
 #include <QThread>
 #include <QTimer>
 #include <QSettings>
@@ -50,6 +51,18 @@ MainWindow::MainWindow(QWidget *parent)
     timer.start();
 
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Device, {ui->comboBox_HidDeviceList});
+    Help::attach(Topic::Read, {ui->pushButton_ReadConfig});
+    Help::attach(Topic::Write, {ui->pushButton_WriteConfig});
+    Help::attach(Topic::Profile, {ui->comboBox_Configs, ui->profileTitle});
+    Help::attach(Topic::Folder, {ui->toolButton_ConfigsDir});
+    Help::attach(Topic::Open, {ui->pushButton_LoadFromFile});
+    Help::attach(Topic::Save, {ui->pushButton_SaveToFile});
+    Help::attach(Topic::Clear, {ui->pushButton_ResetAllPins});
+    Help::attach(Topic::Debug, {ui->pushButton_ShowDebug});
+    Help::attach(Topic::Wiki, {ui->pushButton_Wiki});
+
     m_windowBar = new WindowBar(this);
     setMenuWidget(m_windowBar);
     translateDialogs();

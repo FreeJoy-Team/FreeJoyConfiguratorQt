@@ -243,5 +243,4 @@ QFrame#curveProfiles { background: @surface; border: 1px solid @line; border-rad
     border: 1px solid @line; border-radius: 6px; padding: 3px;
 }
 #LedConfig #LED #frame { border: none; }
-#LedConfig #listWidget_leds { border: 1px solid @line; border-radius: 6px; }
-#LedConfig #listWidget_leds:disabled { background: palette(window); }
+#LedConfig #listWidget_leds { background: palette(window); border: 1px solid @line; border-radius: 6px; padding: 5px; }

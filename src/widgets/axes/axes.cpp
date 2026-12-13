@@ -1,3 +1,4 @@
+#include "help.h"
 #include "axes.h"
 #include "ui_axes.h"
 #include <QTimer>
@@ -26,6 +27,27 @@ Axes::Axes(int axisNumber, QWidget *parent)
     , ui(new Ui::Axes)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Source, {ui->text_axisSource});
+    Help::attach(Topic::Output, {ui->checkBox_Output});
+    Help::attach(Topic::Reverse, {ui->checkBox_Inverted});
+    Help::attach(Topic::Calibrate, {ui->pushButton_StartCalib});
+    Help::attach(Topic::Endpoints, {ui->text_minimum, ui->spinBox_CalibMin, ui->text_maximum,
+                              ui->spinBox_CalibMax});
+    Help::attach(Topic::Center, {ui->checkBox_Center, ui->spinBox_CalibCenter});
+    Help::attach(Topic::SetCenter, {ui->pushButton_SetCenter});
+    Help::attach(Topic::ResetCal, {ui->pushButton_ResetCalib});
+    Help::attach(Topic::Monitor, {ui->label, ui->label_2, ui->progressBar_Raw, ui->progressBar_Out});
+    Help::attach(Topic::Zones, {ui->label_3, ui->spinBox_A2bCount, ui->widget_A2bSlider});
+    Help::attach(Topic::Extended, {ui->checkBox_ShowExtend});
+    Help::options(ui->comboBox_AxisSource1, [this](int row) {
+        const auto source = m_mainSource_enumIndex.value(row);
+        const auto topic = source == Encoder ? Topic::EncoderAxis : source == I2C ? Topic::Address : Topic::Source;
+        auto content = Help::describe(topic);
+        if (row > 0)
+            content.title = ui->comboBox_AxisSource1->itemText(row);
+        return content;
+    });
 
     m_a2bButtonsCount = 0;
     m_lastA2bCount = 1;

@@ -212,6 +212,10 @@
         <translation></translation>
     </message>
     <message>
+        <source>Show tooltips</source>
+        <translation>Показывать подсказки</translation>
+    </message>
+    <message>
         <source>Theme</source>
         <translation>Тема</translation>
     </message>
@@ -1299,7 +1303,7 @@
     <message>
         <location filename="widgets/pins/currentconfig.ui" line="76"/>
         <source>Columns of buttons:</source>
-        <translation>Колонн кнопок:</translation>
+        <translation>Столбцов кнопок:</translation>
     </message>
     <message>
         <location filename="widgets/pins/currentconfig.ui" line="66"/>
@@ -2282,7 +2286,7 @@ g</source>
     <message>
         <location filename="widgets/pins/pincombobox.h" line="164"/>
         <source>Button Column</source>
-        <translation>Колонна кнопок</translation>
+        <translation>Столбец кнопок</translation>
     </message>
     <message>
         <location filename="widgets/pins/pincombobox.h" line="169"/>
@@ -2332,12 +2336,12 @@ g</source>
     <message>
         <location filename="widgets/pins/pincombobox.h" line="234"/>
         <source>LED Row</source>
-        <translation>Светодиодная строка</translation>
+        <translation>Строка светодиодов</translation>
     </message>
     <message>
         <location filename="widgets/pins/pincombobox.h" line="239"/>
         <source>LED Column</source>
-        <translation>Светодиодная колонна</translation>
+        <translation>Столбец светодиодов</translation>
     </message>
     <message>
         <location filename="widgets/pins/pincombobox.h" line="244"/>
@@ -2456,7 +2460,7 @@ g</source>
     </message>
     <message>
         <source>Columns of buttons:</source>
-        <translation type="vanished">Колонн кнопок:</translation>
+        <translation type="vanished">Столбцов кнопок:</translation>
     </message>
     <message>
         <source>Rows of buttons:</source>
@@ -2485,8 +2489,8 @@ g</source>
     </message>
     <message>
         <location filename="widgets/pins/pintypehelper.ui" line="32"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:11pt;&quot;&gt;Brief information. &lt;/span&gt;&lt;span style=&quot; font-size:11pt; font-weight:700;&quot;&gt;Be sure&lt;/span&gt;&lt;span style=&quot; font-size:11pt;&quot;&gt; to read the &lt;/span&gt;&lt;span style=&quot; font-size:11pt; font-weight:700;&quot;&gt;Wiki&lt;/span&gt;&lt;span style=&quot; font-size:11pt;&quot;&gt; for details&lt;/span&gt;&lt;span style=&quot; font-size:11pt; font-weight:700;&quot;&gt;!!&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:11pt;&quot;&gt;Краткая информация. &lt;/span&gt;&lt;span style=&quot; font-size:11pt; font-weight:700;&quot;&gt;Обязательно&lt;/span&gt;&lt;span style=&quot; font-size:11pt;&quot;&gt; прочтите &lt;/span&gt;&lt;span style=&quot; font-size:11pt; font-weight:700;&quot;&gt;Wiki&lt;/span&gt;&lt;span style=&quot; font-size:11pt;&quot;&gt; для детальной информации&lt;/span&gt;&lt;span style=&quot; font-size:11pt; font-weight:700;&quot;&gt;!!&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <source>Hover over a group to highlight compatible pins. Open a pin list and hover over a function to preview its wiring.</source>
+        <translation>Наведите курсор на группу, чтобы подсветить подходящие пины. Для просмотра схемы откройте список у пина и наведите курсор на функцию.</translation>
     </message>
     <message>
         <location filename="widgets/pins/pintypehelper.ui" line="35"/>
@@ -2761,6 +2765,1636 @@ g</source>
     <message>
         <source>Close</source>
         <translation>Закрыть</translation>
+    </message>
+</context>
+<context>
+    <name>PinHelp</name>
+    <message>
+        <source>B6 supplies the sensor clock. Choose another pin for CS.</source>
+        <translation>B6 нужен для генератора тактового сигнала датчика. Выберите другой пин для CS.</translation>
+    </message>
+    <message>
+        <source>Signal lines only. Connect power separately.</source>
+        <translation>Показаны только сигналы. Питание подключите отдельно.</translation>
+    </message>
+    <message>
+        <source>FreeJoy has no function assigned to this pin.</source>
+        <translation>Контакту не назначена функция.</translation>
+    </message>
+    <message>
+        <source>Open the list and hover over a function to see its wiring before you select it.</source>
+        <translation>Откройте список и наведите курсор на функцию, чтобы увидеть схему до выбора.</translation>
+    </message>
+    <message>
+        <source>A button or switch is active when it connects the pin to ground (GND).</source>
+        <translation>Кнопка или тумблер срабатывает при замыкании контакта на землю (GND).</translation>
+    </message>
+    <message>
+        <source>In Button Config, press the button to find its physical number and assign a logical button.</source>
+        <translation>На вкладке «Кнопки» нажмите кнопку, чтобы узнать её физический номер. Укажите его у нужной логической кнопки.</translation>
+    </message>
+    <message>
+        <source>A button or switch is active when it connects the pin to 3.3 V. Use the 3.3 V terminal, never 5 V.</source>
+        <translation>Кнопка или тумблер срабатывает при замыкании на плюс питания. Используйте контакт 3,3 В. Не подавайте 5 В.</translation>
+    </message>
+    <message>
+        <source>One row connects to several columns through separate buttons. Two rows and three columns give six buttons.</source>
+        <translation>К одной строке через разные кнопки подключают несколько столбцов. Две строки и три столбца дают шесть кнопок.</translation>
+    </message>
+    <message>
+        <source>Assign a column (COL) on another pin. Fit one diode per button with the band facing the row (ROW).</source>
+        <translation>Назначьте другому пину столбец (COL). У каждой кнопки поставьте диод полоской к строке (ROW).</translation>
+    </message>
+    <message>
+        <source>A column connects one button in each row. Each row and column pair identifies one physical button.</source>
+        <translation>Столбец объединяет по кнопке из каждой строки. Каждая пара «строка и столбец» задаёт одну физическую кнопку.</translation>
+    </message>
+    <message>
+        <source>Assign a row (ROW) on another pin. Point the diode band towards the row to prevent false presses.</source>
+        <translation>Назначьте другому пину строку (ROW). Чтобы избежать ложных нажатий, ставьте диоды полоской к строке.</translation>
+    </message>
+    <message>
+        <source>LATCH captures the state of all eight inputs at once. Connect to SH/LD on a 74HC165 or PAR/SER on a CD4021.</source>
+        <translation>LATCH одновременно фиксирует состояние восьми входов. Подключите к SH/LD у 74HC165 или к PAR/SER у CD4021.</translation>
+    </message>
+    <message>
+        <source>Also assign CLK and DATA. In Shift Registers, select the chip and set the button count.</source>
+        <translation>Назначьте также CLK и DATA. На вкладке «Регистры» выберите микросхему и укажите число кнопок.</translation>
+    </message>
+    <message>
+        <source>DATA reads the buttons in sequence. Connect to output QH on a 74HC165 or Q8 on a CD4021.</source>
+        <translation>По линии DATA контроллер по очереди читает состояния кнопок. Подключите её к выходу QH у 74HC165 или Q8 у CD4021.</translation>
+    </message>
+    <message>
+        <source>Use a separate DATA pin for each chain. Two registers in one chain provide 16 inputs.</source>
+        <translation>Для каждой цепочки нужен свой пин DATA. Два регистра в одной цепочке дают 16 входов.</translation>
+    </message>
+    <message>
+        <source>Each clock pulse shifts the next button state onto DATA. Connect to CLK on a 74HC165 or CLOCK on a CD4021.</source>
+        <translation>Каждый импульс CLK сдвигает на выход DATA состояние следующей кнопки. У CD4021 эта линия называется CLOCK.</translation>
+    </message>
+    <message>
+        <source>Several chains can share CLK. Assign LATCH and DATA as well, then open Shift Registers.</source>
+        <translation>Несколько цепочек могут использовать общий CLK. Назначьте LATCH и DATA, затем откройте «Регистры».</translation>
+    </message>
+    <message>
+        <source>Reads a voltage from 0 to 3.3 V as an axis position. Connect the middle terminal of a 10 kΩ potentiometer to this pin.</source>
+        <translation>Напряжение от 0 до 3,3 В задаёт положение оси. Подключите к этому пину средний вывод потенциометра на 10 кОм.</translation>
+    </message>
+    <message>
+        <source>In Axes Config, select this pin as the source and calibrate the full travel.</source>
+        <translation>На вкладке «Оси» выберите этот пин как источник и откалибруйте ось по всему ходу.</translation>
+    </message>
+    <message>
+        <source>A8 and A9 read the two signals of one fast encoder. For open-collector outputs, pull each line up to 3.3 V through 10 kΩ.</source>
+        <translation>A8 и A9 считывают два канала одного быстрого энкодера. Для выходов с открытым коллектором подтяните каждый к 3,3 В через 10 кОм.</translation>
+    </message>
+    <message>
+        <source>Assign both pins. In Axes Config, select encoder 0. This encoder works only as an axis.</source>
+        <translation>Назначьте оба пина. На вкладке «Оси» выберите энкодер № 0. Он работает только как источник оси.</translation>
+    </message>
+    <message>
+        <source>One indicator follows a logical button. Connect its anode (+) to the pin and its cathode (−) to GND through a resistor.</source>
+        <translation>Индикатор показывает состояние логической кнопки. Подключите анод (+) к пину, а катод (−) через резистор к GND.</translation>
+    </message>
+    <message>
+        <source>Choose R to limit the LED current. In LED/PWM, select the button that controls it.</source>
+        <translation>Подберите резистор R для ограничения тока. На вкладке «Светодиоды/ШИМ» выберите управляющую кнопку.</translation>
+    </message>
+    <message>
+        <source>A row supplies the anodes (+) of several LEDs. Each cathode (−) goes to a different column (COL).</source>
+        <translation>Строка объединяет аноды (+) нескольких светодиодов. Каждый катод (−) идёт к отдельному столбцу (COL).</translation>
+    </message>
+    <message>
+        <source>Use a resistor per column. Keep the total row current within 20 mA.</source>
+        <translation>Установите резистор на каждый столбец. Суммарный ток строки не должен превышать 20 мА.</translation>
+    </message>
+    <message>
+        <source>A column connects the cathodes (−) of LEDs from different rows. Connect the anodes (+) to row pins (ROW).</source>
+        <translation>Столбец объединяет катоды (−) светодиодов из разных строк. Подключите аноды (+) к выводам строк (ROW).</translation>
+    </message>
+    <message>
+        <source>Controls LED brightness by varying the pulse width. A8, B0, B1 and B4 support PWM. A8 is unavailable with SPI.</source>
+        <translation>Яркость меняется за счёт длительности импульсов. ШИМ доступна на A8, B0, B1 и B4. При работе SPI пин A8 для ШИМ недоступен.</translation>
+    </message>
+    <message>
+        <source>Set brightness in LED/PWM. Use a current-limiting resistor for an indicator or a driver for power LEDs.</source>
+        <translation>Задайте яркость в «Светодиоды/ШИМ». Для индикатора нужен ограничительный резистор, для мощных светодиодов — драйвер.</translation>
+    </message>
+    <message>
+        <source>A10 sends colors to a WS2812B strip. Connect DIN on the first LED. Its DOUT feeds the next DIN.</source>
+        <translation>A10 передаёт цвета ленте WS2812B. Подключите DIN первого светодиода. Его DOUT соедините с DIN следующего.</translation>
+    </message>
+    <message>
+        <source>Set the count and effect in LED/PWM. A10 needs A8 free of PWM and fast encoder functions.</source>
+        <translation>Задайте число светодиодов и эффект в «Светодиоды/ШИМ». Для работы A10 отключите ШИМ и быстрый энкодер на A8.</translation>
+    </message>
+    <message>
+        <source>A10 controls a chain of PL9823 LEDs. Connect A10 to the first DIN, then each DOUT to the next DIN.</source>
+        <translation>A10 управляет цепочкой PL9823. Подключите A10 к первому DIN, затем каждый DOUT к DIN следующего светодиода.</translation>
+    </message>
+    <message>
+        <source>B10 supplies the shared I²C clock for AS5600 sensors and ADS1115 converters. B11 carries the data.</source>
+        <translation>B10 задаёт общий такт шины I²C для датчика AS5600 и АЦП ADS1115. Данные идут по B11.</translation>
+    </message>
+    <message>
+        <source>Assigning one line also assigns the other. In Axes Config, choose the I²C device and channel.</source>
+        <translation>Вторая линия назначится автоматически. На вкладке «Оси» выберите устройство I²C и канал.</translation>
+    </message>
+    <message>
+        <source>B11 exchanges data with I²C devices. Connect all SDA pins together and all SCL pins to B10.</source>
+        <translation>B11 передаёт и принимает данные I²C. Соедините все SDA с B11, а все SCL с B10.</translation>
+    </message>
+    <message>
+        <source>Each device needs a unique address. Use one AS5600 and up to four ADS1115 modules with different ADDR settings.</source>
+        <translation>Адреса должны различаться. Можно подключить один AS5600 и до четырёх ADS1115 с разными настройками ADDR.</translation>
+    </message>
+    <message>
+        <source>A9 sends joystick data to a Bluetooth adapter. With FreeJoyBluetooth on an ESP32-C3, connect TX to GPIO20 (RX).</source>
+        <translation>A9 передаёт данные джойстика Bluetooth-адаптеру. Для ESP32-C3 с прошивкой FreeJoyBluetooth соедините TX с GPIO20 (RX).</translation>
+    </message>
+    <message>
+        <source>Connect both grounds. Use USB to change the FreeJoy configuration.</source>
+        <translation>Соедините GND обеих плат. Для изменения конфигурации FreeJoy используйте USB.</translation>
+    </message>
+    <message>
+        <source>Selects one TLE5010 or TLE5011 angle sensor. Each needs its own CS. B3, B5 and the B6 clock are shared.</source>
+        <translation>Выбирает один датчик угла TLE5010 или TLE5011. Каждому нужен свой CS. Линии B3, B5 и генератор B6 общие.</translation>
+    </message>
+    <message>
+        <source>Pull the shared DATA line up to 3.3 V with one 1 kΩ resistor. Select the sensor in Axes Config.</source>
+        <translation>Подтяните общую линию DATA к 3,3 В одним резистором 1 кОм. Выберите датчик на вкладке «Оси».</translation>
+    </message>
+    <message>
+        <source>Selects one TLE5012B angle sensor. B3 carries the clock. B5 sends commands and reads the measured angle.</source>
+        <translation>Выбирает один датчик угла TLE5012B. По B3 идёт тактовый сигнал, по B5 — команды и показания угла.</translation>
+    </message>
+    <message>
+        <source>B6 supplies a 4 MHz clock to TLE5010 and TLE5011 sensors. It runs the sensor independently of the SPI clock on B3.</source>
+        <translation>B6 подаёт на TLE5010 и TLE5011 тактовый сигнал 4 МГц. Он нужен для работы самого датчика. Линия B3 задаёт такт обмена по SPI.</translation>
+    </message>
+    <message>
+        <source>Connect CLK/GEN on all TLE5011 modules to B6. Give each sensor a separate CS pin.</source>
+        <translation>Соедините CLK/GEN всех модулей TLE5011 с B6. Каждому датчику назначьте отдельный CS.</translation>
+    </message>
+    <message>
+        <source>Selects a single-channel external ADC. Its digital output goes to B4. The MCP3201 has no DIN input.</source>
+        <translation>Выбирает одноканальный внешний АЦП. Данные идут с DOUT на B4. У MCP3201 нет входа DIN.</translation>
+    </message>
+    <message>
+        <source>Connect the analog signal to the converter. Select this CS pin as the axis source in Axes Config.</source>
+        <translation>Подайте аналоговый сигнал на АЦП. На вкладке «Оси» выберите пин CS как источник оси.</translation>
+    </message>
+    <message>
+        <source>Selects an external ADC for two analog inputs. Both channels share this CS pin.</source>
+        <translation>Выбирает внешний АЦП на два аналоговых входа. У обоих каналов общий CS.</translation>
+    </message>
+    <message>
+        <source>In Axes Config, select the CS pin and the converter channel wired to your sensor.</source>
+        <translation>На вкладке «Оси» выберите пин CS и тот канал АЦП, к которому подключён датчик.</translation>
+    </message>
+    <message>
+        <source>Selects a four-channel external ADC. It can read four potentiometers over one SPI bus.</source>
+        <translation>Выбирает четырёхканальный внешний АЦП. С ним одна шина SPI позволяет опрашивать четыре потенциометра.</translation>
+    </message>
+    <message>
+        <source>Selects an eight-channel external ADC. Place it close to the analog sensors to shorten their signal wires.</source>
+        <translation>Выбирает восьмиканальный внешний АЦП. Разместите его рядом с датчиками, чтобы сократить длину аналоговых проводов.</translation>
+    </message>
+    <message>
+        <source>Selects one MLX90393 magnetic sensor in SPI mode. It measures the magnetic field along X, Y and Z.</source>
+        <translation>Выбирает один магнитный датчик MLX90393 в режиме SPI. Он измеряет поле по трём направлениям X, Y и Z.</translation>
+    </message>
+    <message>
+        <source>In Axes Config, choose this CS pin and the measurement channel for each axis.</source>
+        <translation>Для каждой оси на вкладке «Оси» выберите этот пин CS и нужный канал измерения.</translation>
+    </message>
+    <message>
+        <source>Selects one MLX90363 magnetic position sensor. B5 sends commands and B4 receives measurements.</source>
+        <translation>Выбирает один магнитный датчик положения MLX90363. По B5 идут команды, по B4 возвращаются показания.</translation>
+    </message>
+    <message>
+        <source>Give each sensor its own CS. Select this pin as the source in Axes Config.</source>
+        <translation>Каждому датчику назначьте отдельный CS. Выберите этот пин как источник на вкладке «Оси».</translation>
+    </message>
+    <message>
+        <source>Selects an AS5048A angle sensor. It reads the rotation of a magnet over SPI. Connect CS to CSn on the sensor.</source>
+        <translation>Выбирает датчик угла AS5048A. Он передаёт угол поворота магнита по SPI. Соедините этот пин с CSn датчика.</translation>
+    </message>
+    <message>
+        <source>B3 sets the timing for SPI transfers. Connect it to SCK or CLK on each SPI device.</source>
+        <translation>B3 задаёт такт передачи данных по SPI. Соедините его с SCK или CLK каждого устройства SPI.</translation>
+    </message>
+    <message>
+        <source>Start by selecting a device-specific CS pin. FreeJoy assigns the shared SPI lines automatically.</source>
+        <translation>Сначала назначьте пин CS для нужной модели устройства. Общие линии SPI конфигуратор назначит автоматически.</translation>
+    </message>
+    <message>
+        <source>B4 receives measurements from an SPI device. Connect to MISO, SDO or DOUT on the module.</source>
+        <translation>B4 принимает показания по SPI. Подключите к нему выход MISO, SDO или DOUT модуля.</translation>
+    </message>
+    <message>
+        <source>TLE501x sensors use B5 for both directions. Leave B4 out of their data connection.</source>
+        <translation>У TLE501x данные идут в обе стороны по B5. Подключать их линию данных к B4 не нужно.</translation>
+    </message>
+    <message>
+        <source>B5 sends commands over SPI. Connect to MOSI, SDI or DIN on the module.</source>
+        <translation>B5 передаёт команды по SPI. Соедините его со входом MOSI, SDI или DIN модуля.</translation>
+    </message>
+    <message>
+        <source>For TLE501x sensors, use B5 for DATA. The MCP3201 needs no MOSI wire.</source>
+        <translation>Для TLE501x подключите DATA к B5. Для MCP3201 провод MOSI не нужен.</translation>
+    </message>
+</context>
+<context>
+    <name>FeatureHelp</name>
+    <message>
+        <source>Physical buttons</source>
+        <translation>Физические кнопки</translation>
+    </message>
+    <message>
+        <source>Each circle represents a switch, a register input or an axis zone.</source>
+        <translation>Каждый кружок соответствует контакту, входу регистра или зоне оси.</translation>
+    </message>
+    <message>
+        <source>Press a button on the controller. Enter the highlighted number in a logical row.</source>
+        <translation>Нажмите кнопку на контроллере. Впишите подсвеченный номер в строку логической кнопки.</translation>
+    </message>
+    <message>
+        <source>Logical buttons</source>
+        <translation>Логические кнопки</translation>
+    </message>
+    <message>
+        <source>Each row defines how one controller input behaves in the game.</source>
+        <translation>Каждая строка задаёт, как игра будет реагировать на действие с контроллером.</translation>
+    </message>
+    <message>
+        <source>Assign a physical number and a function. Write the settings and check which rows light up.</source>
+        <translation>Укажите физический номер и функцию. Запишите настройки и проверьте, какие строки загораются.</translation>
+    </message>
+    <message>
+        <source>Physical input</source>
+        <translation>Номер физической кнопки</translation>
+    </message>
+    <message>
+        <source>Connects this row to a numbered input. Zero clears the link.</source>
+        <translation>Связывает строку с физическим входом. Ноль убирает привязку.</translation>
+    </message>
+    <message>
+        <source>Use the same input in several rows to give one switch different actions.</source>
+        <translation>Чтобы один переключатель выполнял разные действия, укажите его номер в нескольких строках.</translation>
+    </message>
+    <message>
+        <source>Learn a button</source>
+        <translation>Автоназначение</translation>
+    </message>
+    <message>
+        <source>Fills in the input number when you press a physical button.</source>
+        <translation>Программа подставит номер входа по нажатию физической кнопки.</translation>
+    </message>
+    <message>
+        <source>Enable this option, click the physical number field in the desired row and press the button.</source>
+        <translation>Включите опцию, щёлкните по полю физического номера в нужной строке и нажмите кнопку на контроллере.</translation>
+    </message>
+    <message>
+        <source>Hide from the game</source>
+        <translation>Скрыть от игры</translation>
+    </message>
+    <message>
+        <source>Suppresses this logical button in the joystick report.</source>
+        <translation>Исключает эту логическую кнопку из отчёта джойстика.</translation>
+    </message>
+    <message>
+        <source>Use it for a modifier that should only control other functions.</source>
+        <translation>Удобно для модификатора, который нужен только для управления другими функциями.</translation>
+    </message>
+    <message>
+        <source>Invert input</source>
+        <translation>Инверсия входа</translation>
+    </message>
+    <message>
+        <source>Swaps the pressed and released states.</source>
+        <translation>Меняет местами состояния «нажато» и «отпущено».</translation>
+    </message>
+    <message>
+        <source>Enable this for a normally closed switch that looks pressed at rest.</source>
+        <translation>Включите для нормально замкнутого контакта, который в покое выглядит нажатым.</translation>
+    </message>
+    <message>
+        <source>Shift modifier</source>
+        <translation>Модификатор Shift</translation>
+    </message>
+    <message>
+        <source>A logical button activates an extra layer of assignments.</source>
+        <translation>Логическая кнопка включает дополнительный набор назначений.</translation>
+    </message>
+    <message>
+        <source>Enter its logical number here. Choose this Shift in the rows that should work on that layer.</source>
+        <translation>Укажите здесь её логический номер. Выберите этот Shift в строках, которые должны работать в таком режиме.</translation>
+    </message>
+    <message>
+        <source>Shift layer</source>
+        <translation>Режим Shift</translation>
+    </message>
+    <message>
+        <source>This row only works while its assigned modifier is active.</source>
+        <translation>Строка с модификатором действует, пока он активен.</translation>
+    </message>
+    <message>
+        <source>Give one input two rows, one with Shift 1 and one with a dash. The dash is the base action.</source>
+        <translation>Назначьте одному входу две строки, одну с Shift 1 и одну с прочерком. Прочерк задаёт основное действие.</translation>
+    </message>
+    <message>
+        <source>Delay timer</source>
+        <translation>Задержка срабатывания</translation>
+    </message>
+    <message>
+        <source>Waits before activating this logical button.</source>
+        <translation>Задаёт паузу перед активацией логической кнопки.</translation>
+    </message>
+    <message>
+        <source>Select a timer and set its duration below. A dash uses the default timing.</source>
+        <translation>Выберите таймер и задайте его длительность внизу. Прочерк оставляет штатное поведение.</translation>
+    </message>
+    <message>
+        <source>Press timer</source>
+        <translation>Длительность нажатия</translation>
+    </message>
+    <message>
+        <source>Sets how long the logical press lasts for a pulse action.</source>
+        <translation>Задаёт длительность импульса для функций с кратким нажатием.</translation>
+    </message>
+    <message>
+        <source>Try a longer pulse if a game misses brief switch changes.</source>
+        <translation>Увеличьте время, если игра пропускает короткие переключения.</translation>
+    </message>
+    <message>
+        <source>Shared button timers</source>
+        <translation>Общие таймеры кнопок</translation>
+    </message>
+    <message>
+        <source>Each of the three durations can be used for a delay or a press.</source>
+        <translation>Любой из трёх интервалов можно выбрать для задержки или длительности нажатия.</translation>
+    </message>
+    <message>
+        <source>Changing a timer affects every row that uses its number.</source>
+        <translation>Изменение таймера затронет все строки с его номером.</translation>
+    </message>
+    <message>
+        <source>Contact bounce</source>
+        <translation>Дребезг контактов</translation>
+    </message>
+    <message>
+        <source>Filters brief contact changes that can cause several presses instead of one.</source>
+        <translation>Фильтр отсекает быстрые изменения сигнала, из-за которых одно нажатие срабатывает несколько раз.</translation>
+    </message>
+    <message>
+        <source>Raise the time gradually if a single click registers twice. Too much can hide quick taps.</source>
+        <translation>При двойных срабатываниях понемногу увеличивайте время. Слишком большое значение скроет быстрые нажатия.</translation>
+    </message>
+    <message>
+        <source>Axis button debounce</source>
+        <translation>Фильтр кнопок от осей</translation>
+    </message>
+    <message>
+        <source>Filters short crossings of the boundary between two axis zones.</source>
+        <translation>Отсекает краткие переходы через границу между зонами оси.</translation>
+    </message>
+    <message>
+        <source>Increase the time if a stationary lever repeatedly triggers a button.</source>
+        <translation>Увеличьте время, если неподвижный рычаг у границы вызывает повторные нажатия.</translation>
+    </message>
+    <message>
+        <source>Encoder press time</source>
+        <translation>Нажатие от энкодера</translation>
+    </message>
+    <message>
+        <source>Defines the length of the button pulse generated by turning a slow encoder.</source>
+        <translation>Задаёт длительность импульса кнопки при повороте медленного энкодера.</translation>
+    </message>
+    <message>
+        <source>Increase it for missed presses. Reduce it if fast clicks merge.</source>
+        <translation>Увеличьте время при пропусках. Уменьшите, если при быстром вращении нажатия сливаются.</translation>
+    </message>
+    <message>
+        <source>Polling interval</source>
+        <translation>Интервал опроса</translation>
+    </message>
+    <message>
+        <source>Sets the time between input scans. Smaller intervals leave less time for other inputs.</source>
+        <translation>Задаёт паузу между опросами входов. Частый опрос оставляет меньше времени для остальных входов.</translation>
+    </message>
+    <message>
+        <source>Keep the defaults first. If the encoder skips steps, test one interval change at a time.</source>
+        <translation>Начните со штатных значений. Если энкодер пропускает шаги, меняйте по одному интервалу за раз.</translation>
+    </message>
+    <message>
+        <source>Button function</source>
+        <translation>Функция кнопки</translation>
+    </message>
+    <message>
+        <source>Converts physical input into a hold, toggle, pulse or special action.</source>
+        <translation>Определяет реакцию на входной сигнал, например удержание, переключение или импульс.</translation>
+    </message>
+    <message>
+        <source>Hover over the options to compare them before selecting one.</source>
+        <translation>Откройте список и наведите курсор на вариант, чтобы узнать, как он работает.</translation>
+    </message>
+    <message>
+        <source>Momentary button</source>
+        <translation>Обычная кнопка</translation>
+    </message>
+    <message>
+        <source>The logical button follows the physical contact with the default timers.</source>
+        <translation>При штатных таймерах логическая кнопка повторяет состояние физической.</translation>
+    </message>
+    <message>
+        <source>Use for actions that should last while the button is held, such as push-to-talk.</source>
+        <translation>Подходит для действий с удержанием, например передачи голоса в игре.</translation>
+    </message>
+    <message>
+        <source>Toggle</source>
+        <translation>Кнопка с фиксацией</translation>
+    </message>
+    <message>
+        <source>One press turns the action on. The next press turns it off.</source>
+        <translation>Первое нажатие включает действие, второе выключает.</translation>
+    </message>
+    <message>
+        <source>Use a spring-loaded button to control a latched function such as lights.</source>
+        <translation>Так обычной кнопкой без фиксации можно включать и выключать свет.</translation>
+    </message>
+    <message>
+        <source>Pulse on both edges</source>
+        <translation>Импульс при каждом переключении</translation>
+    </message>
+    <message>
+        <source>Generates a short press when a switch closes and another when it opens.</source>
+        <translation>Замыкание и размыкание тумблера дают по одному короткому нажатию.</translation>
+    </message>
+    <message>
+        <source>Use when the game has one toggle command for both positions.</source>
+        <translation>Подходит, если в игре одна команда переключает оба состояния.</translation>
+    </message>
+    <message>
+        <source>Pulse on closing</source>
+        <translation>Импульс при замыкании</translation>
+    </message>
+    <message>
+        <source>Generates a single press when a switch closes.</source>
+        <translation>При замыкании тумблера возникает одно нажатие.</translation>
+    </message>
+    <message>
+        <source>For separate on and off commands, assign the same input to a second row with OFF.</source>
+        <translation>Если в игре есть отдельная команда выключения, назначьте тот же вход второй строке с OFF.</translation>
+    </message>
+    <message>
+        <source>Pulse on opening</source>
+        <translation>Импульс при размыкании</translation>
+    </message>
+    <message>
+        <source>Generates a single press when a switch opens.</source>
+        <translation>При размыкании тумблера возникает одно нажатие.</translation>
+    </message>
+    <message>
+        <source>Pair this row with ON on the same input to send two distinct commands.</source>
+        <translation>Добавьте строку с ON на том же входе, чтобы отправлять две разные команды.</translation>
+    </message>
+    <message>
+        <source>Hat direction</source>
+        <translation>Направление хатки</translation>
+    </message>
+    <message>
+        <source>Sends one direction of a joystick hat. The POV number identifies the hat.</source>
+        <translation>Передаёт одно направление многопозиционного переключателя. Номер POV определяет хатку.</translation>
+    </message>
+    <message>
+        <source>Assign the other directions to separate inputs with the same POV number.</source>
+        <translation>Назначьте остальным направлениям отдельные входы с тем же номером POV.</translation>
+    </message>
+    <message>
+        <source>Hat push</source>
+        <translation>Центральная кнопка хатки</translation>
+    </message>
+    <message>
+        <source>Handles the centre contact of a hat that also clicks during directional movement.</source>
+        <translation>Обрабатывает центральный контакт хатки, который может замыкаться и при наклоне.</translation>
+    </message>
+    <message>
+        <source>Use the same POV number as the directions. Test a straight press and a tilt separately.</source>
+        <translation>Укажите тот же номер POV, что у направлений. Проверьте отдельно нажатие по центру и наклон.</translation>
+    </message>
+    <message>
+        <source>Encoder channels</source>
+        <translation>Каналы энкодера</translation>
+    </message>
+    <message>
+        <source>Two switch inputs form a rotary encoder. The signal order determines the direction.</source>
+        <translation>Два контакта образуют поворотный энкодер. Порядок сигналов задаёт направление вращения.</translation>
+    </message>
+    <message>
+        <source>Assign A and B to two logical rows. Check the pair in Encoders and assign the push switch separately.</source>
+        <translation>Назначьте A и B двум логическим строкам. Проверьте пару во вкладке энкодеров. Кнопку на валу назначьте отдельно.</translation>
+    </message>
+    <message>
+        <source>Exclusive group</source>
+        <translation>Взаимоисключающие кнопки</translation>
+    </message>
+    <message>
+        <source>Pressing one button keeps it active and releases the previous button in the same group.</source>
+        <translation>Нажатая кнопка остаётся активной и отпускает предыдущую кнопку той же группы.</translation>
+    </message>
+    <message>
+        <source>Give several inputs the same group number to select one mode at a time.</source>
+        <translation>Задайте нескольким входам один номер группы для выбора одного режима из нескольких.</translation>
+    </message>
+    <message>
+        <source>Cycle and hold</source>
+        <translation>Перебор с фиксацией</translation>
+    </message>
+    <message>
+        <source>Each press advances to the next logical button and keeps it active.</source>
+        <translation>Каждый раз включается следующая логическая кнопка. Она остаётся нажатой до нового переключения.</translation>
+    </message>
+    <message>
+        <source>Assign the same physical input and this function to each row in the sequence.</source>
+        <translation>Укажите одинаковый физический вход и эту функцию во всех строках последовательности.</translation>
+    </message>
+    <message>
+        <source>Cycle and pulse</source>
+        <translation>Перебор с импульсом</translation>
+    </message>
+    <message>
+        <source>Each press briefly activates the next logical button in the sequence.</source>
+        <translation>Каждое нажатие кратковременно включает следующую логическую кнопку по очереди.</translation>
+    </message>
+    <message>
+        <source>Use several rows with the same physical number to cycle through game commands.</source>
+        <translation>Задайте нескольким строкам один физический номер, чтобы по кругу выполнять команды игры.</translation>
+    </message>
+    <message>
+        <source>Axis source</source>
+        <translation>Источник оси</translation>
+    </message>
+    <message>
+        <source>Links a sensor to this game axis. Analog inputs use the signal pin, SPI sensors use CS.</source>
+        <translation>Связывает датчик с осью в игре. Для аналогового входа выбирают сигнальный пин, для SPI — пин CS.</translation>
+    </message>
+    <message>
+        <source>Missing a source? Assign its pin first, then select the channel in extended settings.</source>
+        <translation>Если источника нет, сначала назначьте пин. Канал выбирается в расширенных настройках.</translation>
+    </message>
+    <message>
+        <source>Encoder as an axis</source>
+        <translation>Ось от энкодера</translation>
+    </message>
+    <message>
+        <source>Turns rotation into axis movement.</source>
+        <translation>Преобразует поворот энкодера в перемещение оси.</translation>
+    </message>
+    <message>
+        <source>In extended settings use 0 for the fast encoder or 1–15 for a slow encoder.</source>
+        <translation>В расширенных настройках укажите 0 для быстрого энкодера или 1–15 для медленного.</translation>
+    </message>
+    <message>
+        <source>Hidden axes</source>
+        <translation>Скрытые оси</translation>
+    </message>
+    <message>
+        <source>Hides selected rows in the editor. Game output stays unchanged.</source>
+        <translation>Прячет выбранные строки в редакторе. Вывод в игру сохраняется.</translation>
+    </message>
+    <message>
+        <source>Clear the check mark to edit a hidden axis again.</source>
+        <translation>Снимите отметку, чтобы снова настроить скрытую ось.</translation>
+    </message>
+    <message>
+        <source>Axis output</source>
+        <translation>Вывод оси</translation>
+    </message>
+    <message>
+        <source>Reports this axis to the game.</source>
+        <translation>Передаёт значение оси в игру.</translation>
+    </message>
+    <message>
+        <source>Turn off unused axes. An axis can still trigger buttons with its output off.</source>
+        <translation>Отключите лишние оси. Кнопки от оси могут работать и при выключенном выводе.</translation>
+    </message>
+    <message>
+        <source>Reverse travel</source>
+        <translation>Инверсия оси</translation>
+    </message>
+    <message>
+        <source>Swaps the minimum and maximum of the output.</source>
+        <translation>Меняет местами минимум и максимум выходного сигнала.</translation>
+    </message>
+    <message>
+        <source>Use if moving the lever forward moves the game axis backwards.</source>
+        <translation>Включите, если при движении рычага вперёд ось в игре идёт назад.</translation>
+    </message>
+    <message>
+        <source>Calibration</source>
+        <translation>Калибровка</translation>
+    </message>
+    <message>
+        <source>Measures the travel of this axis. Write the source assignment to the controller first.</source>
+        <translation>Измеряет ход оси. Сначала запишите выбранный источник на контроллер.</translation>
+    </message>
+    <message>
+        <source>Start, move to both stops and stop calibration. Set the centre if needed and write the result.</source>
+        <translation>Запустите калибровку, дойдите до обоих упоров и остановите её. При необходимости задайте центр и запишите результат.</translation>
+    </message>
+    <message>
+        <source>Travel limits</source>
+        <translation>Границы хода</translation>
+    </message>
+    <message>
+        <source>These raw readings correspond to the ends of the game axis.</source>
+        <translation>Эти показания датчика соответствуют крайним положениям оси в игре.</translation>
+    </message>
+    <message>
+        <source>Check both stops against Raw. Move a limit inward slightly if full travel is hard to reach.</source>
+        <translation>Сверьте оба упора с показаниями датчика. Если край недостижим, слегка сдвиньте границу внутрь.</translation>
+    </message>
+    <message>
+        <source>Axis centre</source>
+        <translation>Центр оси</translation>
+    </message>
+    <message>
+        <source>A separate neutral point allows unequal travel on either side.</source>
+        <translation>Отдельная нейтральная точка позволяет учесть разный ход влево и вправо.</translation>
+    </message>
+    <message>
+        <source>Enable for a self-centring stick. Leave off for a throttle without a centre detent.</source>
+        <translation>Включите для ручки с возвратом в центр. Для рычага газа без центра оставьте выключенным.</translation>
+    </message>
+    <message>
+        <source>Capture centre</source>
+        <translation>Задать центр</translation>
+    </message>
+    <message>
+        <source>Uses the current raw reading as neutral and enables centring.</source>
+        <translation>Принимает текущее показание датчика за нейтраль и включает режим с центром.</translation>
+    </message>
+    <message>
+        <source>Release the stick, wait for it to settle and click once.</source>
+        <translation>Отпустите ручку, дождитесь остановки и нажмите один раз.</translation>
+    </message>
+    <message>
+        <source>Reset calibration</source>
+        <translation>Сброс калибровки</translation>
+    </message>
+    <message>
+        <source>Restores the full input range for this axis.</source>
+        <translation>Возвращает полный входной диапазон этой оси.</translation>
+    </message>
+    <message>
+        <source>Calibrate again after changing the sensor or mechanical stops.</source>
+        <translation>После замены датчика или изменения упоров выполните калибровку заново.</translation>
+    </message>
+    <message>
+        <source>Raw and output</source>
+        <translation>Вход и выход</translation>
+    </message>
+    <message>
+        <source>Raw shows the sensor reading. Out shows the processed axis value from the controller.</source>
+        <translation>Raw показывает сигнал датчика, Out — значение оси после обработки контроллером.</translation>
+    </message>
+    <message>
+        <source>Write the settings, then compare both bars while moving the lever.</source>
+        <translation>Запишите настройки и сравните обе шкалы при движении рычага.</translation>
+    </message>
+    <message>
+        <source>Buttons from an axis</source>
+        <translation>Кнопки от оси</translation>
+    </message>
+    <message>
+        <source>Each interval between handles acts as a physical button. An axis supports up to 12.</source>
+        <translation>Каждый участок между ползунками работает как физическая кнопка. На одной оси их может быть до 12.</translation>
+    </message>
+    <message>
+        <source>Set the count, drag the boundaries and assign the new inputs in Button Config.</source>
+        <translation>Задайте количество, передвиньте границы и назначьте новые входы в настройках кнопок.</translation>
+    </message>
+    <message>
+        <source>Extended settings</source>
+        <translation>Расширенные настройки</translation>
+    </message>
+    <message>
+        <source>Shows channel selection, filtering, axis mixing and button controls.</source>
+        <translation>Открывает выбор канала, фильтры, объединение осей и управление кнопками.</translation>
+    </message>
+    <message>
+        <source>Expand the row to fine-tune the axis. Collapsing keeps your values.</source>
+        <translation>Разверните строку для точной настройки. При сворачивании значения сохраняются.</translation>
+    </message>
+    <message>
+        <source>Channel or encoder</source>
+        <translation>Канал или энкодер</translation>
+    </message>
+    <message>
+        <source>Selects an input on a multi-channel sensor or the encoder number.</source>
+        <translation>Выбирает вход многоканального датчика или номер энкодера.</translation>
+    </message>
+    <message>
+        <source>Channels start at 0. For the second ADC input enter 1.</source>
+        <translation>Каналы нумеруются с нуля. Для второго входа АЦП укажите 1.</translation>
+    </message>
+    <message>
+        <source>I²C address</source>
+        <translation>Адрес I²C</translation>
+    </message>
+    <message>
+        <source>Selects an AS5600 or an ADS1115 on the shared bus.</source>
+        <translation>Выбирает AS5600 или ADS1115 на общей шине.</translation>
+    </message>
+    <message>
+        <source>For ADS1115 match ADDR to the suffix. GND = 00, VDD = 01, SDA = 10, SCL = 11.</source>
+        <translation>Для ADS1115 выберите суффикс по подключению ADDR. GND = 00, VDD = 01, SDA = 10, SCL = 11.</translation>
+    </message>
+    <message>
+        <source>Smoothing</source>
+        <translation>Сглаживание</translation>
+    </message>
+    <message>
+        <source>Higher levels suppress sensor noise but add lag.</source>
+        <translation>Высокий уровень лучше подавляет шум датчика, но увеличивает задержку.</translation>
+    </message>
+    <message>
+        <source>Start low and check fast movements. Use the lowest level that removes jitter.</source>
+        <translation>Начните с малого и проверьте быстрые движения. Оставьте минимальный уровень, который убирает дрожание.</translation>
+    </message>
+    <message>
+        <source>Deadband</source>
+        <translation>Мёртвая зона</translation>
+    </message>
+    <message>
+        <source>Ignores small changes around neutral. Dynamic mode moves this zone with the axis.</source>
+        <translation>Игнорирует малые отклонения около центра. В динамическом режиме зона перемещается вместе с осью.</translation>
+    </message>
+    <message>
+        <source>Increase just enough to keep the resting output steady.</source>
+        <translation>Увеличивайте, пока выход в покое не перестанет дрожать.</translation>
+    </message>
+    <message>
+        <source>Dynamic deadband</source>
+        <translation>Динамическая мёртвая зона</translation>
+    </message>
+    <message>
+        <source>Suppresses jitter even when the lever stops away from centre.</source>
+        <translation>Подавляет дрожание и при остановке рычага вдали от центра.</translation>
+    </message>
+    <message>
+        <source>Try this on a throttle. Adjust the deadband while watching Out.</source>
+        <translation>Попробуйте на рычаге газа. Подберите размер зоны по выходной шкале.</translation>
+    </message>
+    <message>
+        <source>Resolution</source>
+        <translation>Разрешение</translation>
+    </message>
+    <message>
+        <source>The number of bits determines how many distinct positions are available.</source>
+        <translation>Количество бит определяет число различимых положений оси.</translation>
+    </message>
+    <message>
+        <source>12 bits give 4096 levels. Extra bits cannot recover detail the sensor never measured.</source>
+        <translation>12 бит дают 4096 уровней. Увеличение разрядности не добавит точности самому датчику.</translation>
+    </message>
+    <message>
+        <source>Angle offset</source>
+        <translation>Угловое смещение</translation>
+    </message>
+    <message>
+        <source>Moves the wrap point of a rotary sensor out of the working range.</source>
+        <translation>Позволяет убрать переход через ноль углового датчика из рабочего диапазона.</translation>
+    </message>
+    <message>
+        <source>If Raw jumps from maximum to minimum, try 180°, write and retest before calibration.</source>
+        <translation>Если сигнал скачет с максимума на минимум, попробуйте 180°, запишите и проверьте до калибровки.</translation>
+    </message>
+    <message>
+        <source>Axis scale</source>
+        <translation>Масштаб оси</translation>
+    </message>
+    <message>
+        <source>Changes the output travel. 100% preserves the original scale.</source>
+        <translation>Меняет размах выходного сигнала. 100% сохраняет исходный масштаб.</translation>
+    </message>
+    <message>
+        <source>Try 50% for finer control. A larger value can reach the limit early.</source>
+        <translation>Попробуйте 50% для точного управления. При большом значении ось раньше достигнет границы.</translation>
+    </message>
+    <message>
+        <source>Combine axes</source>
+        <translation>Объединение осей</translation>
+    </message>
+    <message>
+        <source>A function combines this input with a second logical axis. None keeps it independent.</source>
+        <translation>Функция объединяет этот вход с другой логической осью. Без функции ось работает отдельно.</translation>
+    </message>
+    <message>
+        <source>Choose the operation, then select a different axis as the second source.</source>
+        <translation>Выберите операцию, затем укажите другую ось как второй источник.</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Сложение</translation>
+    </message>
+    <message>
+        <source>Both sources contribute in the same direction.</source>
+        <translation>Оба источника изменяют результат в одном направлении.</translation>
+    </message>
+    <message>
+        <source>Move the inputs together and check for early saturation at the end of travel.</source>
+        <translation>Переместите оба входа вместе и проверьте, не достигается ли предел слишком рано.</translation>
+    </message>
+    <message>
+        <source>Subtract</source>
+        <translation>Вычитание</translation>
+    </message>
+    <message>
+        <source>The two inputs act in opposite directions.</source>
+        <translation>Два входа действуют в противоположных направлениях.</translation>
+    </message>
+    <message>
+        <source>Enable centring to combine two pedals. Equal inputs then give neutral.</source>
+        <translation>Для объединения двух педалей включите центр. Тогда при равных значениях получится нейтраль.</translation>
+    </message>
+    <message>
+        <source>Copy axis</source>
+        <translation>Копирование оси</translation>
+    </message>
+    <message>
+        <source>The result follows the second logical axis.</source>
+        <translation>Результат повторяет вторую логическую ось.</translation>
+    </message>
+    <message>
+        <source>Select the axis to copy in the function axis field.</source>
+        <translation>В поле оси функции выберите ось, значение которой нужно повторить.</translation>
+    </message>
+    <message>
+        <source>Axis control button</source>
+        <translation>Кнопка управления осью</translation>
+    </message>
+    <message>
+        <source>Assigns a logical button to a control such as trim or centring.</source>
+        <translation>Назначает логическую кнопку для триммирования, центрирования и других действий.</translation>
+    </message>
+    <message>
+        <source>Enter the logical number and select its action. Zero leaves the slot unused.</source>
+        <translation>Введите логический номер и выберите действие. Ноль оставляет позицию свободной.</translation>
+    </message>
+    <message>
+        <source>Enable mixing</source>
+        <translation>Включение функции</translation>
+    </message>
+    <message>
+        <source>Applies the selected axis function while this logical button is active.</source>
+        <translation>Применяет выбранную операцию с осями, пока активна логическая кнопка.</translation>
+    </message>
+    <message>
+        <source>Set the function and second axis first.</source>
+        <translation>Сначала выберите функцию и вторую ось.</translation>
+    </message>
+    <message>
+        <source>Enable scaling</source>
+        <translation>Включение масштаба</translation>
+    </message>
+    <message>
+        <source>Applies the configured scale while the assigned button is active.</source>
+        <translation>Применяет заданный масштаб, пока назначенная кнопка активна.</translation>
+    </message>
+    <message>
+        <source>Set the scale below 100% for a precision mode.</source>
+        <translation>Для режима точного управления задайте масштаб меньше 100%.</translation>
+    </message>
+    <message>
+        <source>Re-centre with a button</source>
+        <translation>Центрирование кнопкой</translation>
+    </message>
+    <message>
+        <source>Takes the current position as the new centre during use.</source>
+        <translation>Принимает текущее положение за новый центр во время работы.</translation>
+    </message>
+    <message>
+        <source>Move to the desired neutral position and press the assigned button.</source>
+        <translation>Переместите ручку в желаемую нейтраль и нажмите назначенную кнопку.</translation>
+    </message>
+    <message>
+        <source>Reset trim</source>
+        <translation>Сброс триммера</translation>
+    </message>
+    <message>
+        <source>Clears the correction applied with the Up and Down buttons.</source>
+        <translation>Снимает поправку, введённую кнопками увеличения и уменьшения.</translation>
+    </message>
+    <message>
+        <source>Use the middle button slot for a quick return to the original setting.</source>
+        <translation>Для быстрого возврата к исходному значению используйте среднюю из трёх кнопок.</translation>
+    </message>
+    <message>
+        <source>Trim step</source>
+        <translation>Шаг триммера</translation>
+    </message>
+    <message>
+        <source>Up increases the axis value and Down decreases it. The divider sets the step size.</source>
+        <translation>Up увеличивает значение оси, Down уменьшает. Делитель задаёт величину шага.</translation>
+    </message>
+    <message>
+        <source>Use slots 1 and 3 for the pair. Increase the divider for smaller steps.</source>
+        <translation>Назначьте пару на кнопки 1 и 3. Для более мелких шагов увеличьте делитель.</translation>
+    </message>
+    <message>
+        <source>Response curve</source>
+        <translation>Кривая отклика</translation>
+    </message>
+    <message>
+        <source>Horizontal position is input travel. Height is the output sent at that position.</source>
+        <translation>По горизонтали отложен ход оси, по вертикали — выход при этом положении.</translation>
+    </message>
+    <message>
+        <source>Drag points vertically. Flatten the middle for finer control near neutral.</source>
+        <translation>Перетаскивайте точки вверх и вниз. Пологий участок в середине даст точнее управлять около центра.</translation>
+    </message>
+    <message>
+        <source>Select axes</source>
+        <translation>Выбор осей</translation>
+    </message>
+    <message>
+        <source>The graph edits the selected axes together.</source>
+        <translation>Изменения графика применяются ко всем выбранным осям.</translation>
+    </message>
+    <message>
+        <source>Click a thumbnail to edit one axis. Hold Ctrl or toggle Ctrl to add more.</source>
+        <translation>Щёлкните миниатюру для выбора оси. Удерживайте Ctrl или включите кнопку Ctrl, чтобы добавить другие.</translation>
+    </message>
+    <message>
+        <source>Apply a profile</source>
+        <translation>Применить профиль</translation>
+    </message>
+    <message>
+        <source>Clicking the preview copies its curve to the selected axes.</source>
+        <translation>Щелчок по миниатюре копирует кривую на выбранные оси.</translation>
+    </message>
+    <message>
+        <source>You can also drag a profile to another slot. Profiles are stored in the application.</source>
+        <translation>Профиль можно перетащить в другую ячейку. Профили хранятся в настройках программы.</translation>
+    </message>
+    <message>
+        <source>Save this curve</source>
+        <translation>Сохранить кривую</translation>
+    </message>
+    <message>
+        <source>Set replaces this profile with the current axis curve.</source>
+        <translation>Кнопка заменяет этот профиль текущей кривой оси.</translation>
+    </message>
+    <message>
+        <source>To apply an existing profile, click its graph instead.</source>
+        <translation>Чтобы применить готовый профиль, щёлкните по его графику.</translation>
+    </message>
+    <message>
+        <source>Restore profile</source>
+        <translation>Восстановить профиль</translation>
+    </message>
+    <message>
+        <source>Restores the factory shape of this slot and discards its saved curve.</source>
+        <translation>Возвращает исходную форму этой ячейки. Сохранённая в ней кривая будет заменена.</translation>
+    </message>
+    <message>
+        <source>Click the restored preview to apply it to the selected axes.</source>
+        <translation>Щёлкните по восстановленной миниатюре, чтобы применить её к выбранным осям.</translation>
+    </message>
+    <message>
+        <source>Shift register chain</source>
+        <translation>Цепочка регистров</translation>
+    </message>
+    <message>
+        <source>Each chip adds eight inputs. This row becomes available when LATCH, CLK and DATA are assigned.</source>
+        <translation>Каждая микросхема даёт восемь входов. Строка доступна после назначения LATCH, CLK и DATA.</translation>
+    </message>
+    <message>
+        <source>Set the number of buttons. For 12 inputs the controller needs two registers.</source>
+        <translation>Задайте число кнопок. Для 12 входов понадобятся два регистра.</translation>
+    </message>
+    <message>
+        <source>LATCH</source>
+        <translation>Защёлка LATCH</translation>
+    </message>
+    <message>
+        <source>Captures the state of all parallel inputs at once.</source>
+        <translation>Одновременно запоминает состояния всех параллельных входов.</translation>
+    </message>
+    <message>
+        <source>Assign the latch pin in Pin Config. Look for SH/LD on 74HC165 or PAR/SER on CD4021.</source>
+        <translation>Назначьте пин LATCH. На 74HC165 ищите SH/LD, на CD4021 — PAR/SER.</translation>
+    </message>
+    <message>
+        <source>CLK</source>
+        <translation>Тактовый сигнал CLK</translation>
+    </message>
+    <message>
+        <source>Clock pulses shift the captured bits towards DATA.</source>
+        <translation>Импульсы сдвигают сохранённые биты к выходу DATA.</translation>
+    </message>
+    <message>
+        <source>Assign CLK in Pin Config. Several chains can share a clock.</source>
+        <translation>Назначьте CLK в настройках пинов. Несколько цепочек могут использовать общий тактовый сигнал.</translation>
+    </message>
+    <message>
+        <source>DATA</source>
+        <translation>Линия данных DATA</translation>
+    </message>
+    <message>
+        <source>Reads one chain of register inputs in sequence.</source>
+        <translation>Последовательно считывает входы одной цепочки регистров.</translation>
+    </message>
+    <message>
+        <source>Assign a separate data pin for each chain. Use QH on 74HC165 or Q8 on CD4021.</source>
+        <translation>Назначьте отдельный вход данных каждой цепочке. Используйте QH на 74HC165 или Q8 на CD4021.</translation>
+    </message>
+    <message>
+        <source>Pull Down</source>
+        <translation>Подтяжка к земле</translation>
+    </message>
+    <message>
+        <source>A resistor holds the idle input low. Pressing the button drives it high.</source>
+        <translation>Резистор удерживает вход на низком уровне. При нажатии уровень становится высоким.</translation>
+    </message>
+    <message>
+        <source>Match the chip marking. If all idle buttons appear pressed, check the pull direction.</source>
+        <translation>Сверьте маркировку микросхемы. Если в покое все кнопки нажаты, проверьте тип подтяжки.</translation>
+    </message>
+    <message>
+        <source>Pull Up</source>
+        <translation>Подтяжка к питанию</translation>
+    </message>
+    <message>
+        <source>A resistor holds the idle input high. Pressing the button connects it to ground.</source>
+        <translation>Резистор удерживает вход на высоком уровне. Кнопка замыкает вход на землю.</translation>
+    </message>
+    <message>
+        <source>Fast encoder</source>
+        <translation>Быстрый энкодер</translation>
+    </message>
+    <message>
+        <source>Encoder 0 uses A8 and A9 and supplies an axis only.</source>
+        <translation>Энкодер 0 использует A8 и A9 и работает только как ось.</translation>
+    </message>
+    <message>
+        <source>Assign both pins to Fast Encoder. Choose Encoder as the axis source and channel 0.</source>
+        <translation>Назначьте обоим пинам быстрый энкодер. В источнике оси выберите энкодер и укажите канал 0.</translation>
+    </message>
+    <message>
+        <source>Slow encoders</source>
+        <translation>Медленные энкодеры</translation>
+    </message>
+    <message>
+        <source>Encoders 1–15 can trigger a button per direction or drive an axis.</source>
+        <translation>Энкодеры 1–15 могут нажимать отдельную кнопку для каждого направления или управлять осью.</translation>
+    </message>
+    <message>
+        <source>Assign Encoder A and B in Button Config. Check the two logical numbers shown here.</source>
+        <translation>Назначьте Encoder A и B в настройках кнопок. Здесь проверьте пару логических номеров.</translation>
+    </message>
+    <message>
+        <source>Encoder resolution</source>
+        <translation>Разрешение энкодера</translation>
+    </message>
+    <message>
+        <source>1×, 2× and 4× count one, two or four transitions per signal cycle.</source>
+        <translation>Режимы 1×, 2× и 4× учитывают один, два или четыре перехода за период сигнала.</translation>
+    </message>
+    <message>
+        <source>Turn one detent at a time. Reduce the multiplier for extra steps, increase it for missed steps.</source>
+        <translation>Поверните на один щелчок. При лишних шагах уменьшите множитель, при пропусках увеличьте.</translation>
+    </message>
+    <message>
+        <source>PWM brightness</source>
+        <translation>Яркость ШИМ</translation>
+    </message>
+    <message>
+        <source>The longer the pulse, the brighter the LED.</source>
+        <translation>Чем длиннее импульс, тем ярче светодиод.</translation>
+    </message>
+    <message>
+        <source>Assign a PWM pin first. With axis control off, set a fixed duty cycle.</source>
+        <translation>Сначала назначьте пин ШИМ. Для постоянной яркости отключите привязку к оси и задайте заполнение.</translation>
+    </message>
+    <message>
+        <source>Brightness from an axis</source>
+        <translation>Яркость от оси</translation>
+    </message>
+    <message>
+        <source>The selected axis controls the PWM output.</source>
+        <translation>Выбранная ось управляет выходом ШИМ.</translation>
+    </message>
+    <message>
+        <source>Enable the link and choose an axis, for example a panel dimmer.</source>
+        <translation>Включите привязку и выберите ось, например регулятор подсветки панели.</translation>
+    </message>
+    <message>
+        <source>Single-colour LEDs</source>
+        <translation>Одноцветные светодиоды</translation>
+    </message>
+    <message>
+        <source>Each row links an indicator to a logical button.</source>
+        <translation>Каждая строка связывает индикатор с логической кнопкой.</translation>
+    </message>
+    <message>
+        <source>Assign LED pins, then enter the logical number that should light the indicator.</source>
+        <translation>Назначьте пины светодиодов, затем введите номер логической кнопки, которая должна включать индикатор.</translation>
+    </message>
+    <message>
+        <source>External control</source>
+        <translation>Внешнее управление</translation>
+    </message>
+    <message>
+        <source>Hands this LED over to software sending USB HID reports.</source>
+        <translation>Передаёт управление светодиодом программе, которая отправляет отчёты USB HID.</translation>
+    </message>
+    <message>
+        <source>Enable External and write the settings. Click the LED number to test it.</source>
+        <translation>Включите внешнее управление и запишите настройки. Для проверки щёлкните номер светодиода.</translation>
+    </message>
+    <message>
+        <source>Normal light</source>
+        <translation>Прямая индикация</translation>
+    </message>
+    <message>
+        <source>The LED lights when the input is active.</source>
+        <translation>Светодиод горит при активном входе.</translation>
+    </message>
+    <message>
+        <source>Choose a timer to make it blink while active.</source>
+        <translation>Выберите таймер, чтобы в этом состоянии индикатор мигал.</translation>
+    </message>
+    <message>
+        <source>Inverted light</source>
+        <translation>Обратная индикация</translation>
+    </message>
+    <message>
+        <source>The LED lights when the input is inactive.</source>
+        <translation>Светодиод горит при неактивном входе.</translation>
+    </message>
+    <message>
+        <source>Use as an indicator that goes out when the button is pressed.</source>
+        <translation>Подходит для индикатора, который должен гаснуть при нажатии.</translation>
+    </message>
+    <message>
+        <source>Blink timer</source>
+        <translation>Таймер мигания</translation>
+    </message>
+    <message>
+        <source>Makes an active LED blink. A dash gives steady light.</source>
+        <translation>Заставляет активный светодиод мигать. Прочерк задаёт постоянное свечение.</translation>
+    </message>
+    <message>
+        <source>Choose one of four timers. All indicators using that timer share its interval.</source>
+        <translation>Выберите один из четырёх таймеров. Его интервал общий для всех назначенных индикаторов.</translation>
+    </message>
+    <message>
+        <source>Addressable LEDs</source>
+        <translation>Адресные светодиоды</translation>
+    </message>
+    <message>
+        <source>The count is the number of LEDs in the chain on A10.</source>
+        <translation>Количество указывает длину цепочки светодиодов на A10.</translation>
+    </message>
+    <message>
+        <source>Choose WS2812B or PL9823 in Pin Config, enter the count and choose an effect.</source>
+        <translation>Выберите WS2812B или PL9823 в настройках пинов, укажите количество и эффект.</translation>
+    </message>
+    <message>
+        <source>Static colours</source>
+        <translation>Статические цвета</translation>
+    </message>
+    <message>
+        <source>Each selected LED keeps the assigned colour.</source>
+        <translation>Каждый выбранный светодиод сохраняет заданный цвет.</translation>
+    </message>
+    <message>
+        <source>Select one or more LEDs, then choose a colour. Right-click an LED to link a logical button.</source>
+        <translation>Выделите один или несколько светодиодов и задайте цвет. Правой кнопкой мыши можно привязать логическую кнопку.</translation>
+    </message>
+    <message>
+        <source>Rainbow</source>
+        <translation>Радуга</translation>
+    </message>
+    <message>
+        <source>Cycles through the spectrum automatically.</source>
+        <translation>Автоматически перебирает цвета спектра.</translation>
+    </message>
+    <message>
+        <source>Adjust rainbow brightness and the interval between colour changes.</source>
+        <translation>Задайте яркость радуги и интервал между сменами цвета.</translation>
+    </message>
+    <message>
+        <source>Colour flow</source>
+        <translation>Бегущие цвета</translation>
+    </message>
+    <message>
+        <source>At each step every LED passes its colour to the next.</source>
+        <translation>На каждом шаге светодиод передаёт свой цвет следующему.</translation>
+    </message>
+    <message>
+        <source>Set the starting colours and reduce the interval for faster movement.</source>
+        <translation>Задайте начальные цвета. Чтобы ускорить движение, уменьшите интервал.</translation>
+    </message>
+    <message>
+        <source>Effect interval</source>
+        <translation>Интервал эффекта</translation>
+    </message>
+    <message>
+        <source>Time between successive steps of Rainbow or Flow.</source>
+        <translation>Время между шагами радуги или потока.</translation>
+    </message>
+    <message>
+        <source>Increase for a slower effect. Static colour has no interval.</source>
+        <translation>Для медленного перехода увеличьте интервал. Статическому цвету интервал не нужен.</translation>
+    </message>
+    <message>
+        <source>SimHub</source>
+        <translation>SimHub</translation>
+    </message>
+    <message>
+        <source>Lets SimHub control addressable LEDs using game telemetry.</source>
+        <translation>Передаёт управление адресными светодиодами программе SimHub по телеметрии игры.</translation>
+    </message>
+    <message>
+        <source>Set the LED count, write the configuration and set up FreeJoy in SimHub.</source>
+        <translation>Укажите число светодиодов, запишите конфигурацию и настройте FreeJoy в SimHub.</translation>
+    </message>
+    <message>
+        <source>LED colour</source>
+        <translation>Цвет светодиода</translation>
+    </message>
+    <message>
+        <source>The wheel sets hue and saturation. Value adjusts brightness.</source>
+        <translation>Круг задаёт оттенок и насыщенность. Отдельная шкала регулирует яркость.</translation>
+    </message>
+    <message>
+        <source>Select one or more LEDs, then pick a colour or enter red, green and blue values from 0 to 255.</source>
+        <translation>Выделите один или несколько светодиодов. Выберите цвет или введите значения RGB от 0 до 255.</translation>
+    </message>
+    <message>
+        <source>Button-controlled colour</source>
+        <translation>Цвет по кнопке</translation>
+    </message>
+    <message>
+        <source>Links the selected addressable LED to a logical button.</source>
+        <translation>Связывает выбранный адресный светодиод с логической кнопкой.</translation>
+    </message>
+    <message>
+        <source>Enter the logical number. Invert the state to light the LED when the button is released.</source>
+        <translation>Задайте логический номер. Включите инверсию, чтобы светодиод горел при отпущенной кнопке.</translation>
+    </message>
+    <message>
+        <source>Board layout</source>
+        <translation>Расположение пинов</translation>
+    </message>
+    <message>
+        <source>Shows the pin positions for the selected board.</source>
+        <translation>Показывает расположение выводов выбранной платы.</translation>
+    </message>
+    <message>
+        <source>Match the drawing to your board. Hover over Pin Info entries to locate compatible pins.</source>
+        <translation>Выберите свою плату. Наведите курсор на строку в разделе информации о пинах, чтобы подсветить подходящие выводы.</translation>
+    </message>
+    <message>
+        <source>Button matrix</source>
+        <translation>Матрица кнопок</translation>
+    </message>
+    <message>
+        <source>The number of intersections equals rows multiplied by columns.</source>
+        <translation>Число пересечений равно произведению количества строк и столбцов.</translation>
+    </message>
+    <message>
+        <source>Two rows and three columns give six inputs using five pins.</source>
+        <translation>Две строки и три столбца дают шесть входов на пяти пинах.</translation>
+    </message>
+    <message>
+        <source>Physical input count</source>
+        <translation>Количество входов</translation>
+    </message>
+    <message>
+        <source>Includes individual buttons, matrix positions, register inputs and axis zones.</source>
+        <translation>Учитывает одиночные кнопки, пересечения матрицы, входы регистров и зоны осей.</translation>
+    </message>
+    <message>
+        <source>Check this total in Button Config before assigning logical actions.</source>
+        <translation>Сверьте итог с физическими кнопками перед назначением логических действий.</translation>
+    </message>
+    <message>
+        <source>Indicator count</source>
+        <translation>Количество индикаторов</translation>
+    </message>
+    <message>
+        <source>Counts individual and matrix LEDs.</source>
+        <translation>Считает одиночные и матричные светодиоды.</translation>
+    </message>
+    <message>
+        <source>Set the addressable strip length separately in LED/PWM.</source>
+        <translation>Длина адресной ленты задаётся отдельно на вкладке LED/PWM.</translation>
+    </message>
+    <message>
+        <source>Active device</source>
+        <translation>Активное устройство</translation>
+    </message>
+    <message>
+        <source>Selects the controller that will receive read and write commands.</source>
+        <translation>Определяет, с каким контроллером работают кнопки чтения и записи.</translation>
+    </message>
+    <message>
+        <source>After switching devices, read its configuration before editing.</source>
+        <translation>При смене устройства сначала считайте его настройки.</translation>
+    </message>
+    <message>
+        <source>Read from device</source>
+        <translation>Считать с устройства</translation>
+    </message>
+    <message>
+        <source>Replaces the settings in the editor with those on the selected controller.</source>
+        <translation>Заменяет настройки в редакторе конфигурацией выбранного контроллера.</translation>
+    </message>
+    <message>
+        <source>Save any edits to a file first. Reading also enables change tracking.</source>
+        <translation>Сначала сохраните нужные правки в файл. После чтения программа сможет отслеживать различия.</translation>
+    </message>
+    <message>
+        <source>Write to device</source>
+        <translation>Записать на устройство</translation>
+    </message>
+    <message>
+        <source>Sends the entire configuration in the editor to the selected controller.</source>
+        <translation>Отправляет всю конфигурацию из редактора на выбранный контроллер.</translation>
+    </message>
+    <message>
+        <source>Check the device name. After a read, turquoise indicates changes waiting to be written.</source>
+        <translation>Проверьте имя устройства. После чтения бирюзовый цвет указывает на незаписанные изменения.</translation>
+    </message>
+    <message>
+        <source>Configuration profiles</source>
+        <translation>Файлы конфигурации</translation>
+    </message>
+    <message>
+        <source>Selecting a profile loads its settings into the editor immediately.</source>
+        <translation>При выборе профиля его настройки сразу загружаются в редактор.</translation>
+    </message>
+    <message>
+        <source>Save your changes before switching. Use Write to apply the profile to the controller.</source>
+        <translation>Сохраните правки до переключения. Для применения профиля запишите его на устройство.</translation>
+    </message>
+    <message>
+        <source>Profile folder</source>
+        <translation>Папка профилей</translation>
+    </message>
+    <message>
+        <source>The sidebar lists .cfg files from this folder.</source>
+        <translation>В боковом списке отображаются файлы .cfg из этой папки.</translation>
+    </message>
+    <message>
+        <source>Choose the folder containing your saved game profiles.</source>
+        <translation>Выберите каталог с сохранёнными профилями для игр.</translation>
+    </message>
+    <message>
+        <source>Open a configuration</source>
+        <translation>Открыть конфигурацию</translation>
+    </message>
+    <message>
+        <source>Loads a .cfg file into the editor. The controller keeps its current settings.</source>
+        <translation>Загружает файл .cfg в редактор. Настройки на контроллере сохраняются.</translation>
+    </message>
+    <message>
+        <source>Check the loaded profile before writing it to the device.</source>
+        <translation>Проверьте загруженный профиль перед записью на устройство.</translation>
+    </message>
+    <message>
+        <source>Save to file</source>
+        <translation>Сохранить в файл</translation>
+    </message>
+    <message>
+        <source>Stores the current editor settings in a .cfg file.</source>
+        <translation>Сохраняет текущие настройки редактора в файл .cfg.</translation>
+    </message>
+    <message>
+        <source>Use a separate name for each game. To back up the device, read it first.</source>
+        <translation>Используйте разные имена для игр. Для резервной копии контроллера сначала считайте его настройки.</translation>
+    </message>
+    <message>
+        <source>Reset configuration</source>
+        <translation>Сброс конфигурации</translation>
+    </message>
+    <message>
+        <source>Restores defaults in the editor after confirmation. Unsaved edits are lost.</source>
+        <translation>После подтверждения вернёт исходные значения в редакторе. Несохранённые правки пропадут.</translation>
+    </message>
+    <message>
+        <source>Save a copy first. The controller only changes when you write to it.</source>
+        <translation>Сначала сохраните копию. На контроллере настройки изменятся только после записи.</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>Диагностика</translation>
+    </message>
+    <message>
+        <source>Shows application messages, button events and packet statistics.</source>
+        <translation>Показывает сообщения программы, события кнопок и статистику пакетов.</translation>
+    </message>
+    <message>
+        <source>Drag the divider to adjust the panel height. The app remembers it.</source>
+        <translation>Перетащите разделитель, чтобы изменить высоту панели. Программа запомнит её.</translation>
+    </message>
+    <message>
+        <source>FreeJoy Wiki</source>
+        <translation>Вики FreeJoy</translation>
+    </message>
+    <message>
+        <source>Opens the project documentation in your browser.</source>
+        <translation>Открывает документацию проекта в браузере.</translation>
+    </message>
+    <message>
+        <source>Use the wiring examples and setup guides for your hardware.</source>
+        <translation>В ней есть примеры подключения и инструкции по настройке оборудования.</translation>
+    </message>
+    <message>
+        <source>Application log</source>
+        <translation>Журнал приложения</translation>
+    </message>
+    <message>
+        <source>Shows time-stamped messages from the configurator.</source>
+        <translation>Показывает сообщения конфигуратора со временем события.</translation>
+    </message>
+    <message>
+        <source>Check the latest entries after a read or write error.</source>
+        <translation>При ошибке чтения или записи проверьте последние строки.</translation>
+    </message>
+    <message>
+        <source>Button events</source>
+        <translation>События кнопок</translation>
+    </message>
+    <message>
+        <source>The two logs show logical presses and releases with timestamps.</source>
+        <translation>Два журнала показывают время нажатий и отпусканий логических кнопок.</translation>
+    </message>
+    <message>
+        <source>Compare the times for one number to check the duration of a press.</source>
+        <translation>Сравните время событий одного номера, чтобы проверить длительность нажатия.</translation>
+    </message>
+    <message>
+        <source>USB packets</source>
+        <translation>Пакеты USB</translation>
+    </message>
+    <message>
+        <source>Shows the number of packets received and the average time between them in milliseconds.</source>
+        <translation>Показывает количество принятых пакетов и среднее время между ними в миллисекундах.</translation>
+    </message>
+    <message>
+        <source>If the count stops increasing, check the connection and selected device.</source>
+        <translation>Если счётчик остановился, проверьте подключение и выбор устройства.</translation>
+    </message>
+    <message>
+        <source>Log to file</source>
+        <translation>Запись журнала</translation>
+    </message>
+    <message>
+        <source>Requests a text copy of new application messages for diagnostics.</source>
+        <translation>Включает запись новых сообщений приложения в текстовый файл для диагностики.</translation>
+    </message>
+    <message>
+        <source>Enable before reproducing a problem and turn it off afterwards.</source>
+        <translation>Включите перед воспроизведением ошибки и выключите после проверки.</translation>
+    </message>
+    <message>
+        <source>USB device name</source>
+        <translation>Имя USB-устройства</translation>
+    </message>
+    <message>
+        <source>Sets the name the controller reports over USB.</source>
+        <translation>Задаёт имя, которое контроллер сообщает по USB.</translation>
+    </message>
+    <message>
+        <source>Choose a distinctive name. Windows may cache a previous name.</source>
+        <translation>Дайте контроллеру узнаваемое имя. Windows может запоминать старое название.</translation>
+    </message>
+    <message>
+        <source>USB report interval</source>
+        <translation>Период обмена USB</translation>
+    </message>
+    <message>
+        <source>Sets the time between joystick reports sent to the computer.</source>
+        <translation>Задаёт время между отправками отчётов джойстика на компьютер.</translation>
+    </message>
+    <message>
+        <source>A shorter interval sends updates more often. Check the actual interval in diagnostics.</source>
+        <translation>Меньший интервал даёт более частые обновления. Фактический интервал смотрите в диагностике.</translation>
+    </message>
+    <message>
+        <source>USB identifiers</source>
+        <translation>Идентификаторы USB</translation>
+    </message>
+    <message>
+        <source>VID identifies the vendor and PID the product. Changing either may prevent detection.</source>
+        <translation>VID обозначает производителя, PID — продукт. При замене устройство может перестать определяться.</translation>
+    </message>
+    <message>
+        <source>Keep the defaults unless necessary. Recovery may require flashing via ST-Link or UART.</source>
+        <translation>Без необходимости оставьте штатные значения. Для восстановления может понадобиться прошивка через ST-Link или UART.</translation>
+    </message>
+    <message>
+        <source>Clear cached name</source>
+        <translation>Удалить сохранённое имя</translation>
+    </message>
+    <message>
+        <source>Removes the cached joystick name for this VID/PID from the Windows registry.</source>
+        <translation>Удаляет имя джойстика для этой пары VID/PID из реестра Windows.</translation>
+    </message>
+    <message>
+        <source>Check both IDs first. Other devices with the same pair may be affected.</source>
+        <translation>Сначала сверьте оба кода. Изменение может затронуть другие устройства с той же парой.</translation>
+    </message>
+    <message>
+        <source>Enter flasher mode</source>
+        <translation>Режим загрузчика</translation>
+    </message>
+    <message>
+        <source>Restarts a controller running FreeJoy in its USB bootloader.</source>
+        <translation>Перезапускает контроллер с FreeJoy в режиме загрузчика USB.</translation>
+    </message>
+    <message>
+        <source>Back up the configuration first. Wait until FreeJoy Flasher appears before choosing firmware.</source>
+        <translation>Сохраните резервную копию настроек. Перед выбором прошивки дождитесь появления FreeJoy Flasher.</translation>
+    </message>
+    <message>
+        <source>Update firmware</source>
+        <translation>Обновить прошивку</translation>
+    </message>
+    <message>
+        <source>Writes a firmware image to the controller in flasher mode.</source>
+        <translation>Записывает прошивку на контроллер в режиме загрузчика.</translation>
+    </message>
+    <message>
+        <source>Select the correct .bin for the board. Keep USB connected until the update finishes.</source>
+        <translation>Выберите подходящий для платы файл .bin. Не отключайте USB до завершения обновления.</translation>
+    </message>
+    <message>
+        <source>Interface language</source>
+        <translation>Язык интерфейса</translation>
+    </message>
+    <message>
+        <source>Changes the language of the editor and help cards.</source>
+        <translation>Меняет язык редактора и подсказок.</translation>
+    </message>
+    <message>
+        <source>If some labels still use the old language, save your work and restart the app.</source>
+        <translation>Если часть подписей осталась на прежнем языке, сохраните работу и перезапустите программу.</translation>
+    </message>
+    <message>
+        <source>Restart application</source>
+        <translation>Перезапуск программы</translation>
+    </message>
+    <message>
+        <source>Closes and reopens the configurator.</source>
+        <translation>Закрывает и заново открывает конфигуратор.</translation>
+    </message>
+    <message>
+        <source>Save unfinished edits to a file before restarting.</source>
+        <translation>Сохраните незавершённые правки в файл до перезапуска.</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Оформление</translation>
+    </message>
+    <message>
+        <source>Switches the configurator between light and dark themes.</source>
+        <translation>Переключает светлую и тёмную темы конфигуратора.</translation>
+    </message>
+    <message>
+        <source>Choose the theme that is easier to read in your lighting.</source>
+        <translation>Выберите тему, которую удобнее читать при вашем освещении.</translation>
+    </message>
+    <message>
+        <source>Text size</source>
+        <translation>Размер шрифта</translation>
+    </message>
+    <message>
+        <source>Changes text size in the editor and help cards.</source>
+        <translation>Меняет размер текста в редакторе и подсказках.</translation>
+    </message>
+    <message>
+        <source>Enlarge the window if longer labels no longer fit.</source>
+        <translation>Если длинные подписи перестали помещаться, увеличьте окно.</translation>
+    </message>
+    <message>
+        <source>About FreeJoy</source>
+        <translation>О FreeJoy</translation>
+    </message>
+    <message>
+        <source>Shows information about the configurator.</source>
+        <translation>Показывает информацию о конфигураторе.</translation>
+    </message>
+    <message>
+        <source>Check the version when reporting a problem.</source>
+        <translation>При сообщении о проблеме проверьте версию программы.</translation>
     </message>
 </context>
 </TS>

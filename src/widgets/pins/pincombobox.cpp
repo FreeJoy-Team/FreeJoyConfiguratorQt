@@ -19,8 +19,7 @@ PinComboBox::PinComboBox(uint pinNumber, QWidget *parent) : // пины - пер
     ui->comboBox_PinsType->setAccessibleName(objectName());
     ui->comboBox_PinsType->setMinimumContentsLength(8);
     ui->comboBox_PinsType->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    connect(ui->comboBox_PinsType, &QComboBox::currentTextChanged,
-            ui->comboBox_PinsType, &QWidget::setToolTip);
+    setupHelp();
     m_previousIndex = 0;
     m_interactCount = 0;
     m_currentDevEnum = 0;

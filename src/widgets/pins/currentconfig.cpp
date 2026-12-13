@@ -1,3 +1,4 @@
+#include "help.h"
 #include "currentconfig.h"
 #include "ui_currentconfig.h"
 #include "common_defines.h"
@@ -13,6 +14,16 @@ CurrentConfig::CurrentConfig(QWidget *parent) :
     ui(new Ui::CurrentConfig)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Source, {ui->text_AxisSources, ui->label_AxisSources});
+    Help::attach(Topic::Zones, {ui->text_ButtonsFromAxes, ui->label_ButtonFromAxes});
+    Help::attach(Topic::Registers, {ui->text_buttonsFromShiftRegs, ui->label_ButtonsFromShiftRegs});
+    Help::attach(Topic::Matrix, {ui->text_RowsOfButtons, ui->label_RowsOfButtons, ui->text_ColumnsOfButtons,
+                              ui->label_ColumnsOfButtons, ui->text_ButtonsFromMatrix,
+                              ui->label_ButtonsFromMatrix});
+    Help::attach(Topic::Physical, {ui->text_SingleButtons, ui->label_SingleButtons});
+    Help::attach(Topic::Total, {ui->text_TotalButtons, ui->label_TotalButtons});
+    Help::attach(Topic::LedTotal, {ui->text_TotalLEDs, ui->label_TotalLEDs});
 
     m_defaultLabelStyle = "";
     m_maxButtonsWarning = false;

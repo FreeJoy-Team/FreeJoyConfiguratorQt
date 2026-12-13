@@ -37,6 +37,9 @@ INCLUDEPATH +="widgets" \
 
 SOURCES += \
     mainwindow_style.cpp \
+    widgets/help.cpp \
+    widgets/helpcontent.cpp \
+    widgets/helpdiagrams.cpp \
     widgets/windowbar.cpp \
     widgets/altspinbox.cpp \
     widgets/axes-curves/axescurvesbutton.cpp \
@@ -82,6 +85,8 @@ SOURCES += \
     widgets/led/led.cpp \
     widgets/led/ledconfig.cpp \
     widgets/pins/pincombobox.cpp \
+    widgets/pins/pinhelp.cpp \
+    widgets/pins/pinwiring.cpp \
     widgets/pins/pinconfig.cpp \
     widgets/pins/bluepillboard.cpp \
     widgets/pins/pinsbluepill.cpp \
@@ -90,6 +95,7 @@ SOURCES += \
     widgets/shift-reg/shiftregistersconfig.cpp
 
 HEADERS += \
+    widgets/help.h \
     widgets/windowbar.h \
     widgets/altspinbox.h \
     widgets/axes-curves/axescurvesbutton.h \
@@ -139,6 +145,7 @@ HEADERS += \
     widgets/led/led.h \
     widgets/led/ledconfig.h \
     widgets/pins/pincombobox.h \
+    widgets/pins/pinwiring.h \
     widgets/pins/pinconfig.h \
     widgets/pins/pinsbluepill.h \
     widgets/pins/pinscontrlite.h \

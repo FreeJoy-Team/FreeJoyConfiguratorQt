@@ -12,7 +12,6 @@ ColorWheel::ColorWheel(QWidget *parent)
 {
     resize(200, 200);
     setMouseTracking(true);
-    colorToPos(m_currentColor);
 }
 
 ColorWheel::~ColorWheel()
@@ -20,17 +19,13 @@ ColorWheel::~ColorWheel()
 
 void ColorWheel::setCurrentColor(const QColor &color)
 {
-    int h, s, v;
-    color.getHsv(&h, &s, &v);
-
-    QColor col(color);
-    col = QColor::fromHsv(h, s, 255).toRgb();
-
-    if (col == m_currentColor) return;
+    const QColor col = QColor::fromHsvF(color.hueF(), color.saturationF(), 1.0f);
+    if (col == m_currentColor)
+        return;
 
     m_currentColor = col;
-    m_picker.moveCenter(colorToPos(m_currentColor));
-    emit currentColorChanged(m_currentColor);
+    m_picker.moveCenter(colorToPos(col));
+    update();
 }
 
 QColor ColorWheel::currentColor() const
@@ -109,77 +104,18 @@ void ColorWheel::paintEvent(QPaintEvent *event) {
 
 QColor ColorWheel::posToColor(const QPoint &pos)
 {
-    int center_x = pos.x() - m_center.x();
-    int center_y = pos.y() - m_center.y();
-    float atan = qAtan2(center_x, center_y);
-    float angle = qRadiansToDegrees(atan) + 180.0f;
-    QColor color(QColor::fromHsvF(angle / 360.0f, 1.0f, 1.0f));
-
-    QLineF line(m_center, pos);
-    float ratio = line.length() / m_radius;
-    if (ratio > 1.0) ratio = 1.0; // temp
-    if (ratio < 0.0) ratio = 0.0; // temp
-
-    float r = (ratio*color.redF() + (1.0f-ratio)*1.0f);
-    float g = (ratio*color.greenF() + (1.0f-ratio)*1.0f);
-    float b = (ratio*color.blueF() + (1.0f-ratio)*1.0f);
-
-    return QColor::fromRgbF(r, g, b);
+    // The hue starts at twelve o'clock and increases counterclockwise.
+    const QLineF radius(m_center, pos);
+    const qreal angle = radius.angle() - 90.0;
+    const qreal saturation = qMin(1.0, radius.length() / m_radius);
+    return QColor::fromHsvF((angle < 0 ? angle + 360.0 : angle) / 360.0, saturation, 1.0);
 }
-
 
 QPoint ColorWheel::colorToPos(const QColor &color)
 {
-    float ratio = 0;
-    float ratio1 = 1;
-    float ratio2 = 1;
-    float ratio3 = 1;
-
-    // скорее всего код полное говно
-    if (color != QColor(Qt::white) && color != QColor(Qt::black)) {
-        QColor col(QColor::fromHsvF(color.toHsv().hueF(), 1.0f, 1.0f)); // color without gradient
-
-        float rr = abs(color.redF() - col.redF());
-        float gg = abs(color.greenF() - col.greenF());
-        float bb = abs(color.blueF() - col.blueF());
-        if ((rr > gg && rr >= bb) || (rr >= gg && rr > bb)) {
-                ratio1 = (color.redF() - 1.0f) / (col.redF() - 1.0f);
-        }
-        if ((gg > rr && gg >= bb) || (gg >= rr && gg > bb)) {
-                ratio2 = (color.greenF() - 1.0f) / (col.greenF() - 1.0f);
-        }
-        if ((bb > rr && bb >= gg) || (bb >= rr && bb > gg)) {
-                ratio3 = (color.blueF() - 1.0f) / (col.blueF() - 1.0f);
-        }
-
-        if (ratio1 < 0.5f || ratio2 < 0.5f || ratio3 < 0.5f){
-            ratio = std::min({ratio1, ratio2, ratio3}, [](float f1, float f2){
-                if (f1 == 0) return false;
-                else if (f2 == 0) return true;
-                else return f1 < f2;
-            });
-        } else {
-            ratio = std::max({ratio1, ratio2, ratio3}, [](float f1, float f2){
-                if (f1 == 0) return false;
-                else if (f2 == 0) return true;
-                else return f1 > f2;
-            });
-        }
-        if (ratio > 1) ratio = 1;
-        if (ratio < 0) ratio = 0;
-    }
-
-    float lengthFromCenter = m_radius * ratio;
-    float angle = color.toHsv().hueF() + 0.25f; // 0.25f offset 90 degrees to 0 degrees =  3clock(for x, y coord) // must be removed
-    if (angle > 1.0f) angle -= 1.0f;
-
-    float x = m_center.x() + lengthFromCenter * cos(qDegreesToRadians(-angle * 360.0f));
-    float y = m_center.y() + lengthFromCenter * sin(qDegreesToRadians(-angle * 360.0f));
-
-    QPoint ofset(x, y);
-    return ofset;
+    const auto radius = QLineF::fromPolar(m_radius * color.saturationF(), 90 + color.hueF() * 360);
+    return m_center + radius.p2().toPoint();
 }
-
 
 void ColorWheel::mousePressEvent(QMouseEvent *event)
 {
@@ -188,11 +124,8 @@ void ColorWheel::mousePressEvent(QMouseEvent *event)
         m_picker.moveCenter(event->pos());
         update();
 
-        QColor col(posToColor(event->pos()));
-        if (col != m_currentColor) {
-            m_currentColor = col;
-            emit currentColorChanged(m_currentColor);
-        }
+        m_currentColor = posToColor(event->pos());
+        emit currentColorChanged(m_currentColor);
     }
 }
 
@@ -206,26 +139,9 @@ void ColorWheel::mouseReleaseEvent(QMouseEvent *event)
 void ColorWheel::mouseMoveEvent(QMouseEvent *event)
 {
     if (m_mousePressed) {
-        if (m_colorWheelFrame.contains(event->pos())) {
-            m_picker.moveCenter(event->pos());
-        } else {
-            // limiting picket to elipse radius
-            int x_c = m_center.x();
-            int y_c = m_center.y();
-
-            int x_pos = event->pos().x();
-            int y_pos = event->pos().y();
-
-            float line = sqrt(pow((x_pos - x_c), 2) + pow((y_pos - y_c), 2));
-
-            int X = x_c + (m_radius * (x_pos - x_c)) / line;
-            int Y = y_c + (m_radius * (y_pos - y_c)) / line;
-
-            m_picker.moveCenter(QPoint(X, Y));
-        }
+        const QColor col = posToColor(event->pos());
+        m_picker.moveCenter(colorToPos(col));
         update();
-
-        QColor col(posToColor(event->pos()));
         if (col != m_currentColor) {
             m_currentColor = col;
             emit currentColorChanged(m_currentColor);
@@ -236,8 +152,8 @@ void ColorWheel::mouseMoveEvent(QMouseEvent *event)
 void ColorWheel::resizeEvent(QResizeEvent *event)
 {
     Q_UNUSED(event)
-    m_center = QPoint(width() / 2.0f, height() / 2.0f); ////////////////// !!!!!!!!!!!!!!!!!!!!!!!!!!!
-    m_radius = std::min(width(), height()) / 2.0f - 2*m_margin;
+    m_center = QPoint(width() / 2, height() / 2);
+    m_radius = qMax(1.0f, std::min(width(), height()) / 2.0f - 2*m_margin);
     m_colorWheel = drawColorWheel();
     m_picker.moveCenter(colorToPos(m_currentColor));
     update();

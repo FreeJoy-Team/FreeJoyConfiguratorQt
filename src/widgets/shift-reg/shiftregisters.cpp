@@ -1,3 +1,4 @@
+#include "help.h"
 #include "shiftregisters.h"
 #include "ui_shiftregisters.h"
 #include <cmath>
@@ -9,6 +10,13 @@ ShiftRegisters::ShiftRegisters(int shiftRegNumber, QWidget *parent)
     , ui(new Ui::ShiftRegisters)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Registers, {ui->label_ShiftIndex, ui->text_registersCount, ui->label_RegistersCount,
+                              ui->text_buttonCount, ui->spinBox_ButtonCount, ui->text_shiftRegisterType});
+    Help::attach(Topic::Latch, {ui->text_latchPin, ui->label_LatchPin});
+    Help::attach(Topic::Clock, {ui->text_clkPin, ui->label_ClkPin});
+    Help::attach(Topic::Data, {ui->text_dataPin, ui->label_DataPin});
+    Help::choices(ui->comboBox_ShiftRegType, {Topic::PullDown, Topic::PullDown, Topic::PullUp, Topic::PullUp});
 
     // для перевода при старте приложения, надо определить после старта транслятора
     if (m_notDefined == nullptr) {

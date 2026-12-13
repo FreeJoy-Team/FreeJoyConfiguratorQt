@@ -1,3 +1,4 @@
+#include "help.h"
 #include "axescurvesconfig.h"
 #include "ui_axescurvesconfig.h"
 #include <QSettings>
@@ -18,6 +19,9 @@ AxesCurvesConfig::AxesCurvesConfig(QWidget *parent) :
     ui(new Ui::AxesCurvesConfig)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Preset, {ui->curveTitle});
+    Help::attach(Topic::SelectAxis, {ui->toolButton_Ctrl});
 
     for (int i = 0; i < PROFILES_COUNT; ++i) {
         AxesCurvesProfiles *p = new AxesCurvesProfiles(this);

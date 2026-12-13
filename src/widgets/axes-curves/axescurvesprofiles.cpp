@@ -1,3 +1,4 @@
+#include "help.h"
 #include "axescurvesprofiles.h"
 #include "ui_axescurvesprofiles.h"
 #include <QPainter>
@@ -9,6 +10,10 @@ AxesCurvesProfiles::AxesCurvesProfiles(QWidget *parent) :
     ui(new Ui::AxesCurvesProfiles)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Preset, {ui->widget_Curve});
+    Help::attach(Topic::StoreCurve, {ui->toolButton_Set});
+    Help::attach(Topic::ResetCurve, {ui->toolButton_Reset});
 
     ui->toolButton_Set->setToolTip(tr("Set current axis curve to this preset"));
 

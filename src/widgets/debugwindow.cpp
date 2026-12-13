@@ -1,3 +1,4 @@
+#include "help.h"
 #include "debugwindow.h"
 #include "ui_debugwindow.h"
 
@@ -16,6 +17,13 @@ DebugWindow::DebugWindow(QWidget *parent)
     , ui(new Ui::DebugWindow)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Log, {ui->textBrowser_DebugMsg, ui->groupBox});
+    Help::attach(Topic::ButtonLog, {ui->textBrowser_ButtonsPressLog, ui->textBrowser_ButtonsUnpressLog,
+                              ui->groupBox_2});
+    Help::attach(Topic::Packets, {ui->text_PacketsCount, ui->label_PacketsCount, ui->text_PacketsSpeed,
+                              ui->label_PacketsSpeed});
+    Help::attach(Topic::LogFile, {ui->checkBox_WriteLog});
 
     m_packetsCount = 0;
     m_writeToFile = false;

@@ -1,3 +1,4 @@
+#include "help.h"
 #include "axescurves.h"
 #include "ui_axescurves.h"
 #include <QTimer>
@@ -14,6 +15,13 @@ AxesCurves::AxesCurves(QWidget *parent)
     , m_lastSelectedIndex(-1)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::SelectAxis, {ui->widget_CurveX, ui->widget_CurveY, ui->widget_CurveZ,
+                              ui->widget_CurveRx, ui->widget_CurveRy, ui->widget_CurveRz,
+                              ui->widget_CurveSlider1, ui->widget_CurveSlider2, ui->label, ui->label_2,
+                              ui->label_3, ui->label_4, ui->label_5, ui->label_6, ui->label_7, ui->label_8});
+    Help::attach(Topic::Curve, {ui->widget_AxesCurvesPlot});
+
     Q_ASSERT(sizeof(gEnv.pDeviceConfig->config.axis_config[0].curve_shape) == CURVE_PLOT_POINTS_COUNT);
 
     connect(ui->widget_AxesCurvesPlot, SIGNAL(pointValueChanged(int, int)),

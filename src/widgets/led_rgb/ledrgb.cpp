@@ -1,155 +1,117 @@
 #include "ledrgb.h"
-#include <QPainter>
-#include <QIcon>
+#include "common_types.h"
 
-const QString LedRGB::m_buttonOffPixPath = QString("://Images/rgbButtonOff.png");
-const QString LedRGB::m_buttonOnPixPath = QString("://Images/rgbButtonOn.png");
+#include <QPainter>
+#include <iterator>
 
 namespace {
-    //! QPixmap gray-scale image (an alpha map) to colored QIcon
-    QIcon pixmapToIcon(QPixmap pixmap, const QColor &color, int num = 0)
-    {
-        // initialize painter to draw on a pixmap and set composition mode
-        QPainter painter(&pixmap);
-        painter.setCompositionMode(QPainter::CompositionMode_DestinationOver);//CompositionMode_SourceIn
-        // set color
-        painter.setBrush(color);
-        painter.setPen(color);
-        // paint rect
-        painter.drawRect(pixmap.rect());
+const QColor spectrum[] = {
+    {255, 0, 0}, {255, 165, 0}, {255, 255, 0}, {0, 255, 0},
+    {0, 255, 255}, {0, 0, 255}, {255, 0, 255}
+};
+constexpr int colorCount = std::size(spectrum);
+}
 
-        if (num > 0) {
-            painter.setCompositionMode(QPainter::CompositionMode_SourceOver);
-            // invert color
-            painter.setPen(color.rgba() ^ 0xffffff);
-            // if (color.valueF() > 0.6f || color.alphaF() < 0.6f) {
-            // } else {
-            // }
+LedStripDelegate::LedStripDelegate(const LedStrip &leds, QObject *parent)
+    : QStyledItemDelegate(parent), m_leds(leds)
+{
+}
 
-            QFont font = painter.font();
-            font.setPixelSize(16);
-            font.setBold(true);
-            painter.setFont(font);
-            painter.drawText(pixmap.rect(), Qt::AlignCenter, QString::number(num));
-        }
+QSize LedStripDelegate::sizeHint(const QStyleOptionViewItem &option, const QModelIndex &) const
+{
+    return QSize(44, 44 + option.fontMetrics.height());
+}
 
-        return QIcon(pixmap);
+void LedStripDelegate::setPreview(int effect, int brightness, int count)
+{
+    if (m_effect != effect || m_count != count)
+        m_frame = effect == WS2812B_RAINBOW ? count : 0;
+    m_effect = effect;
+    m_count = count;
+    m_brightness = brightness;
+    // Use the same seven stops and one-LED shift per tick as EvilRacing.
+    // Even a single LED should have a visible fade between full colours.
+    m_stepsPerColor = qMax(5, count / 2 + 1);
+}
+
+void LedStripDelegate::advanceFrame()
+{
+    const int period = m_effect == WS2812B_FLOW ? m_count : colorCount * m_stepsPerColor;
+    if (period > 0)
+        m_frame = (m_frame + 1) % period;
+}
+
+void LedStripDelegate::resetFlow()
+{
+    if (m_effect == WS2812B_FLOW)
+        m_frame = 0;
+}
+
+QColor LedStripDelegate::rainbowColor(int row) const
+{
+    // Each LED shows the preceding LED's colour from one tick earlier.
+    // Deriving it from the phase keeps the strip full without editing saved RGB.
+    const int period = colorCount * m_stepsPerColor;
+    const int phase = (m_frame - row + period) % period;
+    const int stop = phase / m_stepsPerColor;
+    const auto &from = spectrum[stop];
+    const auto &to = spectrum[(stop + 1) % colorCount];
+    const qreal fraction = qreal(phase % m_stepsPerColor) / m_stepsPerColor;
+    const auto fade = [this, fraction](int a, int b) {
+        return qRound((a + (b - a) * fraction) * m_brightness / 255);
+    };
+    return QColor(fade(from.red(), to.red()), fade(from.green(), to.green()), fade(from.blue(), to.blue()));
+}
+
+void LedStripDelegate::paint(QPainter *p, const QStyleOptionViewItem &option, const QModelIndex &index) const
+{
+    const LedRGB &led = m_leds[index.row()];
+    const auto &palette = option.palette;
+    const bool dark = palette.window().color().lightness() < 128;
+    const bool rainbow = m_effect == WS2812B_RAINBOW;
+    const bool editable = option.state.testFlag(QStyle::State_Enabled) && !rainbow;
+    const bool selected = editable && option.state.testFlag(QStyle::State_Selected);
+    const bool hover = editable && option.state.testFlag(QStyle::State_MouseOver);
+    const QColor accent = palette.link().color();
+    const QRectF tile(option.rect.center().x() - 15, option.rect.top() + 4, 32, 32);
+    const auto center = tile.center();
+
+    // Flow moves only the colours. Selection and button bindings stay on their physical LEDs.
+    QColor color = led.color;
+    if (rainbow)
+        color = rainbowColor(index.row());
+    else if (m_effect == WS2812B_FLOW && m_count > 1)
+        color = m_leds[(index.row() + m_count - m_frame) % m_count].color;
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing);
+    p->setPen(Qt::NoPen);
+    p->setBrush(dark ? QColor("#243249") : QColor("#dae4f1"));
+    p->drawRoundedRect(tile, 6, 6);
+    if (selected || hover) {
+        p->setBrush(Qt::NoBrush);
+        p->setPen(QPen(selected ? accent : palette.placeholderText().color(), selected ? 2 : 1));
+        p->drawRoundedRect(tile, 6, 6);
     }
-}
 
-
-LedRGB::LedRGB(QObject *parent)
-    : QObject{parent}
-    , m_number(0)
-    , m_buttonInverted(false)
-    , m_buttonState(false)
-    , m_item(new QListWidgetItem)
-{
-    m_item->setIcon(baseIcon());
-}
-
-LedRGB::~LedRGB()
-{
-    //delete m_item;
-}
-
-
-QIcon LedRGB::baseIcon()
-{
-    static QIcon icon("://Images/rgbButtonOff.png");
-    return icon;
-}
-
-
-bool LedRGB::isSelected() const
-{
-    return m_item->isSelected();
-}
-
-QListWidgetItem *LedRGB::item() const
-{
-    return m_item;
-}
-
-
-void LedRGB::updateLedColor()
-{
-    bool state = m_buttonState;
-    if (m_buttonInverted) state = !state;
-
-    if (state) {
-        m_item->setIcon(pixmapToIcon(QPixmap(m_buttonOnPixPath), m_color, m_number));
-    } else {
-        m_item->setIcon(pixmapToIcon(QPixmap(m_buttonOffPixPath), m_color, m_number));
+    const bool linked = led.button > 0;
+    const bool active = !linked || led.pressed != led.inverted;
+    p->setPen(Qt::NoPen);
+    p->setBrush(color);
+    if (!active && !rainbow)
+        p->setOpacity(0.5);
+    p->drawEllipse(center, 10, 10);
+    p->setOpacity(1);
+    if (linked) {
+        QFont badge = option.font;
+        badge.setBold(true);
+        badge.setPixelSize(10);
+        p->setFont(badge);
+        p->setPen(qGray(color.rgb()) > 145 && (active || rainbow) ? Qt::black : Qt::white);
+        p->drawText(tile, Qt::AlignCenter, QString::number(led.button));
     }
-}
 
-
-QColor LedRGB::color() const
-{
-    return m_color;
-}
-
-void LedRGB::setColor(const QColor &color)
-{
-    if (color == m_color) return;
-    m_color = color;
-    updateLedColor();
-}
-
-
-void LedRGB::setButtonState(bool state)
-{
-    if (state == m_buttonState) return;
-    m_buttonState = state;
-    updateLedColor();
-}
-
-// зачем?
-QIcon LedRGB::icon() const
-{
-    return baseIcon();
-}
-// зачем?
-void LedRGB::setIcon(const QIcon &icon, const QColor &color)
-{
-    m_color = color;
-    m_item->setIcon(icon);
-}
-
-
-QString LedRGB::text() const
-{
-    return m_item->text();
-}
-
-void LedRGB::setText(const QString &text)
-{
-    m_item->setText(text);
-}
-
-
-void LedRGB::setButtonNumber(int num)
-{
-    if (num == m_number) return;
-    m_number = num;
-    updateLedColor();
-}
-
-int LedRGB::buttonNumber() const
-{
-    return m_number;
-}
-
-
-void LedRGB::setButtonInverted(bool inverted)
-{
-    if (m_buttonInverted == inverted) return;
-    m_buttonInverted = inverted;
-    updateLedColor();
-}
-
-int LedRGB::buttonInverted() const
-{
-    return m_buttonInverted;
+    p->setFont(option.font);
+    p->setPen(selected ? accent : palette.text().color());
+    p->drawText(option.rect.adjusted(0, 39, 0, -2), Qt::AlignCenter, index.data().toString());
+    p->restore();
 }

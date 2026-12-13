@@ -33,7 +33,5 @@
         <file>Images/ADS1115.png</file>
         <file>Images/AS5600.png</file>
         <file>Images/MLX90393.png</file>
-        <file>Images/rgbButtonOff.png</file>
-        <file>Images/rgbButtonOn.png</file>
     </qresource>
 </RCC>

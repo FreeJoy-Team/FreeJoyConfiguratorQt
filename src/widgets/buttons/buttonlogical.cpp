@@ -1,3 +1,4 @@
+#include "help.h"
 #include "buttonlogical.h"
 #include "ui_buttonlogical.h"
 
@@ -12,6 +13,36 @@ ButtonLogical::ButtonLogical(int buttonIndex, QWidget *parent)
     , ui(new Ui::ButtonLogical)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Logical, {ui->label_LogicalButtonNumber});
+    Help::attach(Topic::Input, {ui->spinBox_PhysicalButtonNumber});
+    Help::attach(Topic::Disable, {ui->checkBox_IsDisable});
+    Help::attach(Topic::Invert, {ui->checkBox_IsInvert});
+    Help::attach(Topic::Shift, {ui->comboBox_ShiftIndex});
+    Help::attach(Topic::Delay, {ui->comboBox_DelayTimerIndex});
+    Help::attach(Topic::Press, {ui->comboBox_PressTimerIndex});
+    Help::options(ui->comboBox_ButtonFunction, [this](int row) {
+        Topic topic;
+        switch (m_logicFunctionList[row].deviceEnumIndex) {
+        case BUTTON_NORMAL: topic = Topic::Normal; break;
+        case BUTTON_TOGGLE: topic = Topic::Toggle; break;
+        case TOGGLE_SWITCH: topic = Topic::Both; break;
+        case TOGGLE_SWITCH_ON: topic = Topic::On; break;
+        case TOGGLE_SWITCH_OFF: topic = Topic::Off; break;
+        case POV1_CENTER: case POV2_CENTER: topic = Topic::PovCenter; break;
+        case ENCODER_INPUT_A: case ENCODER_INPUT_B: topic = Topic::EncoderPair; break;
+        case RADIO_BUTTON1: case RADIO_BUTTON2: case RADIO_BUTTON3: case RADIO_BUTTON4:
+            topic = Topic::Radio;
+            break;
+        case SEQUENTIAL_TOGGLE: topic = Topic::CycleHold; break;
+        case SEQUENTIAL_BUTTON: topic = Topic::CyclePulse; break;
+        default: topic = Topic::Pov; break;
+        }
+        auto content = Help::describe(topic);
+        content.title = ui->comboBox_ButtonFunction->itemText(row);
+        return content;
+    });
+
     for (auto *combo : {ui->comboBox_ButtonFunction, ui->comboBox_ShiftIndex,
                         ui->comboBox_DelayTimerIndex, ui->comboBox_PressTimerIndex})
         connect(combo, &QComboBox::currentTextChanged, combo, &QWidget::setToolTip);

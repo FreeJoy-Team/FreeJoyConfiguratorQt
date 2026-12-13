@@ -3,8 +3,6 @@
 
 #include <QWidget>
 
-class QColorDialog;
-
 namespace Ui {
 class ColorPicker;
 }
@@ -23,13 +21,9 @@ public:
 signals:
     void currentColorChanged(const QColor &color);
 
-protected:
-    void changeEvent(QEvent *event) override;
-
-private slots:
-    void updateCurColor(const QColor &color);
-
 private:
+    void applyColor(const QColor &color);
+
     Ui::ColorPicker *ui;
 
     QColor m_currentColor;

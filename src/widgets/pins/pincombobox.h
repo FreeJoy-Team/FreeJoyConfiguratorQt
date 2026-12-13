@@ -90,6 +90,7 @@ private slots:
     void indexChanged(int index);
 
 private:
+    void setupHelp();
     void updatePinStyle();
     Ui::PinComboBox *ui;
 

@@ -1,3 +1,4 @@
+#include "help.h"
 #include "flasher.h"
 #include "ui_flasher.h"
 
@@ -14,6 +15,10 @@ Flasher::Flasher(QWidget *parent)
     , ui(new Ui::Flasher)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Boot, {ui->pushButton_FlasherMode});
+    Help::attach(Topic::Flash, {ui->pushButton_FlashFirmware, ui->progressBar_Flash});
+
     m_enterToFlash_BtnText = ui->pushButton_FlasherMode->text();
     m_flashButtonText = ui->pushButton_FlashFirmware->text();
 }

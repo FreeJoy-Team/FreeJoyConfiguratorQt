@@ -1,3 +1,4 @@
+#include "help.h"
 #include "pinconfig.h"
 #include "ui_pinconfig.h"
 #include <QLabel>
@@ -16,6 +17,9 @@ PinConfig::PinConfig(QWidget *parent) :         // пины - первое, чт
     m_contrLite{new PinsContrLite(this)}
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Board, {ui->label, ui->comboBox_board});
+
     m_bluePill->hide();
     m_contrLite->hide();
 

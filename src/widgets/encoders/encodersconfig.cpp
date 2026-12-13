@@ -1,3 +1,4 @@
+#include "help.h"
 #include "encodersconfig.h"
 #include "ui_encodersconfig.h"
 
@@ -8,6 +9,13 @@ EncodersConfig::EncodersConfig(QWidget *parent) :
     ui(new Ui::EncodersConfig)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Fast, {ui->text_InputA, ui->text_InputB, ui->label_ButtonNumberA,
+                              ui->label_ButtonNumberB, ui->groupBox_FastEncoder});
+    Help::attach(Topic::Slow, {ui->text_SlowInputA, ui->text_SlowInputB, ui->groupBox_2});
+    Help::attach(Topic::Rate, {ui->text_EncoderType, ui->text_SlowEncoderType});
+    Help::choices(ui->comboBox_EncoderType, {Topic::Rate, Topic::Rate});
+
     m_encodersInput_A_count = 0;
     m_encodersInput_B_count = 0;
     m_notDefined = tr("Not defined");

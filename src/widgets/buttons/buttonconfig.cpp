@@ -1,3 +1,4 @@
+#include "help.h"
 #include "buttonconfig.h"
 #include "ui_buttonconfig.h"
 #include <QTimer>
@@ -17,6 +18,30 @@ ButtonConfig::ButtonConfig(QWidget *parent)
     , ui(new Ui::ButtonConfig)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Physical, {ui->groupBox_PhysicalButtons});
+    Help::attach(Topic::Logical, {ui->logicalTitle, ui->label});
+    Help::attach(Topic::Input, {ui->label_8});
+    Help::attach(Topic::Disable, {ui->label_7});
+    Help::attach(Topic::Invert, {ui->label_6});
+    Help::attach(Topic::Action, {ui->label_5});
+    Help::attach(Topic::Shift, {ui->label_4});
+    Help::attach(Topic::Delay, {ui->label_3});
+    Help::attach(Topic::Press, {ui->label_2});
+    Help::attach(Topic::Auto, {ui->checkBox_AutoPhysBut, ui->info_AutoPhysBut});
+    Help::attach(Topic::ShiftKey, {ui->shiftTitle, ui->text_shift1_logicalButton,
+                              ui->text_shift2_logicalButton, ui->text_shift3_logicalButton,
+                              ui->text_shift4_logicalButton, ui->text_shift5_logicalButton,
+                              ui->spinBox_Shift1, ui->spinBox_Shift2, ui->spinBox_Shift3, ui->spinBox_Shift4,
+                              ui->spinBox_Shift5});
+    Help::attach(Topic::Timers, {ui->timerToggle, ui->text_timer1, ui->text_timer2, ui->text_timer3,
+                              ui->spinBox_Timer1, ui->spinBox_Timer2, ui->spinBox_Timer3});
+    Help::attach(Topic::Debounce, {ui->text_debounceTimer, ui->spinBox_DebounceTimer});
+    Help::attach(Topic::ZoneDelay, {ui->label_11, ui->spinBox_A2bDebounce});
+    Help::attach(Topic::EncoderPress, {ui->text_encoderPressTimer, ui->spinBox_EncoderPressTimer});
+    Help::attach(Topic::Polling, {ui->label_14, ui->spinBox_ButtonsPolling, ui->label_15,
+                              ui->spinBox_EncoderPolling});
+
     ui->timerFields->hide();
     connect(ui->timerToggle, &QToolButton::toggled, this, [this](bool expanded) {
         ui->timerToggle->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);

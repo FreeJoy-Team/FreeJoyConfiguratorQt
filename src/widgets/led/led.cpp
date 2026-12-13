@@ -1,3 +1,4 @@
+#include "help.h"
 #include "led.h"
 #include "ui_led.h"
 #include <QEvent>
@@ -10,6 +11,12 @@ LED::LED(int ledNumber, QWidget *parent)
     , m_ledCurrentState(false)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Host, {ui->pushButton_LEDNumber, ui->checkBox_HostControlled});
+    Help::attach(Topic::Mono, {ui->spinBox_InputNumber});
+    Help::attach(Topic::Blink, {ui->comboBox_Timer});
+    Help::choices(ui->comboBox_Function, {Topic::LedNormal, Topic::LedInverse});
+
     m_ledNumber = ledNumber;
     ui->pushButton_LEDNumber->setText(QString::number(ledNumber + 1));
 

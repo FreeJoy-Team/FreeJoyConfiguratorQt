@@ -221,7 +221,12 @@ void QWellArray::mousePressEvent(QMouseEvent *e)
 {
     // The current cell marker is set to the cell the mouse is pressed in
     QPoint pos = e->pos();
-    setCurrent(rowAt(pos.y()), columnAt(pos.x()));
+    const int row = qBound(0, rowAt(pos.y()), nrows - 1);
+    const int col = qBound(0, columnAt(pos.x()), ncols - 1);
+    if (row == curRow && col == curCol)
+        emit currentChanged(row, col);
+    else
+        setCurrent(row, col);
 }
 void QWellArray::mouseReleaseEvent(QMouseEvent * /* event */)
 {
@@ -271,7 +276,6 @@ void QWellArray::setSelected(int row, int col)
 void QWellArray::focusInEvent(QFocusEvent*)
 {
     updateCell(curRow, curCol);
-    emit currentChanged(curRow, curCol);
 }
 void QWellArray::focusOutEvent(QFocusEvent*)
 {
@@ -316,10 +320,10 @@ void QWellArray::keyPressEvent(QKeyEvent* e)
     }
 }
 }
-void QWellArray::resizeEvent(QResizeEvent *e)
+void QWellArray::resizeEvent(QResizeEvent *)
 {
-    cellh = height() / nrows;
-    cellw = width() / ncols;
+    cellh = qMax(1, height() / nrows);
+    cellw = qMax(1, width() / ncols);
     update();
 }
 //////////// QWellArray END
@@ -488,7 +492,7 @@ void ColorCellsPrivate::_q_newStandard(int r, int c)
 {
     Q_Q(ColorCells);
     int index = r + c * m_rowCount;
-    if (uint(index) >= m_colorsCount) emit q->currentColorChanged(QColor(Qt::white));
+    if (uint(index) >= m_colorsCount) return;
     emit q->currentColorChanged(QColor::fromRgb(m_colors[index]));
 }
 

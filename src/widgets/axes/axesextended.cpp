@@ -1,3 +1,4 @@
+#include "help.h"
 #include "axesextended.h"
 #include "ui_axesextended.h"
 
@@ -9,6 +10,24 @@ AxesExtended::AxesExtended(int axisNumber, QWidget *parent)
     , ui(new Ui::AxesExtended)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Channel, {ui->text_chanelEncoder, ui->spinBox_ChanelEncoder});
+    Help::attach(Topic::Address, {ui->text_i2cAddress, ui->comboBox_I2cAddress});
+    Help::attach(Topic::Filter, {ui->label_Filter, ui->sliderH_Filter});
+    Help::attach(Topic::Dead, {ui->text_deadband, ui->spinBox_Deadband});
+    Help::attach(Topic::Dynamic, {ui->checkBox_DynDeadband});
+    Help::attach(Topic::Resolution, {ui->text_resolution, ui->spinBox_Resolution, ui->text_bits});
+    Help::attach(Topic::Offset, {ui->text_offset, ui->spinBox_Offset, ui->text_angle});
+    Help::attach(Topic::Scale, {ui->text_prescaler, ui->spinBox_Prescaler});
+    Help::attach(Topic::Mix, {ui->text_function, ui->text_axisSource2, ui->comboBox_AxisSource2});
+    Help::attach(Topic::Aux, {ui->text_button1, ui->spinBox_Button1, ui->text_button2, ui->spinBox_Button2,
+                              ui->text_button3, ui->spinBox_Button3});
+    Help::attach(Topic::Trim, {ui->text_stepDiv, ui->spinBox_StepDiv});
+    Help::choices(ui->comboBox_Function, {Topic::Mix, Topic::Plus, Topic::Minus, Topic::Equal});
+    for (auto *combo : {ui->comboBox_Button1, ui->comboBox_Button3})
+        Help::choices(combo, {Topic::EnableMix, Topic::EnableScale, Topic::Recenter, Topic::TrimReset,
+                              Topic::Trim, Topic::Trim});
+    Help::choices(ui->comboBox_Button2, {Topic::EnableMix, Topic::EnableScale, Topic::Recenter, Topic::TrimReset});
 
     m_axisNumber = axisNumber;
 

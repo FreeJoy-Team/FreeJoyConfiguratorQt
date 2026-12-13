@@ -1,3 +1,4 @@
+#include "help.h"
 #include "selectfolder.h"
 #include "ui_selectfolder.h"
 #include <QFileDialog>
@@ -7,6 +8,9 @@ SelectFolder::SelectFolder(const QString &folderPath, QWidget *parent) :
     ui(new Ui::SelectFolder)
 {
     ui->setupUi(this);
+    using Help::Topic;
+    Help::attach(Topic::Folder, {ui->text_curFile, ui->lineEdit_currentFolder, ui->toolButton_selFolder,
+                              ui->pushButton_ok});
 
     setWindowTitle(tr("Configs folder path"));
     setWindowFlags(windowFlags() & ~Qt::WindowContextHelpButtonHint);

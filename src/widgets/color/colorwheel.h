@@ -37,7 +37,7 @@ private:
     const int m_margin = 3;
     bool m_mousePressed;
 
-    float m_radius;
+    float m_radius = 0;
     QPoint m_center;
 
     const int m_pickerSize = 9;
