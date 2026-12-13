@@ -199,8 +199,9 @@ void HidDevice::processData()                   /////// bad code, I'll try to re
                         paramsTimer.start();
                     }
                     // read report
+                    memset(buffer, 0, BUFFERSIZE);////////////// если таймаут снизу то буфер старый будет
                     res=hid_read_timeout(m_paramsRead, buffer, BUFFERSIZE,200);
-                    if (res < 0) {
+                    if (res < 0) { ///////////// хуета?
                         hid_close(m_paramsRead);
                         m_paramsRead=nullptr;
                     } else {
@@ -214,6 +215,15 @@ void HidDevice::processData()                   /////// bad code, I'll try to re
                                 emit paramsPacketReceived(false);
                                 QThread::msleep(300);
                             }
+                        } else {//////////////////////
+                            hid_close(m_paramsRead);
+                            m_paramsRead=nullptr;
+
+                            std::lock_guard<std::mutex> lock(m_mutex);
+                            m_hidDevicesList.clear(); // надо проверить эту хрень
+                            emit deviceDisconnected();
+                            oldSelectedDevice = m_selectedDevice = -1;
+                            //shouldSleep = true;
                         }
                     }
                 }
@@ -334,6 +344,12 @@ void HidDevice::readConfigFromDevice(uint8_t *buffer)
                         {
                             break;
                         }
+                    } else if ((resendTime + 250 - timer.elapsed()) <= 0) {
+                        qDebug() << "Resend activated";
+                        config_request_buffer[1] = report_count +1;
+                        qDebug() << config_request_buffer[1];
+                        resendTime = timer.elapsed();
+                        hid_write(m_paramsRead, config_request_buffer, 2);
                     }
                 }
                 else if ((resendTime + 250 - timer.elapsed()) <= 0)

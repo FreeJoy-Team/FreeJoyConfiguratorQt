@@ -316,6 +316,17 @@ void MainWindow::getParamsPacket(bool firmwareCompatible)
         m_deviceChanged = false;
     }
 
+    qDebug()<<gEnv.pDeviceConfig->paramsReport.firmware_version <<
+        gEnv.pDeviceConfig->paramsReport.axis_data[0] <<
+        gEnv.pDeviceConfig->paramsReport.axis_data[1] <<
+        gEnv.pDeviceConfig->paramsReport.axis_data[2] <<
+        gEnv.pDeviceConfig->paramsReport.axis_data[3] <<
+        gEnv.pDeviceConfig->paramsReport.axis_data[4] <<
+        gEnv.pDeviceConfig->paramsReport.axis_data[5] <<
+        gEnv.pDeviceConfig->paramsReport.axis_data[6] <<
+        gEnv.pDeviceConfig->paramsReport.axis_data[7] <<
+        gEnv.pDeviceConfig->paramsReport.log_button_data;
+
     // update button state without delay. fix gamepad_report.raw_button_data[0]
     // из-за задержки может не ловить изменения первых физических 64 кнопок или оставшихся.
     // Например, может подряд попасться gamepad_report.raw_button_data[0] = 0

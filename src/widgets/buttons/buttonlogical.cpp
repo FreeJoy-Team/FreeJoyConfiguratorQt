@@ -74,6 +74,7 @@ void ButtonLogical::setSpinBoxOnOff(int maxPhysButtons)
 
 void ButtonLogical::functionIndexChanged(int index)
 {
+    if (index < 0) return; // TEMP UDALI SUKA
     int type = m_logicFunctionList[index].deviceEnumIndex;
     emit functionTypeChanged(type, m_functionPrevType, m_buttonIndex);
     m_functionPrevType = type;

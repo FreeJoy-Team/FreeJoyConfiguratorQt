@@ -7,7 +7,7 @@
 #include "global.h"
 
 #define PINS_COUNT 30
-#define PIN_TYPE_COUNT 32
+#define PIN_TYPE_COUNT 34
 enum // разделить и вынести отдельно?                 // все структуры в global.h?
 {
   ANALOG_IN = 100,
@@ -300,6 +300,16 @@ private:
         {PA_9},
         {},
         {}, {QColor(90, 155, 140)}},
+
+        {NRF24_CE,        tr("NRF24 CE"),
+        {ALL},
+        {SPI1_SCK, SPI1_MOSI, SPI1_MISO},
+        {SPI_SCK, SPI_MOSI, SPI_MISO}, {QColor(53, 153, 120)}},
+
+        {NRF24_CSN,        tr("NRF24 CSN"),
+        {ALL},
+        {SPI1_SCK, SPI1_MOSI, SPI1_MISO},
+        {SPI_SCK, SPI_MOSI, SPI_MISO}, {QColor(53, 153, 120)}},
     };
 };
 

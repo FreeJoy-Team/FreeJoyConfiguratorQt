@@ -866,6 +866,8 @@ dev_config_t InitConfig (void)
             .rgb_leds[48].input_num = -1,
             .rgb_leds[49].input_num = -1,
 
+            .is_rx_mode = 0,
+
         };
 #ifdef __clang__
     /*code specific to clang compiler*/

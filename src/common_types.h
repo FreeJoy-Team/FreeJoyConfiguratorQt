@@ -176,6 +176,9 @@ enum
     LED_RGB_PL9823,
 
     UART_TX,
+
+    NRF24_CE,
+    NRF24_CSN,
 };
 typedef int8_t pin_t;
 
@@ -455,6 +458,8 @@ typedef struct
     uint16_t						rgb_delay_ms;
     argb_led_t 					rgb_leds[NUM_RGB_LEDS];
 
+    uint8_t                         is_rx_mode;
+
 }dev_config_t;
 
 
@@ -473,6 +478,13 @@ typedef struct
     uint8_t							uart_tx_used;
 
 } app_config_t;
+
+
+/******************** EXTERNAL LED DATA **********************/
+typedef struct
+{
+    uint32_t 						leds_state;		// 24 bits used
+} external_led_data_t;
 
 
 /******************** HID REPORT CONFIGURATION **********************/
