@@ -7,6 +7,7 @@
 
 QT_BEGIN_NAMESPACE
 class QFile;
+class QComboBox;
 class QPushButton;
 QT_END_NAMESPACE
 
@@ -22,7 +23,7 @@ public:
     explicit AdvancedSettings(QWidget *parent = nullptr);
     ~AdvancedSettings();
 
-    void setStyle(bool isDark);
+    QComboBox *themeSelector() const;
 
     void readFromConfig();
     void writeToConfig(dev_config_t &config) const;
@@ -33,7 +34,6 @@ public:
 
 signals:
     void languageChanged(const QString &language);
-    void themeChanged(bool dark);
 
     void fontChanged();
 

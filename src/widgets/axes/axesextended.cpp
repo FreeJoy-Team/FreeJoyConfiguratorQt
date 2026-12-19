@@ -110,18 +110,22 @@ void AxesExtended::readFromConfig()
 {
     //ui->comboBox_I2cAddress->setCurrentIndex(Converter::EnumToIndex(axisCfg->i2c_address, m_i2c_enumIndex));
     axis_config_t *axisCfg = &gEnv.pDeviceConfig->config.axis_config[m_axisNumber];
+    auto selectEnum = [](QComboBox *combo, int value, const auto &list, int fallback = 0) {
+        int idx = Converter::EnumToIndex(value, list);
+        combo->setCurrentIndex(idx >= 0 ? idx : fallback);
+    };
     // I2C, sources, function
-    ui->comboBox_I2cAddress->setCurrentIndex(Converter::EnumToIndex(axisCfg->i2c_address, m_i2c_enumIndex));
-    ui->comboBox_AxisSource2->setCurrentIndex(Converter::EnumToIndex(axisCfg->source_secondary, axesList()));
-    ui->comboBox_Function->setCurrentIndex(Converter::EnumToIndex(axisCfg->function, m_function_enumIndex));
+    selectEnum(ui->comboBox_I2cAddress, axisCfg->i2c_address, m_i2c_enumIndex, 1);
+    selectEnum(ui->comboBox_AxisSource2, axisCfg->source_secondary, axesList(), 0);
+    selectEnum(ui->comboBox_Function, axisCfg->function, m_function_enumIndex, 0);
     // chanel
     ui->spinBox_ChanelEncoder->setValue(axisCfg->channel);
     // buttons
-    ui->comboBox_Button1->setCurrentIndex(Converter::EnumToIndex(axisCfg->button1_type, m_button_1_3_enumIndex));
+    selectEnum(ui->comboBox_Button1, axisCfg->button1_type, m_button_1_3_enumIndex, AXIS_BUTTON_DOWN);
     ui->spinBox_Button1->setValue(axisCfg->button1 + 1);
-    ui->comboBox_Button2->setCurrentIndex(Converter::EnumToIndex(axisCfg->button2_type, m_button_2_enumIndex));
+    selectEnum(ui->comboBox_Button2, axisCfg->button2_type, m_button_2_enumIndex, AXIS_BUTTON_RESET);
     ui->spinBox_Button2->setValue(axisCfg->button2 + 1);
-    ui->comboBox_Button3->setCurrentIndex(Converter::EnumToIndex(axisCfg->button3_type, m_button_1_3_enumIndex));
+    selectEnum(ui->comboBox_Button3, axisCfg->button3_type, m_button_1_3_enumIndex, AXIS_BUTTON_UP);
     ui->spinBox_Button3->setValue(axisCfg->button3 + 1);
     // divider, prescaler
     ui->spinBox_StepDiv->setValue(axisCfg->divider);

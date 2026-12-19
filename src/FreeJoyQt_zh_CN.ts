@@ -4126,12 +4126,12 @@
         <translation>外观</translation>
     </message>
     <message>
-        <source>Switches the configurator between light and dark themes.</source>
-        <translation>切换浅色和深色主题。</translation>
+        <source>Choose Charcoal for neutral greys, Midnight for deep blue or Arctic for light surfaces.</source>
+        <translation>Charcoal 为炭灰色主题，Midnight 为深蓝色主题，Arctic 为浅色主题。</translation>
     </message>
     <message>
-        <source>Choose the theme that is easier to read in your lighting.</source>
-        <translation>根据环境光线选择更易阅读的主题。</translation>
+        <source>The palette button in the sidebar changes the theme on any tab. Your choice is saved automatically.</source>
+        <translation>在任意选项卡中点击侧栏的调色板图标即可切换主题。应用会自动保存你的选择。</translation>
     </message>
     <message>
         <source>Text size</source>

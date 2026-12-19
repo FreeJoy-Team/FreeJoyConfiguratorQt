@@ -4381,12 +4381,12 @@ g</source>
         <translation>Оформление</translation>
     </message>
     <message>
-        <source>Switches the configurator between light and dark themes.</source>
-        <translation>Переключает светлую и тёмную темы конфигуратора.</translation>
+        <source>Choose Charcoal for neutral greys, Midnight for deep blue or Arctic for light surfaces.</source>
+        <translation>Charcoal — графитовая тема, Midnight — тёмно-синяя, Arctic — светлая.</translation>
     </message>
     <message>
-        <source>Choose the theme that is easier to read in your lighting.</source>
-        <translation>Выберите тему, которую удобнее читать при вашем освещении.</translation>
+        <source>The palette button in the sidebar changes the theme on any tab. Your choice is saved automatically.</source>
+        <translation>Значок палитры на боковой панели открывает выбор темы на любой вкладке. Приложение запоминает выбор.</translation>
     </message>
     <message>
         <source>Text size</source>

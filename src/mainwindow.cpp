@@ -62,6 +62,7 @@ MainWindow::MainWindow(QWidget *parent)
     Help::attach(Topic::Clear, {ui->pushButton_ResetAllPins});
     Help::attach(Topic::Debug, {ui->pushButton_ShowDebug});
     Help::attach(Topic::Wiki, {ui->pushButton_Wiki});
+    Help::attach(Topic::Theme, {ui->pushButton_Theme});
 
     m_windowBar = new WindowBar(this);
     setMenuWidget(m_windowBar);
@@ -177,8 +178,6 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_pinConfig, &PinConfig::axesSourceChanged, m_axesConfig, &AxesConfig::addOrDeleteMainSource);
     // language changed
     connect(m_advSettings, &AdvancedSettings::languageChanged, this, &MainWindow::languageChanged);
-    // theme changed
-    connect(m_advSettings, &AdvancedSettings::themeChanged, this, &MainWindow::themeChanged);
     // font changed
     connect(m_advSettings, &AdvancedSettings::fontChanged, this, &MainWindow::setFont);
 
@@ -241,15 +240,7 @@ MainWindow::MainWindow(QWidget *parent)
     // запускаться сигналом от кнопок
     connect(m_buttonConfig, &ButtonConfig::logicalButtonsCreated, this, &MainWindow::finalInitialization);
 
-    // set theme
-    gEnv.pAppSettings->beginGroup("StyleSettings");
-    QString style = gEnv.pAppSettings->value("StyleSheet", "dark").toString();
-    gEnv.pAppSettings->endGroup();
-    if (style == "dark") {
-        themeChanged(true);
-    } else {
-        themeChanged(false);
-    }
+    setupThemes();
 
     m_thread->start();
 
@@ -450,8 +441,10 @@ void MainWindow::watchSettings()
     auto *tabs = ui->tabWidget;
     for (auto *spin : tabs->findChildren<QSpinBox *>())
         connect(spin, &QSpinBox::valueChanged, this, changed);
-    for (auto *combo : tabs->findChildren<QComboBox *>())
-        connect(combo, &QComboBox::currentIndexChanged, this, changed);
+    for (auto *combo : tabs->findChildren<QComboBox *>()) {
+        if (combo != m_advSettings->themeSelector())
+            connect(combo, &QComboBox::currentIndexChanged, this, changed);
+    }
     for (auto *button : tabs->findChildren<QAbstractButton *>()) {
         if (button->isCheckable())
             connect(button, &QAbstractButton::toggled, this, changed);

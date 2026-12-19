@@ -134,7 +134,7 @@ void HelpCard::paintEvent(QPaintEvent *)
 
     if (!m_drawing.isEmpty()) {
         painter.setPen(Qt::NoPen);
-        painter.setBrush(QColor("#101724"));
+        painter.setBrush(pal.window().color().lightness() < 128 ? pal.window().color() : QColor("#101724"));
         painter.drawRoundedRect(m_drawing, 7, 7);
         m_svg.render(&painter, m_drawing);
     }

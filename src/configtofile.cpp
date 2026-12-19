@@ -17,7 +17,7 @@ void ConfigToFile::loadDeviceConfigFromFile(QWidget *parent, const QString &file
     // load Device USB config from file
     deviceSettings.beginGroup("DeviceUsbConfig");
 
-    devC.firmware_version = QString(deviceSettings.value("FirmwareVersion", devC.firmware_version).toString()).toUShort(&tmp ,16);
+    devC.firmware_version = QString(deviceSettings.value("FirmwareVersion", QString::number(devC.firmware_version, 16)).toString()).toUShort(&tmp ,16);
     std::string tmp_string = deviceSettings.value("DeviceName", QString(devC.device_name)).toString().toStdString();
     for (uint i = 0; i < sizeof(devC.device_name); i++) {
         if (i < tmp_string.size()){
@@ -87,17 +87,27 @@ void ConfigToFile::loadDeviceConfigFromFile(QWidget *parent, const QString &file
     deviceSettings.endGroup();
 
     // load Buttons config from file
+    int unsupportedButtonTypes = 0;
     for (int i = 0; i < MAX_BUTTONS_NUM; ++i) {
         deviceSettings.beginGroup("ButtonsConfig_" + QString::number(i));
 
         devC.buttons[i].physical_num = int8_t(deviceSettings.value("ButtonPhysicNumber", devC.buttons[i].physical_num).toInt());
-        devC.buttons[i].type = uint8_t(deviceSettings.value("ButtonType", devC.buttons[i].type).toInt());
+        int buttonType = deviceSettings.value("ButtonType", devC.buttons[i].type).toInt();
+        if (buttonType < BUTTON_NORMAL || buttonType > SEQUENTIAL_BUTTON) {
+            ++unsupportedButtonTypes;
+            buttonType = BUTTON_NORMAL;
+        }
+        devC.buttons[i].type = uint8_t(buttonType);
         devC.buttons[i].shift_modificator = uint8_t(deviceSettings.value("ShiftMod", devC.buttons[i].shift_modificator).toInt());
         devC.buttons[i].is_inverted = uint8_t(deviceSettings.value("Inverted", devC.buttons[i].is_inverted).toInt());
         devC.buttons[i].is_disabled = uint8_t(deviceSettings.value("Disabled", devC.buttons[i].is_disabled).toInt());
         devC.buttons[i].delay_timer = uint8_t(deviceSettings.value("DelayTimer", devC.buttons[i].delay_timer).toInt());
         devC.buttons[i].press_timer = uint8_t(deviceSettings.value("PressTimer", devC.buttons[i].press_timer).toInt());
         deviceSettings.endGroup();
+    }
+    if (unsupportedButtonTypes > 0) {
+        qWarning() << "Config file contains" << unsupportedButtonTypes
+                   << "button(s) with unsupported ButtonType; reset to BUTTON_NORMAL";
     }
 
     // load Axes config from file

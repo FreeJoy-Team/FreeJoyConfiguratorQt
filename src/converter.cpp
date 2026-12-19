@@ -11,7 +11,7 @@ int Converter::EnumToIndex(const int deviceEnum, const QVector<deviceEnum_guiNam
             return i;
         }
     }
-    qCritical() << "Converter::EnumToIndex returns -1";
+    qCritical() << "Converter::EnumToIndex returns -1 for value" << deviceEnum;
     return -1;
 }
 
@@ -23,6 +23,6 @@ int Converter::EnumToIndex(const int deviceEnum, const QVector<int> &list)
             return i;
         }
     }
-    qCritical() << "Converter::FindIndex returns -1";
+    qCritical() << "Converter::EnumToIndex returns -1 for value" << deviceEnum;
     return -1;
 }

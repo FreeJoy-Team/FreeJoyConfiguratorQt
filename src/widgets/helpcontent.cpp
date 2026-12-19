@@ -469,8 +469,8 @@ Content FeatureHelp::lookup(Topic topic)
                 tr("Save unfinished edits to a file before restarting.")};
     case Topic::Theme:
         return {tr("Appearance"),
-                tr("Switches the configurator between light and dark themes."),
-                tr("Choose the theme that is easier to read in your lighting.")};
+                tr("Choose Charcoal for neutral greys, Midnight for deep blue or Arctic for light surfaces."),
+                tr("The palette button in the sidebar changes the theme on any tab. Your choice is saved automatically.")};
     case Topic::Font:
         return {tr("Text size"),
                 tr("Changes text size in the editor and help cards."),

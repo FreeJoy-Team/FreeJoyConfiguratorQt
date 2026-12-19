@@ -1,4 +1,4 @@
-/* Colors are supplied by MainWindow::themeChanged for both palettes. */
+/* Colors are supplied by MainWindow::applyTheme. */
 QTabWidget#tabWidget::pane { border: none; }
 QFrame#sidebar { background: @surface; border-right: 1px solid @line; min-width: 212px; }
 QFrame#windowBar { background: @surface; border-bottom: 1px solid @line; }
@@ -46,8 +46,12 @@ QPushButton:disabled, QToolButton:disabled { background: @surface; color: @muted
     border-left: 3px solid @accent; padding-left: 8px; color: @accent; font-weight: 600;
 }
 #sidebar QPushButton[section="true"]:focus { border-color: @accent; }
-#sidebar #pushButton_ShowDebug, #sidebar #pushButton_Wiki, #sidebar #toolButton_ConfigsDir { min-width: 34px; max-width: 34px; padding: 4px 0; }
-#sidebar #pushButton_ShowDebug, #sidebar #pushButton_Wiki { min-height: 20px; }
+#sidebar #pushButton_ShowDebug, #sidebar #pushButton_Wiki, #sidebar #pushButton_Theme, #sidebar #toolButton_ConfigsDir { min-width: 34px; max-width: 34px; padding: 4px 0; }
+#sidebar #pushButton_ShowDebug, #sidebar #pushButton_Wiki, #sidebar #pushButton_Theme { min-height: 20px; }
+#pushButton_Theme::menu-indicator { image: none; width: 0; }
+#comboBox_Theme { min-width: 134px; min-height: 27px; }
+#label_PhysicalButton { border-radius: 13px; min-height: 26px; min-width: 26px; background: @indicator; color: @ink; }
+#label_PhysicalButton[pressed="true"] { background: @accent; color: @inverse; }
 #sidebar #pushButton_ResetAllPins { background: transparent; color: @secondary; }
 #sidebar #pushButton_ResetAllPins:hover { border-color: @danger; }
 #toolbar #pushButton_WriteConfig[pending="true"]:enabled { border-color: @accent; background: @accent; color: @inverse; }
@@ -70,6 +74,9 @@ QMenu, QToolTip {
 QToolTip { padding: 6px 9px; }
 QMenu::item { padding: 6px 22px 6px 12px; border-radius: 4px; }
 QMenu::item:selected { background: @tint; color: @accent; }
+QMenu#themeMenu::item { padding: 8px 26px 8px 16px; }
+QMenu#themeMenu::item:checked { color: @accent; background: @tint; font-weight: 600; }
+QMenu#themeMenu::item:selected { background: @hover; color: @ink; }
 QMenu::item:disabled { color: @muted; }
 QMenu::separator { height: 1px; background: @line; margin: 4px 6px; }
 QDialog { background: palette(window); }
@@ -173,7 +180,7 @@ QCheckBox::indicator {
     width: 13px; height: 13px; border-radius: 4px; background: @field; border: 1px solid @muted;
 }
 QCheckBox::indicator:disabled { border-color: @line; }
-QCheckBox::indicator:checked { background: #007866; border-color: @accent; image: url(:/styles/checked.svg); }
+QCheckBox::indicator:checked { background: palette(highlight); border-color: @accent; image: url(:/styles/checked.svg); }
 QCheckBox::indicator:checked:disabled { background: @muted; border-color: @line; }
 QCheckBox::indicator:hover, QCheckBox::indicator:focus { border-color: @accent; }
 #AdvancedSettings QGroupBox { padding: 52px 20px 20px; font-size: 17px; }

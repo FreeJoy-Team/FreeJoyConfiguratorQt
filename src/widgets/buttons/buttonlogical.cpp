@@ -116,6 +116,7 @@ void ButtonLogical::setSpinBoxOnOff(int maxPhysButtons)
 
 void ButtonLogical::functionIndexChanged(int index)
 {
+    if (index < 0 || index >= m_logicFunctionList.size()) return;
     int type = m_logicFunctionList[index].deviceEnumIndex;
     emit functionTypeChanged(type, m_functionPrevType, m_buttonIndex);
     m_functionPrevType = type;
@@ -197,6 +198,7 @@ void ButtonLogical::setAutoPhysBut(bool enabled)
 void ButtonLogical::disableButtonType(button_type_t type, bool disable)
 {
     int CBoxIndex = Converter::EnumToIndex(type, m_logicFunc_enumIndex);
+    if (CBoxIndex < 0) return;
     if (disable == false){
         ui->comboBox_ButtonFunction->setItemData(CBoxIndex, 1 | 32, Qt::UserRole - 1);
     } else {
@@ -206,7 +208,9 @@ void ButtonLogical::disableButtonType(button_type_t type, bool disable)
 
 button_type_t ButtonLogical::currentButtonType()
 {
-    return m_logicFunc_enumIndex[ui->comboBox_ButtonFunction->currentIndex()];
+    int index = ui->comboBox_ButtonFunction->currentIndex();
+    if (index < 0 || index >= m_logicFunc_enumIndex.size()) return BUTTON_NORMAL;
+    return m_logicFunc_enumIndex[index];
 }
 
 
@@ -236,7 +240,9 @@ void ButtonLogical::readFromConfig()
     ui->checkBox_IsInvert->setChecked(button->is_inverted);
 
     // logical button function
-    ui->comboBox_ButtonFunction->setCurrentIndex(Converter::EnumToIndex(button->type, m_logicFunc_enumIndex));
+    int funcIndex = Converter::EnumToIndex(button->type, m_logicFunc_enumIndex);
+    if (funcIndex < 0) funcIndex = 0;
+    ui->comboBox_ButtonFunction->setCurrentIndex(funcIndex);
     // shift
     for (int i = 0; i < SHIFT_COUNT; i++) {
         if (button->shift_modificator == m_shiftList[i].deviceEnumIndex) {

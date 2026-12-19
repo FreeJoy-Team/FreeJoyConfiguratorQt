@@ -65,7 +65,6 @@ SOURCES += \
     widgets/led_rgb/ledrgbconfig.cpp \
     widgets/pins/pintypehelper.cpp \
     widgets/selectfolder.cpp \
-    widgets/switchbutton.cpp \
     widgets/adv-settings/advancedsettings.cpp \
     widgets/axes/axes.cpp \
     widgets/axes/axesconfig.cpp \
@@ -124,7 +123,6 @@ HEADERS += \
     widgets/led_rgb/ledrgbconfig.h \
     widgets/pins/pintypehelper.h \
     widgets/selectfolder.h \
-    widgets/switchbutton.h \
     version.h \
     widgets/adv-settings/advancedsettings.h \
     widgets/axes/axes.h \

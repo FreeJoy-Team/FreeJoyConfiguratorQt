@@ -30,7 +30,7 @@ AdvancedSettings::AdvancedSettings(QWidget *parent)
     Help::attach(Topic::Language, {ui->pushButton_LangEnglish, ui->pushButton_LangRussian,
                               ui->pushButton_LangSChinese, ui->pushButton_LangDeutsch});
     Help::attach(Topic::Restart, {ui->pushButton_RestartApp});
-    Help::attach(Topic::Theme, {ui->text_Theme, ui->widget_StyleSwitch});
+    Help::attach(Topic::Theme, {ui->text_Theme, ui->comboBox_Theme});
     Help::attach(Topic::Font, {ui->text_FontSize, ui->spinBox_FontSize});
     Help::attach(Topic::About, {ui->pushButton_About});
 
@@ -48,16 +48,6 @@ AdvancedSettings::AdvancedSettings(QWidget *parent)
         gEnv.pAppSettings->setValue(toolTipsKey, enabled);
     });
 
-    gEnv.pAppSettings->beginGroup("StyleSettings");
-    QString style = gEnv.pAppSettings->value("StyleSheet", "dark").toString();
-    gEnv.pAppSettings->endGroup();
-    if (style == "dark") {
-        ui->widget_StyleSwitch->setChecked(true);
-    } else {
-        ui->widget_StyleSwitch->setChecked(false);
-    }
-    connect(ui->widget_StyleSwitch, &SwitchButton::stateChanged, this, &AdvancedSettings::themeChanged);
-
 #ifndef Q_OS_WIN
     ui->text_removeName->setHidden(true);
     ui->pushButton_removeName->setHidden(true);
@@ -73,6 +63,11 @@ AdvancedSettings::AdvancedSettings(QWidget *parent)
         ui->pushButton_LangDeutsch->setChecked(true);
     else
         ui->pushButton_LangEnglish->setChecked(true);
+}
+
+QComboBox *AdvancedSettings::themeSelector() const
+{
+    return ui->comboBox_Theme;
 }
 
 AdvancedSettings::~AdvancedSettings()

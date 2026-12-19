@@ -19,7 +19,6 @@
 #include "ledconfig.h"
 #include "pinconfig.h"
 #include "shiftregistersconfig.h"
-#include "switchbutton.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -77,8 +76,6 @@ private slots:
 
     void on_pushButton_Wiki_clicked();
 
-    void themeChanged(bool dark);
-
     void on_toolButton_ConfigsDir_clicked();
 
 protected:
@@ -114,6 +111,8 @@ private:
     bool m_deviceChanged;
 
     void setupNavigation();
+    void setupThemes();
+    void applyTheme(int index);
     void updateNavigation();
     void updateActions();
     void updateSectionTitles();

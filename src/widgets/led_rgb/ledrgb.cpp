@@ -67,7 +67,6 @@ void LedStripDelegate::paint(QPainter *p, const QStyleOptionViewItem &option, co
 {
     const LedRGB &led = m_leds[index.row()];
     const auto &palette = option.palette;
-    const bool dark = palette.window().color().lightness() < 128;
     const bool rainbow = m_effect == WS2812B_RAINBOW;
     const bool editable = option.state.testFlag(QStyle::State_Enabled) && !rainbow;
     const bool selected = editable && option.state.testFlag(QStyle::State_Selected);
@@ -85,7 +84,7 @@ void LedStripDelegate::paint(QPainter *p, const QStyleOptionViewItem &option, co
     p->save();
     p->setRenderHint(QPainter::Antialiasing);
     p->setPen(Qt::NoPen);
-    p->setBrush(dark ? QColor("#243249") : QColor("#dae4f1"));
+    p->setBrush(palette.midlight());
     p->drawRoundedRect(tile, 6, 6);
     if (selected || hover) {
         p->setBrush(Qt::NoBrush);

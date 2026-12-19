@@ -3951,12 +3951,12 @@
         <translation>Erscheinungsbild</translation>
     </message>
     <message>
-        <source>Switches the configurator between light and dark themes.</source>
-        <translation>Wechselt zwischen hellem und dunklem Design.</translation>
+        <source>Choose Charcoal for neutral greys, Midnight for deep blue or Arctic for light surfaces.</source>
+        <translation>Charcoal ist neutral grau, Midnight dunkelblau und Arctic hell.</translation>
     </message>
     <message>
-        <source>Choose the theme that is easier to read in your lighting.</source>
-        <translation>Wähle die bei deiner Beleuchtung besser lesbare Ansicht.</translation>
+        <source>The palette button in the sidebar changes the theme on any tab. Your choice is saved automatically.</source>
+        <translation>Über die Palette in der Seitenleiste kannst du das Design in jedem Tab ändern. Die Auswahl wird automatisch gespeichert.</translation>
     </message>
     <message>
         <source>Text size</source>

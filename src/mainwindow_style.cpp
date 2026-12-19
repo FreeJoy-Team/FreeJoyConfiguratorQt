@@ -4,7 +4,9 @@
 #include "version.h"
 #include "global.h"
 #include "widgets/pins/pincombobox.h"
+#include <QActionGroup>
 #include <QFile>
+#include <QMenu>
 #include <QPainter>
 #include <QScrollArea>
 #include <QSvgRenderer>
@@ -18,6 +20,43 @@
 #include "infolabel.h"
 
 namespace {
+// The first palette is the default. Keep the existing dark/white INI keys.
+struct Theme {
+    const char *key;
+    const char *name;
+    QColor window, surface, field, line, text, secondary, muted;
+    QColor accent, danger, hover, tint, inverse, gold, blue, violet, highlight, indicator;
+};
+
+const Theme themes[] = {
+    {"charcoal", "Charcoal",
+     "#202124", "#292a2d", "#333539", "#3e4045", "#f0f1f3", "#ced1d6", "#a3a9b2",
+     "#a9c8fb", "#ff9397", "#414348", "#354155", "#182b47", "#f0c384", "#8ed5d1", "#c4b2eb", "#405b81", "#41444a"},
+    {"dark", "Midnight",
+     "#0d1017", "#151a24", "#202736", "#2b3446", "#edf3fd", "#a8b5ca", "#7988a2",
+     "#43efd1", "#ff8398", "#2a3447", "#143737", "#082222", "#ffc278", "#94c3ff", "#c4abff", "#216765", "#2d3a4f"},
+    {"white", "Arctic",
+     "#eef2f8", "#ffffff", "#f4f7fc", "#d4ddea", "#17253c", "#485b73", "#68788f",
+     "#007866", "#b62346", "#e4ecf7", "#d3f6ed", "#ffffff", "#954b04", "#285aa2", "#6e4aa4", "#007866", "#d5e1f0"}
+};
+
+QIcon themePreview(const Theme &theme)
+{
+    QPixmap sample(64, 40);
+    sample.setDevicePixelRatio(2);
+    sample.fill(Qt::transparent);
+    QPainter p(&sample);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(theme.line);
+    p.setBrush(theme.window);
+    p.drawRoundedRect(QRectF(.5, .5, 31, 19), 3, 3);
+    p.fillRect(2, 2, 7, 16, theme.field);
+    p.fillRect(12, 4, 17, 3, theme.accent);
+    p.fillRect(12, 10, 17, 6, theme.line);
+    p.end();
+    return QIcon(sample);
+}
+
 // The icons share a 24 x 24 grid. Render both states explicitly so that
 // Fusion doesn't desaturate the active navigation item or disabled actions.
 QPixmap symbol(const QByteArray &path, const QColor &color, int size = 20)
@@ -160,6 +199,10 @@ void MainWindow::updateActions()
 
 void MainWindow::updateNavigation()
 {
+    const auto themeTitle = QCoreApplication::translate("AdvancedSettings", "Theme")
+            + QStringLiteral(" · ") + m_advSettings->themeSelector()->currentText();
+    ui->pushButton_Theme->setToolTip(themeTitle);
+    ui->pushButton_Theme->setAccessibleName(themeTitle);
     for (int i = 0; i < ui->navigation->count(); ++i) {
         auto *button = qobject_cast<QPushButton *>(ui->navigation->itemAt(i)->widget());
         const auto label = ui->tabWidget->tabText(i).trimmed();
@@ -242,26 +285,56 @@ void MainWindow::updateWriteIcon()
 {
     auto *button = ui->pushButton_WriteConfig;
     const auto palette = qApp->palette();
-    const bool dark = palette.window().color().lightness() < 128;
     const QColor ink = button->property("pending").toBool()
-            ? (dark ? QColor("#082222") : QColor(Qt::white)) : palette.buttonText().color();
+            ? themes[m_advSettings->themeSelector()->currentIndex()].inverse : palette.buttonText().color();
     const char *path = "M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5";
     QIcon icon(symbol(path, ink));
     icon.addPixmap(symbol(path, palette.color(QPalette::Disabled, QPalette::ButtonText)), QIcon::Disabled);
     button->setIcon(icon);
 }
 
-void MainWindow::themeChanged(bool dark)
+void MainWindow::setupThemes()
 {
-    const QColor window(dark ? "#0d1017" : "#eef2f8");
-    const QColor surface(dark ? "#151a24" : "#ffffff");
-    const QColor field(dark ? "#202736" : "#f4f7fc");
-    const QColor line(dark ? "#2b3446" : "#d4ddea");
-    const QColor text(dark ? "#edf3fd" : "#17253c");
-    const QColor secondary(dark ? "#a8b5ca" : "#485b73");
-    const QColor muted(dark ? "#7988a2" : "#68788f");
-    const QColor accent(dark ? "#43efd1" : "#007866");
-    const QColor danger(dark ? "#ff8398" : "#b62346");
+    auto *combo = m_advSettings->themeSelector();
+    combo->setIconSize(QSize(32, 20));
+    auto *menu = new QMenu(ui->pushButton_Theme);
+    menu->setObjectName(QStringLiteral("themeMenu"));
+    auto *group = new QActionGroup(menu);
+    ui->pushButton_Theme->setMenu(menu);
+    for (const auto &theme : themes) {
+        const auto preview = themePreview(theme);
+        const int index = combo->count();
+        combo->addItem(preview, theme.name, theme.key);
+        auto *action = menu->addAction(preview, theme.name);
+        action->setCheckable(true);
+        group->addAction(action);
+        connect(action, &QAction::triggered, combo, [combo, index] { combo->setCurrentIndex(index); });
+    }
+
+    const auto key = QStringLiteral("StyleSettings/StyleSheet");
+    combo->setCurrentIndex(qMax(0, combo->findData(gEnv.pAppSettings->value(key))));
+    connect(combo, &QComboBox::currentIndexChanged, this, [this, combo, key](int index) {
+        if (index < 0) return;
+        gEnv.pAppSettings->setValue(key, combo->currentData());
+        applyTheme(index);
+    });
+    applyTheme(combo->currentIndex());
+}
+
+void MainWindow::applyTheme(int index)
+{
+    ui->pushButton_Theme->menu()->actions().at(index)->setChecked(true);
+    const auto &theme = themes[index];
+    const bool dark = theme.window.lightness() < 128;
+    const auto &window = theme.window;
+    const auto &field = theme.field;
+    const auto &surface = theme.surface;
+    const auto &line = theme.line;
+    const auto &text = theme.text;
+    const auto &secondary = theme.secondary;
+    const auto &muted = theme.muted;
+    const auto &accent = theme.accent;
+    const auto &danger = theme.danger;
 
     QPalette pal;
     pal.setColor(QPalette::Window, window);
@@ -273,9 +346,10 @@ void MainWindow::themeChanged(bool dark)
     pal.setColor(QPalette::Dark, line);
     pal.setColor(QPalette::Light, line);
     pal.setColor(QPalette::Mid, line);
+    pal.setColor(QPalette::Midlight, theme.indicator);
     pal.setColor(QPalette::Shadow, window);
     pal.setColor(QPalette::Link, accent);
-    pal.setColor(QPalette::Highlight, dark ? QColor("#216765") : QColor("#007866"));
+    pal.setColor(QPalette::Highlight, theme.highlight);
     pal.setColor(QPalette::HighlightedText, Qt::white);
     pal.setColor(QPalette::PlaceholderText, secondary);
     pal.setColor(QPalette::Accent, accent);
@@ -295,12 +369,10 @@ void MainWindow::themeChanged(bool dark)
              .replace("@line", line.name()).replace("@ink", text.name())
              .replace("@muted", muted.name()).replace("@secondary", secondary.name())
              .replace("@accent", accent.name()).replace("@danger", danger.name())
-             .replace("@hover", dark ? "#2a3447" : "#e4ecf7")
-             .replace("@tint", dark ? "#143737" : "#d3f6ed")
-             .replace("@inverse", dark ? "#082222" : "#ffffff")
-             .replace("@gold", dark ? "#ffc278" : "#954b04")
-             .replace("@blue", dark ? "#94c3ff" : "#285aa2")
-             .replace("@violet", dark ? "#c4abff" : "#6e4aa4");
+             .replace("@hover", theme.hover.name()).replace("@tint", theme.tint.name())
+             .replace("@inverse", theme.inverse.name()).replace("@gold", theme.gold.name())
+             .replace("@blue", theme.blue.name()).replace("@violet", theme.violet.name())
+             .replace("@indicator", theme.indicator.name());
         setStyleSheet(sheet);
     }
 
@@ -321,11 +393,10 @@ void MainWindow::themeChanged(bool dark)
     ui->pushButton_ReadConfig->setIcon(icon("M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5", text));
     updateWriteIcon();
     ui->pushButton_ShowDebug->setIcon(icon(sectionIcons[8], secondary));
+    ui->pushButton_Theme->setIcon(icon("M12 2a10 10 0 1 0 0 20c2.4 0 3-2 2-3.5S13.7 15 16 15h2a4 4 0 0 0 4-4c0-5-4.8-9-10-9ZM6.5 12h.2M9 7.5h.2M14 6.8h.2M17.5 10h.2", secondary));
     ui->pushButton_Wiki->setIcon(icon("M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14", secondary));
     ui->toolButton_ConfigsDir->setIcon(icon("M3 6h6l2 2h10v12H3zM3 11h18", secondary));
     ui->pushButton_LoadFromFile->setIcon(icon("M13 4h7v16h-7M3 12h12m-5-5 5 5-5 5", text));
     ui->pushButton_SaveToFile->setIcon(icon("M4 3h12l5 5v13H3V3z M8 3v6h7V3M7 21v-8h10v8", text));
     ui->pushButton_ResetAllPins->setIcon(icon("M3 4v6h6M3 10a9 9 0 1 1 2 8", danger));
-
-    gEnv.pAppSettings->setValue("StyleSettings/StyleSheet", dark ? "dark" : "white");
 }
