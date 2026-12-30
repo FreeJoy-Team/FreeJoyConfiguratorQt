@@ -3,6 +3,7 @@
 #include "ui_pinconfig.h"
 #include <QLabel>
 #include <QSettings>
+#include <iterator>
 #include "pinscontrlite.h"
 #include "pinsbluepill.h"
 #include "pintypehelper.h"
@@ -14,7 +15,9 @@ PinConfig::PinConfig(QWidget *parent) :         // пины - первое, чт
     QWidget(parent),                            // заявляю - это говнокод!1 который даже мне тяжело понять
     ui(new Ui::PinConfig),                      // мои соболезнования тем кто будет разбираться)
     m_bluePill{new PinsBluePill(this)},
-    m_contrLite{new PinsContrLite(this)}
+    m_contrLite{new PinsContrLite(this)},
+    m_bluePillPlus{new PinsBluePill(this, PinsBluePill::Variant::BluePillPlus)},
+    m_lastBoard(-1)
 {
     ui->setupUi(this);
     using Help::Topic;
@@ -22,6 +25,7 @@ PinConfig::PinConfig(QWidget *parent) :         // пины - первое, чт
 
     m_bluePill->hide();
     m_contrLite->hide();
+    m_bluePillPlus->hide();
 
     m_maxButtonsWarning = false;
     m_shiftLatchCount = m_shiftDataCount = m_shiftClkCount = 0;
@@ -37,24 +41,19 @@ PinConfig::PinConfig(QWidget *parent) :         // пины - первое, чт
         m_pinCBoxPtrList.append(pinComboBox);
     }
 
+    // the index is saved in app settings, so add new boards at the end
+    ui->comboBox_board->addItem("Blue Pill");
+    ui->comboBox_board->addItem("Controller Lite");
+    ui->comboBox_board->addItem("BluePill Plus");
+
     gEnv.pAppSettings->beginGroup("BoardSettings");
-    m_lastBoard = gEnv.pAppSettings->value("SelectedBoard", 0).toInt();
-    if (m_lastBoard < 0 || m_lastBoard > 1) {
-        m_lastBoard = 0;
+    int savedBoard = gEnv.pAppSettings->value("SelectedBoard", 0).toInt();
+    if (savedBoard < 0 || savedBoard >= ui->comboBox_board->count()) {
+        savedBoard = 0;
     }
     gEnv.pAppSettings->endGroup();
 
-    if (m_lastBoard == 0) {
-        m_bluePill->addPinComboBox(m_pinCBoxPtrList);
-        ui->layoutV_pins->addWidget(m_bluePill);
-        m_bluePill->show();
-    } else if (m_lastBoard == 1) {
-        m_contrLite->addPinComboBox(m_pinCBoxPtrList);
-        ui->layoutV_pins->addWidget(m_contrLite);
-        m_contrLite->show();
-    }
-    ui->comboBox_board->addItem("Blue Pill");
-    ui->comboBox_board->addItem("Controller Lite");
+    showBoard(savedBoard);
     ui->comboBox_board->setCurrentIndex(m_lastBoard);
     connect(ui->comboBox_board, qOverload<int>(&CenteredCBox::currentIndexChanged),
             this, &PinConfig::boardChanged);
@@ -97,23 +96,37 @@ void PinConfig::retranslateUi()
 
 void PinConfig::boardChanged(int index)
 {
-    if (index == 0 && m_lastBoard == 1) {
-        ui->layoutV_pins->removeWidget(m_contrLite);
-        m_contrLite->hide();
+    showBoard(index);
+}
 
-        m_bluePill->addPinComboBox(m_pinCBoxPtrList);
-        ui->layoutV_pins->addWidget(m_bluePill);
-        m_bluePill->show();
-        m_lastBoard = 0;
-    } else if (index == 1 && m_lastBoard == 0) {
-        ui->layoutV_pins->removeWidget(m_bluePill);
-        m_bluePill->hide();
-
-        m_contrLite->addPinComboBox(m_pinCBoxPtrList);
-        ui->layoutV_pins->addWidget(m_contrLite);
-        m_contrLite->show();
-        m_lastBoard = 1;
+//! Swap the visible board and move the shared pin combo boxes onto it
+void PinConfig::showBoard(int index)
+{
+    // same order as comboBox_board
+    QWidget *const boards[] = {m_bluePill, m_contrLite, m_bluePillPlus};
+    if (index < 0 || index >= int(std::size(boards)) || index == m_lastBoard) {
+        return;
     }
+
+    if (m_lastBoard >= 0) {
+        ui->layoutV_pins->removeWidget(boards[m_lastBoard]);
+        boards[m_lastBoard]->hide();
+    }
+
+    switch (index) {
+    case 0:
+        m_bluePill->addPinComboBox(m_pinCBoxPtrList);
+        break;
+    case 1:
+        m_contrLite->addPinComboBox(m_pinCBoxPtrList);
+        break;
+    case 2:
+        m_bluePillPlus->addPinComboBox(m_pinCBoxPtrList);
+        break;
+    }
+    ui->layoutV_pins->addWidget(boards[index]);
+    boards[index]->show();
+    m_lastBoard = index;
 }
 
 void PinConfig::pinInteraction(int index, int senderIndex, int pin)
