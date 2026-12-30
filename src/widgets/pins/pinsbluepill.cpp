@@ -2,19 +2,30 @@
 #include "ui_pinsbluepill.h"
 #include <QComboBox>
 
-PinsBluePill::PinsBluePill(QWidget *parent) :
+PinsBluePill::PinsBluePill(QWidget *parent, Variant variant) :
     QWidget(parent),
-    ui(new Ui::PinsBluePill)
+    ui(new Ui::PinsBluePill),
+    m_variant(variant)
 {
     ui->setupUi(this);
 
     ui->gridLayout->setHorizontalSpacing(8);
+
+    if (m_variant == Variant::BluePillPlus) {
+        ui->boardArea->setAccessibleName("WeAct BluePill Plus STM32F103CBT6");
+        // the top right pin is 5V on this board, but GND on the Blue Pill
+        ui->text_GND_4->setText("5V");
+        ui->text_GND_4->setProperty("pinRole", ui->text_5V_2->property("pinRole"));
+        ui->label_GND_3->setText("5V");
+    }
 }
 
 void PinsBluePill::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
-    ui->boardArea->setMaximumWidth(qMax(ui->boardArea->minimumWidth(), height() * 7 / 20));
+    // proportions of the boards drawn in bluepillboard.cpp
+    const int boardWidth = m_variant == Variant::BluePillPlus ? height() * 51 / 125 : height() * 7 / 20;
+    ui->boardArea->setMaximumWidth(qMax(ui->boardArea->minimumWidth(), boardWidth));
 }
 
 PinsBluePill::~PinsBluePill()

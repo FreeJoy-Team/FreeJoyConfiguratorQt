@@ -66,7 +66,8 @@ private:
 
     PinsBluePill *m_bluePill;
     PinsContrLite *m_contrLite;
-    int m_lastBoard;
+    PinsBluePill *m_bluePillPlus;
+    int m_lastBoard;    // index of the visible board, -1 before the first one is shown
 
     //! PinComboBox widget list
     QList<PinComboBox *> m_pinCBoxPtrList;
@@ -77,6 +78,8 @@ private:
     int m_shiftLatchCount;
     int m_shiftDataCount;
     int m_shiftClkCount;
+
+    void showBoard(int index);
 
     void signalsForWidgets(int currentDeviceEnum, int previousDeviceEnum, int pinNumber, QString pinName);
     void pinTypeLimit(int currentDeviceEnum, int previousDeviceEnum);
